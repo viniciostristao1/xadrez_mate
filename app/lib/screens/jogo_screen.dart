@@ -2,12 +2,14 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../engine/ai.dart';
 import '../engine/chess.dart';
 import '../services/i18n.dart';
 import '../theme/app_colors.dart';
 import '../widgets/chess_board.dart';
+import '../widgets/opcoes_2p.dart';
 import '../widgets/piece_icon.dart';
 
 /// Modo da partida.
@@ -90,6 +92,11 @@ class JogoScreen extends StatefulWidget {
 class JogoScreenState extends State<JogoScreen> {
   late Board _board;
 
+  // Opções 2P mutáveis na partida (inicializadas de widget.* no initState;
+  // _resetState/nova partida NÃO as tocam — só a aparência muda).
+  late OrientacaoPecas _orientacao;
+  late bool _tabuleiroGrande;
+
   // Cronômetro
   Timer? _timer;
   int _elapsed = 0;
@@ -141,11 +148,20 @@ class JogoScreenState extends State<JogoScreen> {
       _fim == FimDeJogo.pretasVenceram;
 
   String get _titulo =>
-      _isDoisJogadores ? '${S.partida} · ${S.doisJogadores}' : '${S.partida} · $_nivelLabel';
+      _isDoisJogadores ? S.doisJogadores : '${S.partida} · $_nivelLabel';
 
-  EdgeInsets get _padding => _isDoisJogadores && widget.tabuleiroGrande
+  /// Padding externo: sem lateral quando o tabuleiro é grande (só o
+  /// tabuleiro vai de ponta a ponta); as demais seções ganham [_secaoLateral].
+  EdgeInsets get _padding => _gradeGrande
       ? const EdgeInsets.fromLTRB(0, 4, 0, 20)
       : const EdgeInsets.fromLTRB(16, 4, 16, 20);
+
+  bool get _gradeGrande => _isDoisJogadores && _tabuleiroGrande;
+
+  /// Inset das seções que NÃO são o tabuleiro quando grande (margem 16).
+  EdgeInsets get _secaoLateral => _gradeGrande
+      ? const EdgeInsets.symmetric(horizontal: 16)
+      : EdgeInsets.zero;
 
   @visibleForTesting
   Board get testBoard => _board;
@@ -175,9 +191,17 @@ class JogoScreenState extends State<JogoScreen> {
   @visibleForTesting
   ModoJogo get testModo => widget.modo;
 
+  @visibleForTesting
+  OrientacaoPecas get testOrientacao => _orientacao;
+
+  @visibleForTesting
+  bool get testTabuleiroGrande => _tabuleiroGrande;
+
   @override
   void initState() {
     super.initState();
+    _orientacao = widget.orientacao;
+    _tabuleiroGrande = widget.tabuleiroGrande;
     _resetState();
     _startTimer();
     // Posição inicial já terminal (testes/posições): encerra na hora.
@@ -190,6 +214,18 @@ class JogoScreenState extends State<JogoScreen> {
     } else if (_thinking) {
       // Jogador de pretas: o rival abre a partida.
       _rivalMove();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant JogoScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Sincroniza se a configuração for trocada sem recriar o State
+    // (ex.: testes que reconstroem o widget na mesma rota).
+    if (widget.orientacao != oldWidget.orientacao ||
+        widget.tabuleiroGrande != oldWidget.tabuleiroGrande) {
+      _orientacao = widget.orientacao;
+      _tabuleiroGrande = widget.tabuleiroGrande;
     }
   }
 
@@ -245,6 +281,69 @@ class JogoScreenState extends State<JogoScreen> {
     } else {
       _startTimer();
     }
+  }
+
+  // ------------------------------------------------------------------
+  // Opções 2P na partida (só aparência — nada da posição muda)
+  // ------------------------------------------------------------------
+
+  Future<void> _saveOpcoes() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(kJogo2pOrientacaoKey, _orientacao.name);
+    await prefs.setBool(kJogo2pTabuleiroKey, _tabuleiroGrande);
+  }
+
+  void _aplicarOpcoes(OrientacaoPecas o, bool g) {
+    setState(() {
+      _orientacao = o;
+      _tabuleiroGrande = g;
+    });
+    _saveOpcoes();
+  }
+
+  /// Painel compacto (bottom sheet): muda na hora, sem fechar, sem pausar.
+  void _abrirOpcoes() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx2, setSheet) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 8),
+                  decoration: BoxDecoration(
+                    color: AppColors.border,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                OpcoesDoisJogadores(
+                  compact: true,
+                  orientacao: _orientacao,
+                  tabuleiroGrande: _tabuleiroGrande,
+                  onOrientacao: (o) {
+                    _aplicarOpcoes(o, _tabuleiroGrande);
+                    setSheet(() {});
+                  },
+                  onTabuleiro: (g) {
+                    _aplicarOpcoes(_orientacao, g);
+                    setSheet(() {});
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   // ------------------------------------------------------------------
@@ -330,7 +429,7 @@ class JogoScreenState extends State<JogoScreen> {
                           size: 52,
                           deCabecaParaBaixo:
                               _isDoisJogadores &&
-                              widget.orientacao ==
+                              _orientacao ==
                                   OrientacaoPecas.viradas &&
                               _board.turn == ChessColor.black,
                         ),
@@ -511,6 +610,13 @@ class JogoScreenState extends State<JogoScreen> {
         ),
         title: Text(_titulo),
         actions: [
+          // Engrenagem 2P: muda orientação/tabuleiro com a partida em curso.
+          if (_isDoisJogadores)
+            IconButton(
+              icon: const Icon(Icons.settings),
+              tooltip: S.configuracoes,
+              onPressed: _abrirOpcoes,
+            ),
           // Cronômetro — mesmo padrão da tela de mates.
           Container(
             margin: const EdgeInsets.only(right: 4),
@@ -555,24 +661,27 @@ class JogoScreenState extends State<JogoScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _StatusBar(
-                corLabel: _isDoisJogadores
-                    ? (_board.turn == ChessColor.white ? S.brancas : S.pretas)
-                    : (widget.userColor == ChessColor.white
-                        ? S.brancas
-                        : S.pretas),
-                thinking: _thinking,
-                fim: _fim,
-                fimMotivo: _fimMotivo,
-                bom: _contagemBom,
-                medio: _contagemMedio,
-                ruim: _contagemRuim,
-                lances: _historico.whereType<_LanceInfo>().length,
-                modo: widget.modo,
-                turn: _board.turn,
+              Padding(
+                padding: _secaoLateral,
+                child: _StatusBar(
+                  corLabel: _isDoisJogadores
+                      ? (_board.turn == ChessColor.white ? S.brancas : S.pretas)
+                      : (widget.userColor == ChessColor.white
+                          ? S.brancas
+                          : S.pretas),
+                  thinking: _thinking,
+                  fim: _fim,
+                  fimMotivo: _fimMotivo,
+                  bom: _contagemBom,
+                  medio: _contagemMedio,
+                  ruim: _contagemRuim,
+                  lances: _historico.whereType<_LanceInfo>().length,
+                  modo: widget.modo,
+                  turn: _board.turn,
+                ),
               ),
               SizedBox(
-                  height: _isDoisJogadores && widget.tabuleiroGrande ? 4 : 8),
+                  height: _isDoisJogadores && _tabuleiroGrande ? 4 : 8),
               // Tabuleiro (flexível — nunca estoura a tela)
               Expanded(
                 child: LayoutBuilder(
@@ -605,10 +714,10 @@ class JogoScreenState extends State<JogoScreen> {
                                 pieceStyle: widget.pieceStyle,
                                 onSquareTap: _onSquareTap,
                                 virarPretas: _isDoisJogadores &&
-                                    widget.orientacao ==
+                                    _orientacao ==
                                         OrientacaoPecas.viradas,
                                 semMoldura: _isDoisJogadores &&
-                                    widget.tabuleiroGrande,
+                                    _tabuleiroGrande,
                               ),
                             );
                           },
@@ -620,92 +729,106 @@ class JogoScreenState extends State<JogoScreen> {
               ),
               const SizedBox(height: 6),
               // Ações: voltar lance + pausar + nova partida
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _RoundIconButton(
-                    icon: Icons.undo,
-                    tooltip: S.voltaLance,
-                    color: _snapshots.isEmpty ? AppColors.faint : AppColors.text,
-                    enabled: _snapshots.isNotEmpty,
-                    onTap: _voltarLance,
-                  ),
-                  const SizedBox(width: 14),
-                  _RoundIconButton(
-                    icon: _paused ? Icons.play_arrow : Icons.pause,
-                    tooltip: _paused ? S.retomar : S.pausar,
-                    color: _paused ? AppColors.dim : AppColors.text,
-                    onTap: _togglePause,
-                  ),
-                  const SizedBox(width: 14),
-                  _RoundIconButton(
-                    icon: Icons.refresh,
-                    tooltip: S.novaPartida,
-                    color: AppColors.text,
-                    onTap: _reset,
-                  ),
-                ],
+              Padding(
+                padding: _secaoLateral,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _RoundIconButton(
+                      icon: Icons.undo,
+                      tooltip: S.voltaLance,
+                      color:
+                          _snapshots.isEmpty ? AppColors.faint : AppColors.text,
+                      enabled: _snapshots.isNotEmpty,
+                      onTap: _voltarLance,
+                    ),
+                    const SizedBox(width: 14),
+                    _RoundIconButton(
+                      icon: _paused ? Icons.play_arrow : Icons.pause,
+                      tooltip: _paused ? S.retomar : S.pausar,
+                      color: _paused ? AppColors.dim : AppColors.text,
+                      onTap: _togglePause,
+                    ),
+                    const SizedBox(width: 14),
+                    _RoundIconButton(
+                      icon: Icons.refresh,
+                      tooltip: S.novaPartida,
+                      color: AppColors.text,
+                      onTap: _reset,
+                    ),
+                  ],
+                ),
               ),
               SizedBox(
-                  height: _isDoisJogadores && widget.tabuleiroGrande ? 4 : 6),
+                  height: _isDoisJogadores && _tabuleiroGrande ? 4 : 6),
               // Banner de precisão do último lance do jogador (ou o card
               // final, que ocupa o mesmo espaço). No 2P não há banner.
-              if (_fim == null)
-                if (_isDoisJogadores)
-                  const SizedBox.shrink()
-                else
-                  SizedBox(
-                    height: 58,
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 250),
-                      child: _ultimaInfo != null
-                          ? _PrecisionBanner(
-                              key: ValueKey(
-                                  '${_ultimaInfo!.accuracy}-${_sanMoves.length}'),
-                              info: _ultimaInfo!,
-                            )
-                          : const SizedBox(
-                              key: ValueKey('status'), width: double.infinity),
-                    ),
-                  )
-              else
-                _ResultCard(
-                  fim: _fim!,
-                  motivo: _fimMotivo,
-                  precisaoMedia: _precisaoMedia,
-                  bom: _contagemBom,
-                  medio: _contagemMedio,
-                  ruim: _contagemRuim,
-                  elapsedLabel: _elapsedLabel,
-                  podeVoltar: _snapshots.isNotEmpty,
-                  onVoltar: _voltarLance,
-                  onNovaPartida: _reset,
-                  modo: widget.modo,
-                ),
-              // Histórico (SAN) com a nota de cada lance
-              if (_sanMoves.isNotEmpty) ...[
-                const SizedBox(height: 5),
-                SizedBox(
-                  height: 32,
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    reverse: true,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        for (var i = 0; i < _sanMoves.length; i++) ...[
-                          _MoveChip(
-                            index: i,
-                            san: _sanMoves[i],
-                            quality: _historico[i]?.quality,
+              Padding(
+                padding: _secaoLateral,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (_fim == null)
+                      if (_isDoisJogadores)
+                        const SizedBox.shrink()
+                      else
+                        SizedBox(
+                          height: 58,
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 250),
+                            child: _ultimaInfo != null
+                                ? _PrecisionBanner(
+                                    key: ValueKey(
+                                        '${_ultimaInfo!.accuracy}-${_sanMoves.length}'),
+                                    info: _ultimaInfo!,
+                                  )
+                                : const SizedBox(
+                                    key: ValueKey('status'),
+                                    width: double.infinity),
                           ),
-                          const SizedBox(width: 6),
-                        ],
-                      ],
-                    ),
-                  ),
+                        )
+                    else
+                      _ResultCard(
+                        fim: _fim!,
+                        motivo: _fimMotivo,
+                        precisaoMedia: _precisaoMedia,
+                        bom: _contagemBom,
+                        medio: _contagemMedio,
+                        ruim: _contagemRuim,
+                        elapsedLabel: _elapsedLabel,
+                        podeVoltar: _snapshots.isNotEmpty,
+                        onVoltar: _voltarLance,
+                        onNovaPartida: _reset,
+                        modo: widget.modo,
+                      ),
+                    // Histórico (SAN) com a nota de cada lance
+                    if (_sanMoves.isNotEmpty) ...[
+                      const SizedBox(height: 5),
+                      SizedBox(
+                        height: 32,
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          reverse: true,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              for (var i = 0; i < _sanMoves.length; i++) ...[
+                                _MoveChip(
+                                  index: i,
+                                  san: _sanMoves[i],
+                                  quality: _historico[i]?.quality,
+                                ),
+                                const SizedBox(width: 6),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-              ],
+              ),
             ],
           ),
         ),

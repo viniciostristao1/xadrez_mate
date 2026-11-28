@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../engine/chess.dart';
 import '../services/i18n.dart';
 import '../theme/app_colors.dart';
+import '../widgets/opcoes_2p.dart';
 import 'jogo_screen.dart';
 
 /// Página JOGAR: escolhe o modo (rival ou dois jogadores), a cor e a força
@@ -31,8 +32,8 @@ class _JogarHomeScreenState extends State<JogarHomeScreen> {
   OrientacaoPecas _orientacao = OrientacaoPecas.comoEsta;
   bool _tabuleiroGrande = false;
 
-  static const _kOrientacaoKey = 'jogo2p_orientacao';
-  static const _kTabuleiroKey = 'jogo2p_tabuleiro_grande';
+  static const _kOrientacaoKey = kJogo2pOrientacaoKey;
+  static const _kTabuleiroKey = kJogo2pTabuleiroKey;
 
   @override
   void initState() {
@@ -464,71 +465,11 @@ class _DoisJogadoresCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  S.orientacaoPecas,
-                  style: TextStyle(
-                    color: AppColors.text,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 15,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                _OrientacaoTile(
-                  label: S.comoEsta,
-                  subtitle: S.comoEstaSub,
-                  selected: orientacao == OrientacaoPecas.comoEsta,
-                  onTap: () => onOrientacao(OrientacaoPecas.comoEsta),
-                ),
-                const SizedBox(height: 8),
-                _OrientacaoTile(
-                  label: S.viradasCadaJogador,
-                  subtitle: S.viradasCadaJogadorSub,
-                  selected: orientacao == OrientacaoPecas.viradas,
-                  onTap: () => onOrientacao(OrientacaoPecas.viradas),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 14),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        S.tabuleiroGrande,
-                        style: TextStyle(
-                          color: AppColors.text,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 15,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        S.tabuleiroGrandeSub,
-                        style: TextStyle(color: AppColors.dim, fontSize: 12.5),
-                      ),
-                    ],
-                  ),
-                ),
-                Switch(
-                  value: tabuleiroGrande,
-                  onChanged: onTabuleiro,
-                ),
-              ],
-            ),
-          ),
+        OpcoesDoisJogadores(
+          orientacao: orientacao,
+          tabuleiroGrande: tabuleiroGrande,
+          onOrientacao: onOrientacao,
+          onTabuleiro: onTabuleiro,
         ),
         const SizedBox(height: 14),
         FilledButton.icon(
@@ -537,65 +478,6 @@ class _DoisJogadoresCard extends StatelessWidget {
           label: Text(S.comecarPartida),
         ),
       ],
-    );
-  }
-}
-
-class _OrientacaoTile extends StatelessWidget {
-  final String label;
-  final String subtitle;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _OrientacaoTile({
-    required this.label,
-    required this.subtitle,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: onTap,
-      child: Ink(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceAlt,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: selected ? AppColors.accent : AppColors.border,
-            width: selected ? 2 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: TextStyle(
-                      color: selected ? AppColors.accent : AppColors.text,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 14,
-                    ),
-                  ),
-                  const SizedBox(height: 1),
-                  Text(
-                    subtitle,
-                    style: TextStyle(color: AppColors.dim, fontSize: 12),
-                  ),
-                ],
-              ),
-            ),
-            if (selected)
-              Icon(Icons.check_circle, color: AppColors.accent, size: 22),
-          ],
-        ),
-      ),
     );
   }
 }

@@ -7,6 +7,7 @@ import 'package:xadrez_mate/screens/jogo_screen.dart';
 import 'package:xadrez_mate/services/i18n.dart';
 import 'package:xadrez_mate/theme/app_theme.dart';
 import 'package:xadrez_mate/widgets/chess_board.dart';
+import 'package:xadrez_mate/widgets/opcoes_2p.dart';
 import 'package:xadrez_mate/widgets/piece_icon.dart';
 
 /// Modo dois jogadores: jogo livre sem rival nem análise.
@@ -352,5 +353,194 @@ void main() {
     expect(S.vezDasBrancas, 'Juegan blancas');
     expect(S.brancasVenceram.toLowerCase(), contains('blancas'));
     await I18n.instance.setIdioma(Idioma.pt);
+  });
+
+  // ---------------- T002: opções no meio da partida ----------------
+
+  Future<void> pumpRival(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await I18n.instance.load();
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.dark,
+      home: JogoScreen(
+        pieceStyle: PieceStyle.leipzig,
+        level: 1,
+        userColor: ChessColor.white,
+        onExit: () {},
+        analysisDepth: 1,
+        rivalDelay: const Duration(milliseconds: 10),
+      ),
+    ));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> jogar2Lances(WidgetTester tester) async {
+    await tapSq(tester, 'e2');
+    await tester.pump();
+    await tapSq(tester, 'e4');
+    await tester.pumpAndSettle();
+    await tapSq(tester, 'e7');
+    await tester.pump();
+    await tapSq(tester, 'e5');
+    await tester.pumpAndSettle();
+  }
+
+  void fecharSheet(WidgetTester tester) {
+    Navigator.of(tester.element(find.byType(JogoScreen))).pop();
+  }
+
+  testWidgets('T002 engrenagem só no 2P + título curto', (tester) async {
+    await pump2P(tester);
+    // Título curto, sem "Partida ·".
+    expect(find.text(S.doisJogadores), findsOneWidget);
+    expect(find.textContaining('Partida ·'), findsNothing);
+    expect(find.byIcon(Icons.settings), findsOneWidget);
+
+    await pumpRival(tester);
+    expect(find.byIcon(Icons.settings), findsNothing);
+    expect(find.textContaining('Partida ·'), findsOneWidget);
+  });
+
+  testWidgets('T002 muda orientação no meio: preserva tudo + salva pref',
+      (tester) async {
+    await pump2P(tester);
+    final screen = screenOf(tester);
+    await jogar2Lances(tester);
+    final fen = screen.testBoard.fen;
+    final san = List.of(screen.testSanMoves);
+    final snaps = screen.testSnapshots;
+    final turn = screen.testBoard.turn;
+
+    await tester.tap(find.byIcon(Icons.settings));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.viradasCadaJogador));
+    await tester.pumpAndSettle();
+
+    expect(screen.testOrientacao, OrientacaoPecas.viradas);
+    expect(screen.testBoard.fen, fen);
+    expect(screen.testBoard.turn, turn);
+    expect(screen.testSanMoves, san);
+    expect(screen.testSnapshots, snaps);
+    expect(screen.testFim, isNull);
+    expect(
+        tester
+            .widget<ChessBoard>(find.byType(ChessBoard))
+            .virarPretas,
+        isTrue);
+    fecharSheet(tester);
+    await tester.pumpAndSettle();
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('jogo2p_orientacao'), 'viradas');
+  });
+
+  testWidgets('T002 muda tabuleiro grande no meio: preserva + salva + margens',
+      (tester) async {
+    await pump2P(tester, size: const Size(393, 800));
+    final screen = screenOf(tester);
+    await jogar2Lances(tester);
+    final fen = screen.testBoard.fen;
+    final san = List.of(screen.testSanMoves);
+    final snaps = screen.testSnapshots;
+
+    await tester.tap(find.byIcon(Icons.settings));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+
+    expect(screen.testTabuleiroGrande, isTrue);
+    expect(screen.testBoard.fen, fen);
+    expect(screen.testSanMoves, san);
+    expect(screen.testSnapshots, snaps);
+    expect(
+        tester.widget<ChessBoard>(find.byType(ChessBoard)).semMoldura,
+        isTrue);
+    fecharSheet(tester);
+    await tester.pumpAndSettle();
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('jogo2p_tabuleiro_grande'), isTrue);
+
+    // Só o tabuleiro vai de ponta a ponta; a barra de status tem margem 16.
+    final boardRect = tester.getRect(find.byType(ChessBoard));
+    expect(boardRect.left, lessThanOrEqualTo(1));
+    expect(boardRect.right, greaterThanOrEqualTo(392));
+    final statusBox = tester.getRect(
+      find.ancestor(
+        of: find.text(S.vezDasBrancas),
+        matching: find.byType(Container),
+      ).first,
+    );
+    expect(statusBox.left, greaterThanOrEqualTo(15));
+    expect(statusBox.right, lessThanOrEqualTo(393 - 15));
+  });
+
+  testWidgets('T002 painel compacto: baixo, sem rolagem, cronômetro roda',
+      (tester) async {
+    await pump2P(tester, size: const Size(360, 640));
+    final screen = screenOf(tester);
+    final antes = screen.testElapsed;
+
+    await tester.tap(find.byIcon(Icons.settings));
+    await tester.pumpAndSettle();
+
+    // Painel aberto com os mesmos textos e opções.
+    expect(find.byType(OpcoesDoisJogadores), findsOneWidget);
+    expect(find.text(S.orientacaoPecas), findsOneWidget);
+    expect(find.text(S.tabuleiroGrande), findsOneWidget);
+    // Compacto: menos da metade da tela (320) e sem rolagem própria.
+    final sheetSize = tester.getSize(find.byType(OpcoesDoisJogadores));
+    expect(sheetSize.height, lessThan(320));
+    expect(
+      find.descendant(
+        of: find.byType(OpcoesDoisJogadores),
+        matching: find.byType(SingleChildScrollView),
+      ),
+      findsNothing,
+    );
+    // Tabuleiro continua visível atrás do painel.
+    expect(find.byType(ChessBoard), findsOneWidget);
+
+    // Cronômetro segue rodando com o painel aberto (sem pausar sozinho).
+    await tester.pump(const Duration(seconds: 3));
+    expect(screen.testPausado, isFalse);
+    expect(screen.testElapsed, greaterThan(antes));
+    fecharSheet(tester);
+    await tester.pumpAndSettle();
+
+    // Botão de pausa segue funcionando depois do painel.
+    await tester.tap(find.byTooltip(S.pausar));
+    await tester.pump();
+    expect(screen.testPausado, isTrue);
+  });
+
+  testWidgets('T002 seleção preservada + nova partida mantém opção do painel',
+      (tester) async {
+    await pump2P(tester);
+    final screen = screenOf(tester);
+
+    // Seleciona o peão e2 (sem mover) e troca a orientação no painel.
+    await tapSq(tester, 'e2');
+    await tester.pump();
+    expect(
+        tester.widget<ChessBoard>(find.byType(ChessBoard)).selected, 12);
+    await tester.tap(find.byIcon(Icons.settings));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.viradasCadaJogador));
+    await tester.pumpAndSettle();
+    expect(
+        tester.widget<ChessBoard>(find.byType(ChessBoard)).selected, 12);
+    fecharSheet(tester);
+    await tester.pumpAndSettle();
+
+    // Nova partida mantém a opção escolhida no painel.
+    await tester.tap(find.byTooltip(S.novaPartida));
+    await tester.pumpAndSettle();
+    expect(screen.testSanMoves, isEmpty);
+    expect(
+        tester.widget<ChessBoard>(find.byType(ChessBoard)).virarPretas,
+        isTrue);
   });
 }
