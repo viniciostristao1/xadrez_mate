@@ -21,11 +21,15 @@ class PieceIcon extends StatelessWidget {
   final PieceStyle style;
   final double size;
 
+  /// Quando true, gira o ícone INTEIRO (peça + sombra) 180°.
+  final bool deCabecaParaBaixo;
+
   const PieceIcon({
     super.key,
     required this.piece,
     required this.style,
     this.size = 48,
+    this.deCabecaParaBaixo = false,
   });
 
   @override
@@ -36,7 +40,7 @@ class PieceIcon extends StatelessWidget {
     // Merida e Leipzig têm folga no canvas (viewBox ~50): amplia p/ preencher
     final scale =
         style == PieceStyle.merida || style == PieceStyle.leipzig ? 1.18 : 1.06;
-    return SizedBox(
+    final icon = SizedBox(
       width: size,
       height: size,
       child: Stack(
@@ -57,6 +61,8 @@ class PieceIcon extends StatelessWidget {
         ],
       ),
     );
+    if (!deCabecaParaBaixo) return icon;
+    return Transform.rotate(angle: 3.141592653589793, child: icon);
   }
 
   static String _assetLetter(PieceType t) => switch (t) {

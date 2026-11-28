@@ -291,6 +291,83 @@ abstract final class S {
         Idioma.es: 'Material insuficiente',
       });
 
+  // Dois jogadores (T001)
+  static String get contraRival => I18n.t({
+        Idioma.pt: 'Contra o rival',
+        Idioma.en: 'Against the engine',
+        Idioma.es: 'Contra el rival',
+      });
+  static String get doisJogadores => I18n.t({
+        Idioma.pt: 'Dois jogadores',
+        Idioma.en: 'Two players',
+        Idioma.es: 'Dos jugadores',
+      });
+  static String get doisJogadoresSub => I18n.t({
+        Idioma.pt: 'Jogo livre no mesmo celular, sem notas nem rival',
+        Idioma.en: 'Free game on the same phone, no scores or engine',
+        Idioma.es: 'Juego libre en el mismo móvil, sin notas ni rival',
+      });
+  static String get vezDasBrancas => I18n.t({
+        Idioma.pt: 'Vez das Brancas',
+        Idioma.en: 'White to move',
+        Idioma.es: 'Juegan blancas',
+      });
+  static String get vezDasPretas => I18n.t({
+        Idioma.pt: 'Vez das Pretas',
+        Idioma.en: 'Black to move',
+        Idioma.es: 'Juegan negras',
+      });
+  static String get brancasVenceram => I18n.t({
+        Idioma.pt: 'Xeque-mate! Brancas venceram!',
+        Idioma.en: 'Checkmate! White wins!',
+        Idioma.es: '¡Jaque mate! ¡Ganan blancas!',
+      });
+  static String get pretasVenceram => I18n.t({
+        Idioma.pt: 'Xeque-mate! Pretas venceram!',
+        Idioma.en: 'Checkmate! Black wins!',
+        Idioma.es: '¡Jaque mate! ¡Ganan negras!',
+      });
+  static String get comoEsta => I18n.t({
+        Idioma.pt: 'Como está',
+        Idioma.en: 'As is',
+        Idioma.es: 'Como está',
+      });
+  static String get comoEstaSub => I18n.t({
+        Idioma.pt: 'Todas as peças em pé',
+        Idioma.en: 'All pieces upright',
+        Idioma.es: 'Todas las piezas de pie',
+      });
+  static String get viradasCadaJogador => I18n.t({
+        Idioma.pt: 'Viradas para cada jogador',
+        Idioma.en: 'Flipped for each player',
+        Idioma.es: 'Giradas para cada jugador',
+      });
+  static String get viradasCadaJogadorSub => I18n.t({
+        Idioma.pt: 'Peças pretas giradas 180°',
+        Idioma.en: 'Black pieces rotated 180°',
+        Idioma.es: 'Piezas negras giradas 180°',
+      });
+  static String get orientacaoPecas => I18n.t({
+        Idioma.pt: 'Orientação das peças',
+        Idioma.en: 'Piece orientation',
+        Idioma.es: 'Orientación de las piezas',
+      });
+  static String get tabuleiroGrande => I18n.t({
+        Idioma.pt: 'Tabuleiro grande',
+        Idioma.en: 'Large board',
+        Idioma.es: 'Tablero grande',
+      });
+  static String get tabuleiroGrandeSub => I18n.t({
+        Idioma.pt: 'De ponta a ponta, sem moldura',
+        Idioma.en: 'Edge to edge, no frame',
+        Idioma.es: 'De borde a borde, sin marco',
+      });
+  static String get comecarPartida => I18n.t({
+        Idioma.pt: 'Começar partida',
+        Idioma.en: 'Start game',
+        Idioma.es: 'Empezar partida',
+      });
+
   // Tática
   static String get espeto => I18n.t({Idioma.pt: 'Espeto', Idioma.en: 'Skewer', Idioma.es: 'Pincho'});
   static String get descoberta => I18n.t({Idioma.pt: 'Descoberta', Idioma.en: 'Discovered attack', Idioma.es: 'Ataque descubierto'});

@@ -99,7 +99,10 @@ class _MateflowAppState extends State<MateflowApp> {
 
   void _abrirJogar() {
     _navKey.currentState!.push(MaterialPageRoute(
-      builder: (_) => JogarHomeScreen(onStart: _startJogo),
+      builder: (_) => JogarHomeScreen(
+        onStart: _startJogo,
+        onStartDoisJogadores: _startJogo2P,
+      ),
     ));
   }
 
@@ -109,6 +112,20 @@ class _MateflowAppState extends State<MateflowApp> {
         pieceStyle: _pieceStyle,
         level: level,
         userColor: cor,
+        onExit: () => _navKey.currentState!.pop(),
+      ),
+    ));
+  }
+
+  void _startJogo2P(OrientacaoPecas orientacao, bool tabuleiroGrande) {
+    _navKey.currentState!.push(MaterialPageRoute(
+      builder: (_) => JogoScreen(
+        pieceStyle: _pieceStyle,
+        level: 1,
+        userColor: ChessColor.white,
+        modo: ModoJogo.doisJogadores,
+        orientacao: orientacao,
+        tabuleiroGrande: tabuleiroGrande,
         onExit: () => _navKey.currentState!.pop(),
       ),
     ));

@@ -24,6 +24,12 @@ class ChessBoard extends StatelessWidget {
 
   final bool showCoordinates;
 
+  /// Quando true, as peças PRETAS são desenhadas giradas 180° (modo 2P).
+  final bool virarPretas;
+
+  /// Quando true, sem borda/sombra/cantos arredondados (modo 2P grande).
+  final bool semMoldura;
+
   const ChessBoard({
     super.key,
     required this.board,
@@ -37,6 +43,8 @@ class ChessBoard extends StatelessWidget {
     this.hintFrom,
     this.hintTo,
     this.showCoordinates = false,
+    this.virarPretas = false,
+    this.semMoldura = false,
   });
 
   int get _checkedSquare {
@@ -82,6 +90,38 @@ class ChessBoard extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final sqSize = constraints.maxWidth / 8;
+          final grid = Column(
+            children: [
+              for (var row = 0; row < 8; row++)
+                Expanded(
+                  child: Row(
+                    children: [
+                      for (var col = 0; col < 8; col++)
+                        Expanded(
+                          child: _SquareCell(
+                            color: _colorOf(row, col),
+                            isLight: (row + col).isEven,
+                            piece: board.pieceAt(sqAt(row, col)),
+                            pieceStyle: pieceStyle,
+                            virarPretas: virarPretas,
+                            isTarget: legalTargets.contains(sqAt(row, col)),
+                            size: sqSize,
+                            onTap: () => onSquareTap(sqAt(row, col)),
+                            showCoordinates: showCoordinates,
+                            coordFile: showCoordinates && row == 7
+                                ? String.fromCharCode('a'.codeUnitAt(0) + colOf(sqAt(row, col)))
+                                : null,
+                            coordRank: showCoordinates && col == 0
+                                ? (sqAt(row, col) ~/ 8 + 1).toString()
+                                : null,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          );
+          if (semMoldura) return grid;
           return Container(
             decoration: BoxDecoration(
               border: Border.all(color: AppColors.border, width: 2),
@@ -96,36 +136,7 @@ class ChessBoard extends StatelessWidget {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(6),
-              child: Column(
-                children: [
-                  for (var row = 0; row < 8; row++)
-                    Expanded(
-                      child: Row(
-                        children: [
-                          for (var col = 0; col < 8; col++)
-                            Expanded(
-                              child: _SquareCell(
-                                color: _colorOf(row, col),
-                                isLight: (row + col).isEven,
-                                piece: board.pieceAt(sqAt(row, col)),
-                                pieceStyle: pieceStyle,
-                                isTarget: legalTargets.contains(sqAt(row, col)),
-                                size: sqSize,
-                                onTap: () => onSquareTap(sqAt(row, col)),
-                                showCoordinates: showCoordinates,
-                                coordFile: showCoordinates && row == 7
-                                    ? String.fromCharCode('a'.codeUnitAt(0) + colOf(sqAt(row, col)))
-                                    : null,
-                                coordRank: showCoordinates && col == 0
-                                    ? (sqAt(row, col) ~/ 8 + 1).toString()
-                                    : null,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
+              child: grid,
             ),
           );
         },
@@ -139,6 +150,7 @@ class _SquareCell extends StatelessWidget {
   final bool isLight;
   final Piece? piece;
   final PieceStyle pieceStyle;
+  final bool virarPretas;
   final bool isTarget;
   final double size;
   final VoidCallback onTap;
@@ -151,6 +163,7 @@ class _SquareCell extends StatelessWidget {
     required this.isLight,
     required this.piece,
     required this.pieceStyle,
+    required this.virarPretas,
     required this.isTarget,
     required this.size,
     required this.onTap,
@@ -190,7 +203,11 @@ class _SquareCell extends StatelessWidget {
                   child: Padding(
                     padding: EdgeInsets.only(top: size * 0.02),
                     child: PieceIcon(
-                        piece: piece!, style: pieceStyle, size: size * 0.98),
+                        piece: piece!,
+                        style: pieceStyle,
+                        size: size * 0.98,
+                        deCabecaParaBaixo: virarPretas &&
+                            piece!.color == ChessColor.black),
                   ),
                 ),
               ),

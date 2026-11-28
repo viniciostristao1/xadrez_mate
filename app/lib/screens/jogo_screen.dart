@@ -10,8 +10,14 @@ import '../theme/app_colors.dart';
 import '../widgets/chess_board.dart';
 import '../widgets/piece_icon.dart';
 
+/// Modo da partida.
+enum ModoJogo { contraRival, doisJogadores }
+
+/// Orientação das peças no modo dois jogadores.
+enum OrientacaoPecas { comoEsta, viradas }
+
 /// Como a partida terminou.
-enum FimDeJogo { vitoria, derrota, empate }
+enum FimDeJogo { vitoria, derrota, empate, brancasVenceram, pretasVenceram }
 
 /// Nota de precisão de UM lance do jogador (histórico + banner).
 class _LanceInfo {
@@ -37,13 +43,22 @@ class _LanceInfo {
 class JogoScreen extends StatefulWidget {
   final PieceStyle pieceStyle;
 
-  /// Força do rival: 1 = fácil, 2 = médio, 3 = difícil.
+  /// Força do rival: 1 = fácil, 2 = médio, 3 = difícil (ignorado em 2P).
   final int level;
 
-  /// Cor do jogador (o rival joga com a outra).
+  /// Cor do jogador (o rival joga com a outra). Ignorada em 2P (brancas embaixo).
   final ChessColor userColor;
 
   final VoidCallback onExit;
+
+  /// Modo da partida (default = comportamento atual).
+  final ModoJogo modo;
+
+  /// Orientação das peças (só vale em 2P).
+  final OrientacaoPecas orientacao;
+
+  /// Tabuleiro grande de ponta a ponta (só vale em 2P).
+  final bool tabuleiroGrande;
 
   /// Posição inicial (testes / futuras posições).
   final String fenInicial;
@@ -60,6 +75,9 @@ class JogoScreen extends StatefulWidget {
     required this.level,
     required this.userColor,
     required this.onExit,
+    this.modo = ModoJogo.contraRival,
+    this.orientacao = OrientacaoPecas.comoEsta,
+    this.tabuleiroGrande = false,
     this.fenInicial = Board.fenInicial,
     this.analysisDepth = 3,
     this.rivalDelay = const Duration(milliseconds: 450),
@@ -97,8 +115,13 @@ class JogoScreenState extends State<JogoScreen> {
   _LanceInfo? _ultimaInfo;
   final _shake = ValueNotifier<int>(0);
 
-  bool get _minhaVez =>
-      _fim == null && !_thinking && _board.turn == widget.userColor;
+  bool get _isDoisJogadores => widget.modo == ModoJogo.doisJogadores;
+
+  bool get _minhaVez {
+    if (_fim != null) return false;
+    if (_isDoisJogadores) return !_thinking;
+    return !_thinking && _board.turn == widget.userColor;
+  }
 
   String get _elapsedLabel {
     final m = _elapsed ~/ 60;
@@ -111,6 +134,18 @@ class JogoScreenState extends State<JogoScreen> {
         2 => S.medio,
         _ => S.dificil,
       };
+
+  bool get _fimOk =>
+      _fim == FimDeJogo.vitoria ||
+      _fim == FimDeJogo.brancasVenceram ||
+      _fim == FimDeJogo.pretasVenceram;
+
+  String get _titulo =>
+      _isDoisJogadores ? '${S.partida} · ${S.doisJogadores}' : '${S.partida} · $_nivelLabel';
+
+  EdgeInsets get _padding => _isDoisJogadores && widget.tabuleiroGrande
+      ? const EdgeInsets.fromLTRB(0, 4, 0, 20)
+      : const EdgeInsets.fromLTRB(16, 4, 16, 20);
 
   @visibleForTesting
   Board get testBoard => _board;
@@ -136,6 +171,9 @@ class JogoScreenState extends State<JogoScreen> {
 
   @visibleForTesting
   bool get testPausado => _paused;
+
+  @visibleForTesting
+  ModoJogo get testModo => widget.modo;
 
   @override
   void initState() {
@@ -177,7 +215,7 @@ class JogoScreenState extends State<JogoScreen> {
     _fim = null;
     _fimMotivo = null;
     _ultimaInfo = null;
-    _thinking = _board.turn != widget.userColor;
+    _thinking = _isDoisJogadores ? false : _board.turn != widget.userColor;
   }
 
   void _reset() {
@@ -219,7 +257,7 @@ class JogoScreenState extends State<JogoScreen> {
     final legal = _board.legalMoves();
 
     // Peça própria -> seleciona e marca as casas legais.
-    if (piece != null && piece.color == widget.userColor) {
+    if (piece != null && piece.color == _board.turn) {
       setState(() {
         _selected = sq;
         _targets = legal
@@ -287,9 +325,14 @@ class JogoScreenState extends State<JogoScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: PieceIcon(
-                          piece: Piece(m.promotion!, widget.userColor),
+                          piece: Piece(m.promotion!, _board.turn),
                           style: widget.pieceStyle,
                           size: 52,
+                          deCabecaParaBaixo:
+                              _isDoisJogadores &&
+                              widget.orientacao ==
+                                  OrientacaoPecas.viradas &&
+                              _board.turn == ChessColor.black,
                         ),
                       ),
                     ),
@@ -303,6 +346,7 @@ class JogoScreenState extends State<JogoScreen> {
   }
 
   /// Jogada do jogador: mede a precisão, aplica e chama o rival.
+  /// No modo dois jogadores: jogo livre, sem análise nem rival.
   void _userPlay(Move move) {
     final snapshot = (
       fen: _board.fen,
@@ -310,6 +354,17 @@ class JogoScreenState extends State<JogoScreen> {
       lastFrom: _lastFrom,
       lastTo: _lastTo,
     );
+    if (_isDoisJogadores) {
+      setState(() {
+        _snapshots.add(snapshot);
+        _selected = null;
+        _targets = {};
+        _applyMove(move);
+        _ultimaInfo = null;
+      });
+      _checkEnd();
+      return;
+    }
     // Analisa a posição ANTES de aplicar o lance do jogador.
     final analysis =
         MiniEngine.analyzeMove(_board, move, depth: widget.analysisDepth);
@@ -352,6 +407,7 @@ class JogoScreenState extends State<JogoScreen> {
   }
 
   /// Desfaz o último lance do jogador E a resposta do rival.
+  /// No modo dois jogadores cada snapshot cobre 1 lance, então desfaz UM lance.
   void _voltarLance() {
     if (_snapshots.isEmpty) return;
     final snapshot = _snapshots.removeLast();
@@ -384,6 +440,15 @@ class JogoScreenState extends State<JogoScreen> {
 
   ({FimDeJogo fim, String? motivo})? _verificarFim() {
     if (_board.isCheckmate) {
+      if (_isDoisJogadores) {
+        // Quem recebe o mate perde: turn é a cor que foi matada.
+        return (
+          fim: _board.turn == ChessColor.white
+              ? FimDeJogo.pretasVenceram
+              : FimDeJogo.brancasVenceram,
+          motivo: null,
+        );
+      }
       return (
         fim: _board.turn == widget.userColor
             ? FimDeJogo.derrota
@@ -444,21 +509,19 @@ class JogoScreenState extends State<JogoScreen> {
           icon: const Icon(Icons.arrow_back),
           onPressed: widget.onExit,
         ),
-        title: Text('${S.partida} · $_nivelLabel'),
+        title: Text(_titulo),
         actions: [
           // Cronômetro — mesmo padrão da tela de mates.
           Container(
             margin: const EdgeInsets.only(right: 4),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: _fim == FimDeJogo.vitoria
+              color: _fimOk
                   ? AppColors.ok.withValues(alpha: 0.15)
                   : AppColors.surfaceAlt,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: _fim == FimDeJogo.vitoria
-                    ? AppColors.ok
-                    : AppColors.border,
+                color: _fimOk ? AppColors.ok : AppColors.border,
               ),
             ),
             child: Row(
@@ -468,9 +531,7 @@ class JogoScreenState extends State<JogoScreen> {
                   size: 16,
                   color: _paused
                       ? AppColors.dim
-                      : (_fim == FimDeJogo.vitoria
-                          ? AppColors.ok
-                          : AppColors.accent),
+                      : (_fimOk ? AppColors.ok : AppColors.accent),
                 ),
                 const SizedBox(width: 5),
                 Text(
@@ -478,9 +539,7 @@ class JogoScreenState extends State<JogoScreen> {
                   style: TextStyle(
                     color: _paused
                         ? AppColors.dim
-                        : (_fim == FimDeJogo.vitoria
-                            ? AppColors.ok
-                            : AppColors.text),
+                        : (_fimOk ? AppColors.ok : AppColors.text),
                     fontWeight: FontWeight.w700,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
@@ -492,14 +551,16 @@ class JogoScreenState extends State<JogoScreen> {
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+          padding: _padding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _StatusBar(
-                corLabel: widget.userColor == ChessColor.white
-                    ? S.brancas
-                    : S.pretas,
+                corLabel: _isDoisJogadores
+                    ? (_board.turn == ChessColor.white ? S.brancas : S.pretas)
+                    : (widget.userColor == ChessColor.white
+                        ? S.brancas
+                        : S.pretas),
                 thinking: _thinking,
                 fim: _fim,
                 fimMotivo: _fimMotivo,
@@ -507,8 +568,11 @@ class JogoScreenState extends State<JogoScreen> {
                 medio: _contagemMedio,
                 ruim: _contagemRuim,
                 lances: _historico.whereType<_LanceInfo>().length,
+                modo: widget.modo,
+                turn: _board.turn,
               ),
-              const SizedBox(height: 8),
+              SizedBox(
+                  height: _isDoisJogadores && widget.tabuleiroGrande ? 4 : 8),
               // Tabuleiro (flexível — nunca estoura a tela)
               Expanded(
                 child: LayoutBuilder(
@@ -531,13 +595,20 @@ class JogoScreenState extends State<JogoScreen> {
                               },
                               child: ChessBoard(
                                 board: _board,
-                                bottomColor: widget.userColor,
+                                bottomColor: _isDoisJogadores
+                                    ? ChessColor.white
+                                    : widget.userColor,
                                 selected: _selected,
                                 legalTargets: _targets,
                                 lastFrom: _lastFrom,
                                 lastTo: _lastTo,
                                 pieceStyle: widget.pieceStyle,
                                 onSquareTap: _onSquareTap,
+                                virarPretas: _isDoisJogadores &&
+                                    widget.orientacao ==
+                                        OrientacaoPecas.viradas,
+                                semMoldura: _isDoisJogadores &&
+                                    widget.tabuleiroGrande,
                               ),
                             );
                           },
@@ -575,24 +646,28 @@ class JogoScreenState extends State<JogoScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              SizedBox(
+                  height: _isDoisJogadores && widget.tabuleiroGrande ? 4 : 6),
               // Banner de precisão do último lance do jogador (ou o card
-              // final, que ocupa o mesmo espaço).
+              // final, que ocupa o mesmo espaço). No 2P não há banner.
               if (_fim == null)
-                SizedBox(
-                  height: 58,
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 250),
-                    child: _ultimaInfo != null
-                        ? _PrecisionBanner(
-                            key: ValueKey(
-                                '${_ultimaInfo!.accuracy}-${_sanMoves.length}'),
-                            info: _ultimaInfo!,
-                          )
-                        : const SizedBox(
-                            key: ValueKey('status'), width: double.infinity),
-                  ),
-                )
+                if (_isDoisJogadores)
+                  const SizedBox.shrink()
+                else
+                  SizedBox(
+                    height: 58,
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 250),
+                      child: _ultimaInfo != null
+                          ? _PrecisionBanner(
+                              key: ValueKey(
+                                  '${_ultimaInfo!.accuracy}-${_sanMoves.length}'),
+                              info: _ultimaInfo!,
+                            )
+                          : const SizedBox(
+                              key: ValueKey('status'), width: double.infinity),
+                    ),
+                  )
               else
                 _ResultCard(
                   fim: _fim!,
@@ -605,6 +680,7 @@ class JogoScreenState extends State<JogoScreen> {
                   podeVoltar: _snapshots.isNotEmpty,
                   onVoltar: _voltarLance,
                   onNovaPartida: _reset,
+                  modo: widget.modo,
                 ),
               // Histórico (SAN) com a nota de cada lance
               if (_sanMoves.isNotEmpty) ...[
@@ -652,6 +728,8 @@ class _StatusBar extends StatelessWidget {
   final int medio;
   final int ruim;
   final int lances;
+  final ModoJogo modo;
+  final ChessColor turn;
 
   const _StatusBar({
     required this.corLabel,
@@ -662,22 +740,64 @@ class _StatusBar extends StatelessWidget {
     required this.medio,
     required this.ruim,
     required this.lances,
+    this.modo = ModoJogo.contraRival,
+    this.turn = ChessColor.white,
   });
 
   @override
   Widget build(BuildContext context) {
+    final is2p = modo == ModoJogo.doisJogadores;
     final (texto, cor, icone) = switch (fim) {
       FimDeJogo.vitoria => (S.voceVenceu, AppColors.ok, Icons.emoji_events),
-      FimDeJogo.derrota => (S.rivalVenceu, AppColors.danger, Icons.sentiment_dissatisfied),
+      FimDeJogo.derrota =>
+        (S.rivalVenceu, AppColors.danger, Icons.sentiment_dissatisfied),
+      FimDeJogo.brancasVenceram =>
+        (S.brancasVenceram, AppColors.ok, Icons.emoji_events),
+      FimDeJogo.pretasVenceram =>
+        (S.pretasVenceram, AppColors.ok, Icons.emoji_events),
       FimDeJogo.empate => (
           '${S.jogoEmpatado} ${fimMotivo ?? ''}',
           AppColors.accent,
           Icons.handshake_outlined,
         ),
-      null => thinking
-          ? (S.rivalPensando, AppColors.dim, Icons.hourglass_top)
-          : (S.suaVez, AppColors.accent, Icons.play_arrow),
+      null => is2p
+          ? (turn == ChessColor.white
+              ? (S.vezDasBrancas, AppColors.accent, Icons.play_arrow)
+              : (S.vezDasPretas, AppColors.accent, Icons.play_arrow))
+          : thinking
+              ? (S.rivalPensando, AppColors.dim, Icons.hourglass_top)
+              : (S.suaVez, AppColors.accent, Icons.play_arrow),
     };
+    if (is2p) {
+      // Modo livre: só o banner da vez/resultado, sem contadores.
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: cor.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: cor, width: 1.4),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icone, size: 17, color: cor),
+            const SizedBox(width: 7),
+            Flexible(
+              child: Text(
+                texto,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: cor == AppColors.dim ? AppColors.text : cor,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 14.5,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return Column(
       children: [
         Row(
@@ -924,6 +1044,7 @@ class _ResultCard extends StatelessWidget {
   final bool podeVoltar;
   final VoidCallback onVoltar;
   final VoidCallback onNovaPartida;
+  final ModoJogo modo;
 
   const _ResultCard({
     required this.fim,
@@ -936,16 +1057,24 @@ class _ResultCard extends StatelessWidget {
     required this.podeVoltar,
     required this.onVoltar,
     required this.onNovaPartida,
+    this.modo = ModoJogo.contraRival,
   });
 
   @override
   Widget build(BuildContext context) {
     final (texto, cor, icone) = switch (fim) {
       FimDeJogo.vitoria => (S.voceVenceu, AppColors.ok, Icons.emoji_events),
-      FimDeJogo.derrota => (S.rivalVenceu, AppColors.danger, Icons.sentiment_dissatisfied),
-      FimDeJogo.empate => (S.jogoEmpatado, AppColors.accent, Icons.handshake_outlined),
+      FimDeJogo.derrota =>
+        (S.rivalVenceu, AppColors.danger, Icons.sentiment_dissatisfied),
+      FimDeJogo.brancasVenceram =>
+        (S.brancasVenceram, AppColors.ok, Icons.emoji_events),
+      FimDeJogo.pretasVenceram =>
+        (S.pretasVenceram, AppColors.ok, Icons.emoji_events),
+      FimDeJogo.empate =>
+        (S.jogoEmpatado, AppColors.accent, Icons.handshake_outlined),
     };
     final infos = precisaoMedia;
+    final is2p = modo == ModoJogo.doisJogadores;
     return Card(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -983,27 +1112,30 @@ class _ResultCard extends StatelessWidget {
               spacing: 6,
               runSpacing: 6,
               children: [
-                _StatChip(
-                  icon: Icons.speed,
-                  label:
-                      '${S.precisaoMedia}: ${infos.round()}%',
-                  color: AppColors.accent,
-                ),
-                _StatChip(
-                  icon: Icons.check_circle,
-                  label: '$bom',
-                  color: AppColors.ok,
-                ),
-                _StatChip(
-                  icon: Icons.error_outline,
-                  label: '$medio',
-                  color: AppColors.accent,
-                ),
-                _StatChip(
-                  icon: Icons.cancel,
-                  label: '$ruim',
-                  color: AppColors.danger,
-                ),
+                if (!is2p)
+                  _StatChip(
+                    icon: Icons.speed,
+                    label: '${S.precisaoMedia}: ${infos.round()}%',
+                    color: AppColors.accent,
+                  ),
+                if (!is2p)
+                  _StatChip(
+                    icon: Icons.check_circle,
+                    label: '$bom',
+                    color: AppColors.ok,
+                  ),
+                if (!is2p)
+                  _StatChip(
+                    icon: Icons.error_outline,
+                    label: '$medio',
+                    color: AppColors.accent,
+                  ),
+                if (!is2p)
+                  _StatChip(
+                    icon: Icons.cancel,
+                    label: '$ruim',
+                    color: AppColors.danger,
+                  ),
                 _StatChip(
                   icon: Icons.timer_outlined,
                   label: elapsedLabel,
