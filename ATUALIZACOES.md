@@ -1,5 +1,8 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.21.0 (2026-11-28)
+- 👥 **Jogar com duas pessoas:** em **Jogar** escolha **"Dois jogadores"** — jogo livre no mesmo celular, sem rival nem notas; com **peças viradas para cada jogador** e opção de **tabuleiro grande** de ponta a ponta.
+
 ## v0.20.0 (2026-09-27)
 - ♟️ **Novo seletor de Tabuleiro (independente do tema):** em **Configurações → Tabuleiro** você escolhe **Lichess (marrom)** (casas #F0D9B5/#B58863, como o Lichess) ou **"Do tema"** (padrão, como era). A escolha fica **salva** e o tabuleiro **não muda mais** quando você troca o tema do app.
 

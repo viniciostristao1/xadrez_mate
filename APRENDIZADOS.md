@@ -1,5 +1,18 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-11-28 — v0.21.0 (modo Dois jogadores)
+
+- `JogoScreen` ganhou `ModoJogo { contraRival, doisJogadores }` (default rival,
+  testes antigos intactos) + `OrientacaoPecas` e `tabuleiroGrande`; em 2P a
+  seleção/promoção usa `board.turn`, sem `MiniEngine`, e cada snapshot cobre
+  1 ply (undo desfaz UM lance). `FimDeJogo` += `brancasVenceram/pretasVenceram`
+  com `switch` exaustivo em `_StatusBar`/`_ResultCard`.
+- `PieceIcon(deCabecaParaBaixo)` gira o ícone INTEIRO (sombra+SVG) com
+  `Transform.rotate(pi)`; `ChessBoard(virarPretas, semMoldura)` só no 2P.
+- Prefs novas `jogo2p_orientacao`/`jogo2p_tabuleiro_grande` (defaults
+  comoEstá/false); chaves antigas intactas. Testes: `test/jogo_2p_test.dart`
+  (16 widgets, inclui seletor de promoção girado e largura 393dp).
+
 ## 2026-09-27 — v0.20.0 (seletor de tabuleiro separado do tema)
 
 - Cores do tabuleiro agora têm **override independente do tema**:
