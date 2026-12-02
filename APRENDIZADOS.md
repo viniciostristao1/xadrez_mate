@@ -8,7 +8,7 @@
   **1486 testes**, `analyze` limpo, banco de mates = 750 (630 Lichess + 120 gerados), Tática 252, Defesa 417, 12 aberturas. Nome de exibição real = "Mateflow".
 - GOTCHA: o CI (`build-apk.yml`) **não roda analyze nem test** — quem garante é a VPS antes do push.
 - GOTCHA: push em `app/**` dispara o CI e mexe no release rolante `ci-latest`; docs na raiz/`docs/` não disparam. Por isso a padronização foi publicada
-  sem o commit local `816bef1` (T002, opções 2P), que continua sem versão.
+  sem o commit local T002 (opções 2P), que continua sem versão.
 - `app/test/versao_doc_test.dart`: falha se o "Versão atual" do `README.md` ≠ versão do `pubspec.yaml` (provado alterando o README para v0.20.0).
 
 ## 2026-11-28 — v0.21.0 (modo Dois jogadores)

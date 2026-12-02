@@ -102,7 +102,7 @@ Não se aplica (sem backend, sem contrato com outra IA/serviço). O app é offli
 
 - **Versão:** `0.21.0+30` no `pubspec.yaml` = release *Latest* `v0.21.0` (2026-11-28). Repositório PÚBLICO.
 - **Verificação:** `flutter analyze lib/` → "No issues found!"; `flutter test -j 1` → **1486 testes, todos verdes** (rodado com o commit local abaixo).
-- **Commit local NÃO publicado:** `816bef1` "T002: opções 2P na partida" (de outra sessão; mexe em `jogo_screen.dart`, `jogar_home_screen.dart`,
+- **Commit local NÃO publicado:** commit "T002: opções 2P na partida" (hash muda se reaplicado; ache por `git log origin/main..HEAD`) (de outra sessão; mexe em `jogo_screen.dart`, `jogar_home_screen.dart`,
   `widgets/opcoes_2p.dart`, `test/jogo_2p_test.dart`). Sem versão e sem release. **Não dar push sozinho** — empurrar `app/**` dispara o CI e atualiza o
   `ci-latest`; quem decide virar v0.22.0 é o usuário. A padronização de documentos foi publicada sem ele.
 - **Segundo commit local não publicado:** `test: guarda README×pubspec` (só `app/test/versao_doc_test.dart`). Também é `app/**` (dispara CI se empurrado), então
@@ -111,7 +111,7 @@ Não se aplica (sem backend, sem contrato com outra IA/serviço). O app é offli
   `aberturas.json` 12 aberturas. Referência do motor: 1367 posições.
 - **CI:** só compila e publica; não roda analyze/test. Último release feito com `scripts/release.sh`.
 - `tools_venv/bin/python tools/validate_db.py` → "Validação OK: 750 problemas, todas as linhas verificadas" (cobre só `puzzles.json`).
-- **Não conferi:** contagem de testes sem o `816bef1`; `validate_aberturas.py`; Tática/Defesa fora do importador.
+- **Não conferi:** contagem de testes sem o commit T002; `validate_aberturas.py`; Tática/Defesa fora do importador.
 - Documentos aqui descritos estavam desatualizados antes de 2026-12-02 (INICIO dizia v0.9.0; README dizia 318 problemas/969 testes).
 
 ## 8. O projeto (referência)
@@ -134,7 +134,7 @@ poucos toques e feedback instantâneo.
 - `models/` — `puzzle.dart`, `tatica_puzzle.dart`, `abertura.dart`. `data/` — `puzzle_db.dart`, `tatica_db.dart`, `defesa_db.dart`, `aberturas_db.dart`.
 - `screens/` — `home_screen`, `mates_home_screen`, `puzzle_screen`, `tatica_home_screen`, `tatica_screen`, `defesa_home_screen`, `aberturas_home_screen`,
   `aberturas_fundamentos_screen`, `abertura_lesson_screen`, `jogar_home_screen`, `jogo_screen`.
-- `widgets/` — `chess_board`, `piece_icon`, `rating_chart`, `opcoes_2p` (este último só existe no commit local `816bef1`).
+- `widgets/` — `chess_board`, `piece_icon`, `rating_chart`, `opcoes_2p` (este último só existe no commit local T002).
 - `services/` — `i18n`, `theme_service`, `board_service`, `rating_service`. `theme/` — `app_colors`, `app_theme`, `board_style`.
 
 **Banco de problemas** (`tools/`, Python com `tools_venv/`, python-chess): `puzzle_gen.py` (gera por construção + busca exaustiva), `import_lichess.py`,

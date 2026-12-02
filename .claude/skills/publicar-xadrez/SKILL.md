@@ -9,7 +9,7 @@ Fonte da verdade: `AGENTS.md` §1, §3, §4, `PROTOCOLO_VPS.md`, `scripts/releas
 
 ## Portão
 - Política do projeto: **fechar o ciclo sem perguntar** (push → CI → `release.sh` → docs → link). Nunca parar no meio; se interromper, diga em que etapa parou. Segurar só se o usuário pediu para esperar.
-- **Commit local que não é seu** (ver `git log origin/main..HEAD` e `AGENTS.md` §7, hoje `816bef1`): o push o leva junto e o CI publica o app com ele. Só publique se o usuário autorizou esse commit
+- **Commit local que não é seu** (ver `git log origin/main..HEAD` e `AGENTS.md` §7, hoje "T002: opções 2P"): o push o leva junto e o CI publica o app com ele. Só publique se o usuário autorizou esse commit
   entrar na versão; senão pare e pergunte.
 - Só documentação/skills? → commit + push, **sem** versão e sem `release.sh` (o CI só dispara em `app/**`).
 - **Nunca** `flutter build` local. O **CI não roda analyze/test**: se estiver vermelho aqui, o APK sai igual — por isso a verificação local é obrigatória.
