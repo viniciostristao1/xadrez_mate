@@ -1,5 +1,9 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-02 — v0.22.0 (opções 2P na partida)
+
+- `widgets/opcoes_2p.dart` (`OpcoesDoisJogadores`, `compact:`) é o widget ÚNICO das opções 2P, usado na tela Jogar e no painel (bottom sheet) da partida; as chaves de prefs viraram `kJogo2pOrientacaoKey`/`kJogo2pTabuleiroKey` (mesmos valores `jogo2p_orientacao`/`jogo2p_tabuleiro_grande`, então nada se perde). `jogo_screen.dart` abre o painel pela engrenagem e persiste as escolhas; título em 2P = `S.doisJogadores`; inset de 16 nas seções fora do tabuleiro quando ele é grande. Testes: `test/jogo_2p_test.dart`. Também sobe o guarda `test/versao_doc_test.dart` (README "Versão atual" = pubspec).
+
 ## 2026-12-02 — Padronização de documentos (sem versão nova)
 
 - `INICIO.md` fundido no `AGENTS.md` (§7 estado, §8 projeto); cópia velha em `docs/INICIO_ate_2026-12-02.md`. Novos: `CLAUDE.md`, `PROTOCOLO_VPS.md`,

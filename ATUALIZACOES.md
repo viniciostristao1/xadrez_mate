@@ -1,5 +1,8 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.22.0 (2026-12-02)
+- ⚙️ **Opções do modo Dois jogadores dentro da partida:** na partida a dois, uma **engrenagem** abre um painel compacto com as mesmas opções (**peças viradas** e **tabuleiro grande**), sem sair do jogo e com o tabuleiro ainda visível. O título da partida ficou mais curto ("Dois jogadores") e a margem lateral do tabuleiro grande é de 16.
+
 ## v0.21.0 (2026-11-28)
 - 👥 **Jogar com duas pessoas:** em **Jogar** escolha **"Dois jogadores"** — jogo livre no mesmo celular, sem rival nem notas; com **peças viradas para cada jogador** e opção de **tabuleiro grande** de ponta a ponta.
 
