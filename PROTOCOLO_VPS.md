@@ -19,8 +19,7 @@ processo alheio (trader, outros apps, outras sessões).
 - Verificação (em `app/`): `flutter analyze lib/` e `flutter test -j 1`. Em sessão longa, em segundo plano com log:
   ```bash
   cd /root/xadrez_mate/app
-  nohup /root/flutter/bin/flutter analyze lib/ > /tmp/xadrez-analyze.log 2>&1 &
-  nohup /root/flutter/bin/flutter test -j 1 > /tmp/xadrez-test.log 2>&1 &
+  nohup bash -c '/root/flutter/bin/flutter analyze lib/; /root/flutter/bin/flutter test -j 1' > /tmp/xadrez-verifica.log 2>&1 &   # em SEQUÊNCIA, nunca os dois juntos
   ```
   Acompanhe por `tail`; se a sessão cair, o processo costuma sobreviver — mas o `systemd-oomd` pode matar o processo junto.
 - **NUNCA `flutter build apk`/`appbundle` local** (memória/tempo) — APK e AAB saem **só pelo CI** (`AGENTS.md` §4).
