@@ -1,3 +1,7 @@
+> 🗄️ **Arquivo histórico (2026-12-02).** Este era o `INICIO.md`; foi fundido no [`AGENTS.md`](../AGENTS.md) (§7 estado atual, §8 o projeto).
+> O conteúdo abaixo está **desatualizado de propósito** (v0.9.0, contagens de testes e de problemas antigas) e não deve ser usado como referência.
+> Mantido só pela história das versões 0.2–0.9.
+
 # Mateflow — INÍCIO (ler primeiro em toda tarefa)
 
 App **Flutter** de treino de xadrez com **problemas de xeque-mate** (mate em
@@ -14,9 +18,9 @@ tabuleiro volta ao último lance correto. Acertou tudo? **Xeque-mate! 🎉**
 > 1. `cd app && /root/flutter/bin/flutter analyze lib/` e `flutter test` limpos;
 > 2. **subir a versão** em `app/pubspec.yaml` (`X.Y.Z+N` → o `+N` é o versionCode,
 >    tem de crescer; a tag do release = `vX.Y.Z`);
-> 3. registrar em [`APRENDIZADOS.md`](APRENDIZADOS.md) (técnico) e, se for visível
->    ao usuário, UMA LINHA em [`ATUALIZACOES.md`](ATUALIZACOES.md) (topo = mais
->    recente); planos → [`IDEIAS.md`](IDEIAS.md);
+> 3. registrar em [`APRENDIZADOS.md`](../APRENDIZADOS.md) (técnico) e, se for visível
+>    ao usuário, UMA LINHA em [`ATUALIZACOES.md`](../ATUALIZACOES.md) (topo = mais
+>    recente); planos → [`IDEIAS.md`](../IDEIAS.md);
 > 4. **commit + push na `main`** → o CI compila o APK na nuvem e publica no
 >    `ci-latest`; depois `scripts/release.sh vX.Y.Z "<nota>"` corta o release
 >    nomeado (link perene `xadrez-mate.apk`).

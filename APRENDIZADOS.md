@@ -1,5 +1,16 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-02 — Padronização de documentos (sem versão nova)
+
+- `INICIO.md` fundido no `AGENTS.md` (§7 estado, §8 projeto); cópia velha em `docs/INICIO_ate_2026-12-02.md`. Novos: `CLAUDE.md`, `PROTOCOLO_VPS.md`,
+  skills `publicar-xadrez` e `banco-de-problemas` (em `.claude/skills/`, com link em `/root/.claude/skills/`).
+- Os docs estavam atrás do código: INICIO dizia v0.9.0, README "318 problemas / 969 testes", AGENTS "770 testes". Conferido em 2026-12-02: v0.21.0+30,
+  **1486 testes**, `analyze` limpo, banco de mates = 750 (630 Lichess + 120 gerados), Tática 252, Defesa 417, 12 aberturas. Nome de exibição real = "Mateflow".
+- GOTCHA: o CI (`build-apk.yml`) **não roda analyze nem test** — quem garante é a VPS antes do push.
+- GOTCHA: push em `app/**` dispara o CI e mexe no release rolante `ci-latest`; docs na raiz/`docs/` não disparam. Por isso a padronização foi publicada
+  sem o commit local `816bef1` (T002, opções 2P), que continua sem versão.
+- `app/test/versao_doc_test.dart`: falha se o "Versão atual" do `README.md` ≠ versão do `pubspec.yaml` (provado alterando o README para v0.20.0).
+
 ## 2026-11-28 — v0.21.0 (modo Dois jogadores)
 
 - `JogoScreen` ganhou `ModoJogo { contraRival, doisJogadores }` (default rival,
