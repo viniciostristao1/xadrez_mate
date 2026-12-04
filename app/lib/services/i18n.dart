@@ -106,6 +106,31 @@ abstract final class S {
         Idioma.en: 'Which mate do you want to practice?',
         Idioma.es: '¿Qué mate quieres practicar?',
       });
+  static String get perguntaTemaTatica => I18n.t({
+        Idioma.pt: 'Qual tema tático você quer treinar?',
+        Idioma.en: 'Which tactic do you want to practice?',
+        Idioma.es: '¿Qué táctica quieres practicar?',
+      });
+  static String get perguntaTemaDefesa => I18n.t({
+        Idioma.pt: 'Qual defesa você quer treinar?',
+        Idioma.en: 'Which defense do you want to practice?',
+        Idioma.es: '¿Qué defensa quieres practicar?',
+      });
+  static String get perguntaEstudarAbertura => I18n.t({
+        Idioma.pt: 'O que você quer estudar?',
+        Idioma.en: 'What do you want to study?',
+        Idioma.es: '¿Qué quieres estudiar?',
+      });
+  static String get perguntaTipoAbertura => I18n.t({
+        Idioma.pt: 'Qual tipo de abertura?',
+        Idioma.en: 'Which kind of opening?',
+        Idioma.es: '¿Qué tipo de apertura?',
+      });
+  static String get perguntaAbertura => I18n.t({
+        Idioma.pt: 'Qual abertura?',
+        Idioma.en: 'Which opening?',
+        Idioma.es: '¿Qué apertura?',
+      });
   static String get perguntaDificuldade => I18n.t({
         Idioma.pt: 'Qual a dificuldade?',
         Idioma.en: 'How hard do you want it?',

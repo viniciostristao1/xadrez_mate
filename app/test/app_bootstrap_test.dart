@@ -10,6 +10,16 @@ import 'package:xadrez_mate/main.dart';
 /// Garante que o app SAI da tela de carregamento (bootstrap completo com os
 /// assets reais do pubspec) — regressão do "spinner infinito + tela preta"
 /// causado por asset não declarado no pubspec.
+/// Contagens "N problemas" visíveis na pergunta de dificuldade.
+List<int> _contagens(WidgetTester tester) => tester
+    .widgetList<Text>(find.byType(Text))
+    .map((t) => t.data)
+    .whereType<String>()
+    .map((s) => RegExp(r'^(\d+) problemas?$').firstMatch(s))
+    .whereType<RegExpMatch>()
+    .map((m) => int.parse(m.group(1)!))
+    .toList();
+
 void main() {
   testWidgets('bootstrap carrega e mostra a página principal', (tester) async {
     SharedPreferences.setMockInitialValues({});
@@ -92,22 +102,30 @@ void main() {
     await tester.tap(find.text('Defesa'));
     await tester.pumpAndSettle();
 
-    final counts = tester
-        .widgetList<Text>(find.descendant(
-          of: find.byType(Card),
-          matching: find.byType(Text),
-        ))
-        .map((t) => t.data)
-        .whereType<String>()
-        .where((s) => int.tryParse(s) != null)
-        .map(int.parse)
-        .toList();
+    // uma pergunta por vez: para cada tema, a 2ª pergunta mostra a contagem
+    // de exercícios dos 3 níveis (todas > 0)
+    final counts = <int>[];
+    for (final tema in const [
+      'Defender contra mate',
+      'Salvar uma peça',
+      'Encontrar contra-ataque',
+      'Neutralizar uma ameaça',
+      'Defesa precisa',
+    ]) {
+      await tester.tap(find.text(tema));
+      await tester.pumpAndSettle();
+      counts.addAll(_contagens(tester));
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+    }
     debugPrint('defesa contagens: $counts');
-    expect(counts.length, greaterThanOrEqualTo(15));
+    expect(counts.length, 15, reason: '5 temas x 3 níveis');
     for (final c in counts) {
       expect(c, greaterThan(0), reason: 'tema/nível sem exercícios');
     }
 
+    await tester.tap(find.text('Defender contra mate'));
+    await tester.pumpAndSettle();
     // clicar num nível entra no primeiro exercício
     await tester.tap(find.text('Fácil').first);
     await tester.pumpAndSettle();
@@ -128,22 +146,22 @@ void main() {
     await tester.tap(find.text('Tática'));
     await tester.pumpAndSettle();
 
-    // contagens > 0 nos 9 botões (3 temas x 3 níveis)
-    final counts = tester
-        .widgetList<Text>(find.descendant(
-          of: find.byType(Card),
-          matching: find.byType(Text),
-        ))
-        .map((t) => t.data)
-        .whereType<String>()
-        .where((s) => int.tryParse(s) != null)
-        .map(int.parse)
-        .toList();
-    expect(counts.length, greaterThanOrEqualTo(9));
+    // contagens > 0 nos 9 botões (3 temas x 3 níveis), uma pergunta por vez
+    final counts = <int>[];
+    for (final tema in const ['Espeto', 'Descoberta', 'Sacrifício']) {
+      await tester.tap(find.text(tema));
+      await tester.pumpAndSettle();
+      counts.addAll(_contagens(tester));
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+    }
+    expect(counts.length, 9);
     for (final c in counts) {
       expect(c, greaterThan(0), reason: 'tema/nível sem exercícios');
     }
 
+    await tester.tap(find.text('Espeto'));
+    await tester.pumpAndSettle();
     // clicar num nível entra no primeiro exercício
     await tester.tap(find.text('Fácil').first);
     await tester.pumpAndSettle();

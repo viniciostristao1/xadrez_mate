@@ -235,7 +235,8 @@ class CartaoOpcao extends StatelessWidget {
   final Color cor;
   final bool pulsando;
   final bool esmaecida;
-  final VoidCallback onTap;
+  /// null = opção desativada (sem toque nem ripple).
+  final VoidCallback? onTap;
   final EdgeInsets padding;
   final Widget child;
 
@@ -253,7 +254,7 @@ class CartaoOpcao extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 260),
-      opacity: esmaecida ? 0.3 : 1,
+      opacity: esmaecida ? 0.3 : (onTap == null ? 0.5 : 1),
       child: AnimatedScale(
         duration: const Duration(milliseconds: 260),
         curve: Curves.easeOutBack,
@@ -358,29 +359,35 @@ class OpcaoGrande extends StatelessWidget {
   }
 }
 
-/// Cartão de nível (ícone colorido + nome + descrição do rival).
+/// Cartão compacto (ícone ou emoji colorido + nome + legenda). Serve para
+/// nível, tema, tipo… Com [onTap] nulo fica desativado (meio apagado, sem seta).
 class OpcaoNivel extends StatelessWidget {
-  final IconData icone;
+  /// Um dos dois: [icone] (Material) ou [emoji] (texto).
+  final IconData? icone;
+  final String? emoji;
   final String titulo;
   final String subtitulo;
   final Color cor;
   final bool pulsando;
   final bool esmaecida;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const OpcaoNivel({
     super.key,
-    required this.icone,
+    this.icone,
+    this.emoji,
     required this.titulo,
     required this.subtitulo,
     required this.cor,
     required this.pulsando,
     required this.esmaecida,
     required this.onTap,
-  });
+  }) : assert(icone != null || emoji != null);
 
   @override
   Widget build(BuildContext context) {
+    final ativa = onTap != null;
+    final corTitulo = ativa ? cor : AppColors.dim;
     return CartaoOpcao(
       cor: cor,
       pulsando: pulsando,
@@ -398,10 +405,12 @@ class OpcaoNivel extends StatelessWidget {
               height: 46,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: cor.withValues(alpha: 0.16),
+                color: corTitulo.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icone, color: cor, size: 25),
+              child: emoji != null
+                  ? Text(emoji!, style: const TextStyle(fontSize: 24))
+                  : Icon(icone, color: corTitulo, size: 25),
             ),
           ),
           const SizedBox(width: 14),
@@ -412,7 +421,7 @@ class OpcaoNivel extends StatelessWidget {
                 Text(
                   titulo,
                   style: TextStyle(
-                    color: cor,
+                    color: corTitulo,
                     fontWeight: FontWeight.w900,
                     fontSize: 17,
                   ),
@@ -425,7 +434,8 @@ class OpcaoNivel extends StatelessWidget {
               ],
             ),
           ),
-          Icon(Icons.chevron_right, color: AppColors.faint, size: 26),
+          if (ativa)
+            Icon(Icons.chevron_right, color: AppColors.faint, size: 26),
         ],
       ),
     );
