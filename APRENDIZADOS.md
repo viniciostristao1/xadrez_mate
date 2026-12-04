@@ -1,5 +1,15 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-04 — v0.23.0 (tela Jogar em perguntas animadas)
+
+- `screens/jogar_home_screen.dart` reescrita como **assistente de uma pergunta por vez**: `_passo` 0 = com quem (rival | dois jogadores), 1 = nível (rival) ou opções 2P (`OpcoesDoisJogadores` + Começar partida), 2 = cor (rival; **escolher a cor chama `onStart`** e recomeça em 0). Caminho rival = 3 passos, 2P = 2 (`_total`, bolinhas de progresso).
+- **Animação sem `Timer`:** o "pulso" da escolha é um `AnimationController` (420 ms) cujo listener de `completed` avança o passo; as opções entram escalonadas por `_Aparece` (um controller por item, `Interval` com atraso `ordem*110 ms`, fade + sobe + `easeOutBack`); a troca de pergunta é `AnimatedSwitcher` (fade + slide) com `KeyedSubtree(ValueKey('$_passo-${_modo.name}'))`. Como tudo é dirigido por ticker, `pumpAndSettle` conclui o fluxo nos testes (um `Future.delayed` ficaria pendente e o settle voltaria antes).
+- **Voltar:** seta do AppBar e `PopScope(canPop: _passo == 0)` voltam um passo; no passo 0 fecham a tela. Fichas animadas (`_Resumo`) mostram as respostas anteriores.
+- **Cartões** (`_CartaoOpcao`): `Material`+`InkWell` DENTRO do `AnimatedContainer`/`AnimatedScale`, para o ripple escalar junto (com `Ink` fora da transformação o respingo não acompanhava).
+- **i18n:** saíram `precisaoTreino`, `precisaoTreinoSub` e `nivelDoRival`; entraram `perguntaComQuem`, `perguntaNivel`, `perguntaCor`, `perguntaPartida2p` (pt/en/es). `voceJogaDe` continua (o `jogo_screen.dart` usa).
+- **Testes:** novo `test/jogar_perguntas_test.dart` (9: 1ª pergunta sozinha e sem "Treino de precisão", sequência rival→nível→cor→onStart, fichas, escalonamento por opacidade, pulso/esmaecer, voltar, 2P, 360×640, i18n); `jogo_test.dart` e `jogo_2p_test.dart` adaptados ao novo fluxo. **Gotcha de teste:** o controller de entrada só começa no 1º tick — um `pump(Duration)` grande logo após criar o widget lê elapsed≈0; faça um `pump(16ms)` antes de amostrar.
+- Versão `0.23.0+32` (README, pubspec) — 1497 testes.
+
 ## 2026-12-02 — v0.22.0 (opções 2P na partida)
 
 - `widgets/opcoes_2p.dart` (`OpcoesDoisJogadores`, `compact:`) é o widget ÚNICO das opções 2P, usado na tela Jogar e no painel (bottom sheet) da partida; as chaves de prefs viraram `kJogo2pOrientacaoKey`/`kJogo2pTabuleiroKey` (mesmos valores `jogo2p_orientacao`/`jogo2p_tabuleiro_grande`, então nada se perde). `jogo_screen.dart` abre o painel pela engrenagem e persiste as escolhas; título em 2P = `S.doisJogadores`; inset de 16 nas seções fora do tabuleiro quando ele é grande. Testes: `test/jogo_2p_test.dart`. Também sobe o guarda `test/versao_doc_test.dart` (README "Versão atual" = pubspec).

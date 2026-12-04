@@ -1,5 +1,8 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.23.0 (2026-12-04)
+- ✨ **Tela Jogar em perguntas animadas, uma por vez:** primeiro **com quem** jogar (**Contra o rival** ou **Dois jogadores**), depois o **nível** do rival (Fácil, Médio ou Difícil) e por fim a **cor** (Brancas ou Pretas) — escolher a cor já começa a partida. Cada pergunta entra com animação, as opções aparecem uma a uma, a escolhida dá um "pulso" e a próxima vem em seguida; a seta de voltar volta uma pergunta. O cartão "Treino de precisão" saiu desta tela (as notas por lance continuam na partida). No modo Dois jogadores, a 2ª pergunta mostra as opções da partida e o botão **Começar partida**.
+
 ## v0.22.0 (2026-12-02)
 - ⚙️ **Opções do modo Dois jogadores dentro da partida:** na partida a dois, uma **engrenagem** abre um painel compacto com as mesmas opções (**peças viradas** e **tabuleiro grande**), sem sair do jogo e com o tabuleiro ainda visível. O título da partida ficou mais curto ("Dois jogadores") e a margem lateral do tabuleiro grande é de 16.
 
