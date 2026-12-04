@@ -1,5 +1,9 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.24.0 (2026-12-04)
+- ✨ **Mates em perguntas animadas, como a tela Jogar:** primeiro você escolhe **qual mate** treinar (**Mate em 1**, **em 2**, **em 3** ou **Mate aleatório**) e depois a **dificuldade** (Fácil, Médio ou Difícil, com a quantidade de problemas de cada uma); escolher a dificuldade já abre o problema. Uma pergunta por vez, com animação; a seta de voltar volta uma pergunta. O rating e a evolução do rating continuam logo abaixo.
+- 🏠 **Casinha e engrenagem na partida:** na tela da partida há agora o botão **casinha** (volta direto para a tela inicial) e, contra o rival, a **engrenagem** (abre as configurações do app: tema, peças, tabuleiro e idioma). No modo Dois jogadores a engrenagem continua abrindo as opções da partida, e a casinha também aparece.
+
 ## v0.23.0 (2026-12-04)
 - ✨ **Tela Jogar em perguntas animadas, uma por vez:** primeiro **com quem** jogar (**Contra o rival** ou **Dois jogadores**), depois o **nível** do rival (Fácil, Médio ou Difícil) e por fim a **cor** (Brancas ou Pretas) — escolher a cor já começa a partida. Cada pergunta entra com animação, as opções aparecem uma a uma, a escolhida dá um "pulso" e a próxima vem em seguida; a seta de voltar volta uma pergunta. O cartão "Treino de precisão" saiu desta tela (as notas por lance continuam na partida). No modo Dois jogadores, a 2ª pergunta mostra as opções da partida e o botão **Começar partida**.
 

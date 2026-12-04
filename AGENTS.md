@@ -100,8 +100,9 @@ Não se aplica (sem backend, sem contrato com outra IA/serviço). O app é offli
 
 ## 7. Estado atual (conferido em 2026-12-04)
 
-- **Versão:** `0.23.0+32` no `pubspec.yaml` = release *Latest* `v0.23.0` (2026-12-04; link fixo com HTTP 200). Repositório PÚBLICO.
-- **Verificação:** `flutter analyze lib/` → "No issues found!"; `flutter test -j 1` → **1497 testes, todos verdes** (em 2026-12-04).
+- **Versão:** `0.24.0+33` no `pubspec.yaml` = release *Latest* `v0.24.0` (2026-12-04; link fixo com HTTP 200). Repositório PÚBLICO.
+- **Verificação:** `flutter analyze lib/` → "No issues found!"; `flutter test -j 1` → **1506 testes, todos verdes** (em 2026-12-04).
+- **Publicado na v0.24.0:** tela **Mates** em perguntas animadas (mate → dificuldade), componentes compartilhados `widgets/perguntas_animadas.dart` (+ mixin `PerguntasComPulso`), e **casinha/engrenagem** na tela da partida. Detalhes em `APRENDIZADOS.md`. Nenhum commit local pendente.
 - **Publicado na v0.23.0:** tela **Jogar** reescrita como perguntas animadas, uma por vez (com quem → nível → cor; a cor inicia; "Treino de precisão" removido da tela). Detalhes em `APRENDIZADOS.md` (2026-12-04). Nenhum commit local pendente.
 - **Publicado na v0.22.0:** o T002 (opções do modo Dois jogadores dentro da partida, de outra sessão) e o guarda `app/test/versao_doc_test.dart` (README "Versão atual" = pubspec). Nenhum commit local pendente.
 - **Banco** (contagem nos JSON de `app/assets/`): `puzzles.json` 750 mates (630 do Lichess + 120 gerados; `puzzles_lichess.json` é o intermediário que `puzzle_gen.py` mescla — o app só lê o `puzzles.json`), `tatica.json` 252, `defesa.json` 417,

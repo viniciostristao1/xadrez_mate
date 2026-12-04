@@ -1,5 +1,14 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-04 — v0.24.0 (Mates em perguntas; casinha/engrenagem na partida)
+
+- **Componentes compartilhados** em `widgets/perguntas_animadas.dart` (extraídos da tela Jogar): `ProgressoPerguntas`, `FichasResumo(fichas)`, `TrocaDePergunta(chave, child)`, `PerguntaAnimada`, `ApareceEscalonado`, `CartaoOpcao`, `OpcaoGrande`, `OpcaoNivel` e o mixin **`PerguntasComPulso<T>`** (passo, opção que pulsa, `escolher`/`irPara`/`voltarPasso`; o pulso é um `AnimationController` de 420 ms, sem `Timer`). Jogar e Mates só descrevem as perguntas. Próximas telas (Tática, Defesa, Aberturas) podem reaproveitar.
+- **Mates** (`mates_home_screen.dart`): passo 0 = qual mate (1/2/3/aleatório, `OpcaoNivel` com legenda de UMA linha), passo 1 = dificuldade (contagem de problemas no lugar da legenda); escolher a dificuldade chama `onStartPuzzle(mate, nível)` ou `onStartSurpresa(nível)` e recomeça em 0. Rating (`_RatingChip`) e `_EvolutionCard` ficam abaixo, sempre. Saíram `_PuzzleCard`, `_SurpresaCard`, `_LevelButton` e o texto `escolhaDificuldade`.
+- **Gotcha de layout:** com 4 cartões em 360×640 a legenda longa quebrava em 3–4 linhas (cartão de 108–132 px) e o 4º saía da tela; legendas de uma linha + `OpcaoNivel` com padding vertical 11 resolvem (o teste `cabe em 360x640` trava isso).
+- **Partida** (`jogo_screen.dart`): novos `onHome` e `onConfig` opcionais (sem eles os ícones não aparecem — testes antigos intactos). Casinha = `Navigator.popUntil((r) => r.isFirst)` (`_irParaInicio` no `main.dart`); engrenagem contra o rival = `_abrirConfig` (a folha de configurações do app); em 2P a engrenagem continua sendo as opções da partida (`onConfig` ignorado). O título da AppBar ganhou `FittedBox(scaleDown)` para encolher em vez de cortar com mais botões.
+- **CI:** o push do v0.24.0 não disparou o workflow sozinho (GitHub instável — 502 na API); resolvido com `gh workflow run "Build APK" --ref main` (roda no HEAD de main). Conferir sempre `gh run list` após o push.
+- Testes: `mates_home_test.dart` reescrito (7), novo `jogo_barra_test.dart` (5), `app_bootstrap_test.dart` ajustado ao fluxo (mate → dificuldade). Versão `0.24.0+33` — 1506 testes.
+
 ## 2026-12-04 — v0.23.0 (tela Jogar em perguntas animadas)
 
 - `screens/jogar_home_screen.dart` reescrita como **assistente de uma pergunta por vez**: `_passo` 0 = com quem (rival | dois jogadores), 1 = nível (rival) ou opções 2P (`OpcoesDoisJogadores` + Começar partida), 2 = cor (rival; **escolher a cor chama `onStart`** e recomeça em 0). Caminho rival = 3 passos, 2P = 2 (`_total`, bolinhas de progresso).
