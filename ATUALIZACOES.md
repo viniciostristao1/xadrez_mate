@@ -1,5 +1,12 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.25.0 (2026-12-04)
+- ✨ **Tática, Defesa e Aberturas em perguntas animadas, uma por vez** (como Jogar e Mates):
+  - **Tática:** qual tema (Espeto, Descoberta ou Sacrifício) → dificuldade, com a quantidade de exercícios de cada nível; escolher a dificuldade abre o exercício.
+  - **Defesa:** qual situação (Defender contra mate, Salvar uma peça, Contra-ataque, Neutralizar uma ameaça ou Defesa precisa) → dificuldade.
+  - **Aberturas:** o que estudar (**Fundamentos** ou **Aberturas**) → tipo de abertura (Brancas, Pretas vs 1.e4, Pretas vs 1.d4 ou Flanco) → qual abertura. As que ainda não têm lição aparecem apagadas, com "em breve". Ao voltar de uma lição, a lista do tipo continua na tela, para estudar várias seguidas.
+  - Em todas, a opção tocada dá um "pulso", as outras esmaecem e a próxima pergunta entra; a seta de voltar volta uma pergunta.
+
 ## v0.24.0 (2026-12-04)
 - ✨ **Mates em perguntas animadas, como a tela Jogar:** primeiro você escolhe **qual mate** treinar (**Mate em 1**, **em 2**, **em 3** ou **Mate aleatório**) e depois a **dificuldade** (Fácil, Médio ou Difícil, com a quantidade de problemas de cada uma); escolher a dificuldade já abre o problema. Uma pergunta por vez, com animação; a seta de voltar volta uma pergunta. O rating e a evolução do rating continuam logo abaixo.
 - 🏠 **Casinha e engrenagem na partida:** na tela da partida há agora o botão **casinha** (volta direto para a tela inicial) e, contra o rival, a **engrenagem** (abre as configurações do app: tema, peças, tabuleiro e idioma). No modo Dois jogadores a engrenagem continua abrindo as opções da partida, e a casinha também aparece.

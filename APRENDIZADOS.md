@@ -1,5 +1,14 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-04 — v0.25.0 (Tática, Defesa e Aberturas em perguntas)
+
+- **`widgets/tema_nivel_screen.dart` (`TemaNivelScreen` + `TemaNivelItem`)**: a tela "tema → dificuldade" genérica. Mates, Tática e Defesa viraram só configuração (itens com `id`, título, legenda, ícone/emoji, cor e `contagem(level)`; `onStart(item, level)`; `legenda` e `rodape` opcionais). `itens`/`legenda`/`titulo` são FUNÇÕES avaliadas a cada build (textos por idioma + contagens do banco, que só existem após `onDbLoaded`). A API pública de `MatesHomeScreen`/`TaticaHomeScreen`/`DefesaHomeScreen` não mudou (main.dart intacto); Mates ficou `StatelessWidget` (rating e evolução vão no `rodape`).
+- **`OpcaoNivel`** agora aceita `emoji` (além de `icone`) e `onTap` nulo = cartão desativado (50% de opacidade, sem seta, ripple desligado) — usado pelas aberturas "em breve". Tática/Defesa mantêm os emojis antigos (♟ ⚔ 💥 🛡 💎 ⚡ 🧯 🎯).
+- **Aberturas** (`aberturas_home_screen.dart`, agora com estado + `PerguntasComPulso`): 0 = Fundamentos | Aberturas (Fundamentos empurra a página e recomeça em 0), 1 = tipo (4 `AberturaCor`, com contagem), 2 = lista das aberturas do tipo. Decisão de UX: após abrir uma lição, o fluxo volta ao passo 2 (lista do tipo), não ao 0, para estudar várias seguidas. Os textos dessa tela continuam só em pt (como já eram); só as 3 perguntas novas têm pt/en/es.
+- **Defesa** tem 5 temas: em 360×640 o 5º fica abaixo da dobra (rola); Tática (3) cabe inteira.
+- **Testes:** `app_bootstrap_test` (contagens > 0 agora por tema, na 2ª pergunta, via helper `_contagens` que lê "N problemas"); novo `perguntas_temas_test.dart` (11: Tática, Defesa, Aberturas, i18n). Gotcha: em Aberturas o texto "Aberturas" é também o título da barra e a ficha do resumo — localizar a opção dentro do `Scrollable`. Versão `0.25.0+34` — 1517 testes.
+- **CI:** o evento de push do commit anterior (v0.24.0) chegou ATRASADO e rodou um build do `6012e65` depois do `workflow_dispatch`; ao cortar a release, conferir que o último run concluído é o do commit atual (`gh run list`) antes do `release.sh`, que pega o APK de `ci-latest`.
+
 ## 2026-12-04 — v0.24.0 (Mates em perguntas; casinha/engrenagem na partida)
 
 - **Componentes compartilhados** em `widgets/perguntas_animadas.dart` (extraídos da tela Jogar): `ProgressoPerguntas`, `FichasResumo(fichas)`, `TrocaDePergunta(chave, child)`, `PerguntaAnimada`, `ApareceEscalonado`, `CartaoOpcao`, `OpcaoGrande`, `OpcaoNivel` e o mixin **`PerguntasComPulso<T>`** (passo, opção que pulsa, `escolher`/`irPara`/`voltarPasso`; o pulso é um `AnimationController` de 420 ms, sem `Timer`). Jogar e Mates só descrevem as perguntas. Próximas telas (Tática, Defesa, Aberturas) podem reaproveitar.
