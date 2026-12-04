@@ -53,6 +53,11 @@ abstract final class S {
         Idioma.en: 'Tactical themes to improve your game',
         Idioma.es: 'Temas tácticos para mejorar tu juego',
       });
+  static String get inicio => I18n.t({
+        Idioma.pt: 'Tela inicial',
+        Idioma.en: 'Home',
+        Idioma.es: 'Inicio',
+      });
   static String get configuracoes => I18n.t({
         Idioma.pt: 'Configurações',
         Idioma.en: 'Settings',
@@ -95,10 +100,16 @@ abstract final class S {
         Idioma.en: 'Surprise: mate in 2 or 3 · bonus points',
         Idioma.es: 'Sorpresa: mate en 2 o 3 · puntos extra',
       });
-  static String get escolhaDificuldade => I18n.t({
-        Idioma.pt: 'Escolha a dificuldade e encontre o xeque-mate!',
-        Idioma.en: 'Pick a difficulty and find the checkmate!',
-        Idioma.es: '¡Elige la dificultad y encuentra el jaque mate!',
+  // Mates: uma pergunta por vez (qual mate -> dificuldade)
+  static String get perguntaTipoMate => I18n.t({
+        Idioma.pt: 'Qual mate você quer treinar?',
+        Idioma.en: 'Which mate do you want to practice?',
+        Idioma.es: '¿Qué mate quieres practicar?',
+      });
+  static String get perguntaDificuldade => I18n.t({
+        Idioma.pt: 'Qual a dificuldade?',
+        Idioma.en: 'How hard do you want it?',
+        Idioma.es: '¿Qué dificultad quieres?',
       });
 
   // Tela de jogo (mates)

@@ -164,7 +164,10 @@ void main() {
 
     await tester.tap(find.text('Mates'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Fácil').first); // Mate em 1 · Fácil
+    // uma pergunta por vez: qual mate -> dificuldade
+    await tester.tap(find.text('Mate em 1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fácil')); // Mate em 1 · Fácil
     await tester.pumpAndSettle();
 
     // entrou num problema

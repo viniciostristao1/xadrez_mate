@@ -106,6 +106,10 @@ class _MateflowAppState extends State<MateflowApp> {
     ));
   }
 
+  /// Casinha da partida: fecha tudo e volta à tela inicial do app.
+  void _irParaInicio() =>
+      _navKey.currentState!.popUntil((route) => route.isFirst);
+
   void _startJogo(int level, ChessColor cor) {
     _navKey.currentState!.push(MaterialPageRoute(
       builder: (_) => JogoScreen(
@@ -113,6 +117,8 @@ class _MateflowAppState extends State<MateflowApp> {
         level: level,
         userColor: cor,
         onExit: () => _navKey.currentState!.pop(),
+        onHome: _irParaInicio,
+        onConfig: _abrirConfig,
       ),
     ));
   }
@@ -127,6 +133,7 @@ class _MateflowAppState extends State<MateflowApp> {
         orientacao: orientacao,
         tabuleiroGrande: tabuleiroGrande,
         onExit: () => _navKey.currentState!.pop(),
+        onHome: _irParaInicio,
       ),
     ));
   }

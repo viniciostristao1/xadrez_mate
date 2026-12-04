@@ -53,6 +53,14 @@ class JogoScreen extends StatefulWidget {
 
   final VoidCallback onExit;
 
+  /// Casinha na barra: volta direto à tela inicial do app (sem ela, o ícone
+  /// não aparece).
+  final VoidCallback? onHome;
+
+  /// Engrenagem na barra (partida contra o rival): abre as configurações do
+  /// app. Em 2P a engrenagem já abre as opções da partida e esta é ignorada.
+  final VoidCallback? onConfig;
+
   /// Modo da partida (default = comportamento atual).
   final ModoJogo modo;
 
@@ -77,6 +85,8 @@ class JogoScreen extends StatefulWidget {
     required this.level,
     required this.userColor,
     required this.onExit,
+    this.onHome,
+    this.onConfig,
     this.modo = ModoJogo.contraRival,
     this.orientacao = OrientacaoPecas.comoEsta,
     this.tabuleiroGrande = false,
@@ -608,14 +618,32 @@ class JogoScreenState extends State<JogoScreen> {
           icon: const Icon(Icons.arrow_back),
           onPressed: widget.onExit,
         ),
-        title: Text(_titulo),
+        // O título encolhe (em vez de cortar) quando a barra tem muitos botões.
+        title: FittedBox(fit: BoxFit.scaleDown, child: Text(_titulo)),
         actions: [
           // Engrenagem 2P: muda orientação/tabuleiro com a partida em curso.
           if (_isDoisJogadores)
             IconButton(
               icon: const Icon(Icons.settings),
               tooltip: S.configuracoes,
+              visualDensity: VisualDensity.compact,
               onPressed: _abrirOpcoes,
+            )
+          // Contra o rival: engrenagem abre as configurações do app.
+          else if (widget.onConfig != null)
+            IconButton(
+              icon: const Icon(Icons.settings),
+              tooltip: S.configuracoes,
+              visualDensity: VisualDensity.compact,
+              onPressed: widget.onConfig,
+            ),
+          // Casinha: volta à tela inicial.
+          if (widget.onHome != null)
+            IconButton(
+              icon: const Icon(Icons.home_outlined),
+              tooltip: S.inicio,
+              visualDensity: VisualDensity.compact,
+              onPressed: widget.onHome,
             ),
           // Cronômetro — mesmo padrão da tela de mates.
           Container(
