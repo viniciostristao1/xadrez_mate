@@ -1,5 +1,9 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.26.0 (2026-12-04)
+- 🐵 **5 níveis do rival no modo Jogar:** **Monkey**, **Amador**, **Iniciante**, **Intermediário** e **Mestre** (antes eram Fácil, Médio e Difícil). O **Monkey nunca captura peças — nem a dama**: serve para quem está aprendendo os movimentos sem medo de perder peças. Do Amador ao Mestre o rival fica cada vez mais esperto. O nível aparece no título da partida ("Partida · Amador"). Mates, Tática e Defesa continuam com Fácil, Médio e Difícil.
+- 🔧 **Rival mais coerente nos níveis intermediários:** o sorteio entre "bons lances" do rival estava quase aleatório (ele chegava a deixar passar uma dama de graça). Agora Amador, Iniciante e Intermediário escolhem de fato entre os melhores lances — então o Amador e o Intermediário jogam **melhor** do que o antigo Fácil e Médio. Para quem quer um rival que não tira nada, é o Monkey.
+
 ## v0.25.0 (2026-12-04)
 - ✨ **Tática, Defesa e Aberturas em perguntas animadas, uma por vez** (como Jogar e Mates):
   - **Tática:** qual tema (Espeto, Descoberta ou Sacrifício) → dificuldade, com a quantidade de exercícios de cada nível; escolher a dificuldade abre o exercício.
