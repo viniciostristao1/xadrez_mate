@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../engine/ai.dart';
 import '../engine/chess.dart';
 import '../services/i18n.dart';
 import '../theme/app_colors.dart';
@@ -11,7 +12,7 @@ import 'jogo_screen.dart';
 /// Página JOGAR em formato de **perguntas, uma por vez**, com animação:
 ///
 ///   1. Com quem jogar? → Contra o rival | Dois jogadores
-///   2. (rival) Qual o nível? → Fácil | Médio | Difícil
+///   2. (rival) Qual o nível? → Monkey | Amador | Iniciante | Intermediário | Mestre
 ///      (dois jogadores) Como será a partida? → opções + Começar partida
 ///   3. (rival) Com qual cor? → Brancas | Pretas — **escolher a cor inicia**.
 ///
@@ -116,12 +117,31 @@ class _JogarHomeScreenState extends State<JogarHomeScreen>
     );
   }
 
-  /// Respostas já dadas, em fichas no topo (ex.: "Contra o rival", "Fácil").
+  /// Ícone do nível do rival (o Monkey usa o emoji 🐵, por isso o ícone dele
+  /// é só reserva).
+  static IconData _iconeNivel(int nivel) => switch (nivel) {
+        1 => Icons.pets,
+        2 => Icons.sentiment_satisfied_alt,
+        3 => Icons.school_outlined,
+        4 => Icons.balance,
+        _ => Icons.local_fire_department_outlined,
+      };
+
+  /// Cor do nível: verde → amarelo → vermelho (mistura das cores do tema).
+  static Color _corNivel(int nivel) => switch (nivel) {
+        1 => AppColors.ok,
+        2 => Color.lerp(AppColors.ok, AppColors.accent, 0.5)!,
+        3 => AppColors.accent,
+        4 => Color.lerp(AppColors.accent, AppColors.danger, 0.5)!,
+        _ => AppColors.danger,
+      };
+
+  /// Respostas já dadas, em fichas no topo (ex.: "Contra o rival", "Amador").
   List<String> _fichas() => [
         if (passo >= 1)
           _modo == ModoJogo.contraRival ? S.contraRival : S.doisJogadores,
         if (passo >= 2 && _modo == ModoJogo.contraRival)
-          _nivel == 1 ? S.facil : (_nivel == 2 ? S.medio : S.dificil),
+          S.nivelRival(_nivel),
       ];
 
   Widget _perguntaAtual() {
@@ -185,46 +205,25 @@ class _JogarHomeScreenState extends State<JogarHomeScreen>
       );
     }
     if (passo == 1) {
+      // 5 níveis do rival: 1 Monkey (nunca captura) … 5 Mestre.
       return PerguntaAnimada(
         icone: Icons.bolt,
         titulo: S.perguntaNivel,
         filhos: [
-          OpcaoNivel(
-            icone: Icons.sentiment_satisfied_alt,
-            titulo: S.facil,
-            subtitulo: S.rivalFacil,
-            cor: AppColors.ok,
-            pulsando: escolhido == 0,
-            esmaecida: escolhido != null && escolhido != 0,
-            onTap: () => escolher(0, () {
-              _nivel = 1;
-              irPara(2);
-            }),
-          ),
-          OpcaoNivel(
-            icone: Icons.balance,
-            titulo: S.medio,
-            subtitulo: S.rivalMedio,
-            cor: AppColors.accent,
-            pulsando: escolhido == 1,
-            esmaecida: escolhido != null && escolhido != 1,
-            onTap: () => escolher(1, () {
-              _nivel = 2;
-              irPara(2);
-            }),
-          ),
-          OpcaoNivel(
-            icone: Icons.local_fire_department_outlined,
-            titulo: S.dificil,
-            subtitulo: S.rivalDificil,
-            cor: AppColors.danger,
-            pulsando: escolhido == 2,
-            esmaecida: escolhido != null && escolhido != 2,
-            onTap: () => escolher(2, () {
-              _nivel = 3;
-              irPara(2);
-            }),
-          ),
+          for (var i = 0; i < MiniEngine.niveisDoRival; i++)
+            OpcaoNivel(
+              icone: _iconeNivel(i + 1),
+              emoji: i == 0 ? '🐵' : null,
+              titulo: S.nivelRival(i + 1),
+              subtitulo: S.rivalSub(i + 1),
+              cor: _corNivel(i + 1),
+              pulsando: escolhido == i,
+              esmaecida: escolhido != null && escolhido != i,
+              onTap: () => escolher(i, () {
+                _nivel = i + 1;
+                irPara(2);
+              }),
+            ),
         ],
       );
     }

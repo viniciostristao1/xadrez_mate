@@ -44,7 +44,7 @@ void main() {
       theme: AppTheme.dark,
       home: JogoScreen(
         pieceStyle: PieceStyle.leipzig,
-        level: 3,
+        level: 5,
         userColor: ChessColor.white,
         onExit: () {},
         fenInicial: fen ?? Board.fenInicial,

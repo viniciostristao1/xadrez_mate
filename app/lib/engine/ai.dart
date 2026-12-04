@@ -1,7 +1,8 @@
 /// Mini-motor de xadrez em Dart puro para o modo "Jogar".
 ///
 /// Duas funções:
-///  1. escolher o lance do adversário, com 3 níveis de força;
+///  1. escolher o lance do adversário, com 5 níveis (Monkey, Amador, Iniciante,
+///     Intermediário e Mestre);
 ///  2. medir a PRECISÃO do lance do jogador, comparando a avaliação do
 ///     melhor lance com a do lance jogado.
 ///
@@ -210,44 +211,89 @@ abstract final class MiniEngine {
     return MoveQuality.bad;
   }
 
-  /// Escolhe o lance do adversário. [level]: 1 = fácil, 2 = médio,
-  /// 3 = difícil. Retorna null se não houver lances legais.
-  static Move? chooseMove(Board board, {int level = 2, Random? random}) {
+  /// Níveis do rival (modo Jogar), de 1 a 5:
+  ///
+  /// | nível | nome          | como joga |
+  /// |-------|---------------|-----------|
+  /// | 1     | Monkey        | **nunca captura** (nem a dama): lance aleatório sem captura; só captura se for o único lance legal |
+  /// | 2     | Amador        | busca de 1 lance, 30% de lance qualquer, sorteia entre os próximos do melhor (150 cp) — o antigo "Fácil" |
+  /// | 3     | Iniciante     | busca de 2 lances, 10% de lance qualquer, margem de 120 cp |
+  /// | 4     | Intermediário | busca de 2 lances, margem de 60 cp — o antigo "Médio" |
+  /// | 5     | Mestre        | busca de 3 lances, sempre o melhor — o antigo "Difícil" |
+  static const int niveisDoRival = 5;
+
+  /// Parâmetros dos níveis 2..5 (o Monkey, nível 1, tem lógica própria).
+  /// profundidade, chance de lance qualquer, margem (cp) do sorteio.
+  static const List<({int depth, double random, int margin})> _niveis = [
+    (depth: 1, random: 0.30, margin: 150), // 2 Amador
+    (depth: 2, random: 0.10, margin: 120), // 3 Iniciante
+    (depth: 2, random: 0.0, margin: 60), //   4 Intermediário
+    (depth: 3, random: 0.0, margin: 0), //    5 Mestre
+  ];
+
+  /// Escolhe o lance do adversário. [level]: 1 = Monkey (nunca captura),
+  /// 2 = Amador, 3 = Iniciante, 4 = Intermediário, 5 = Mestre (ver
+  /// [niveisDoRival]). Retorna null se não houver lances legais.
+  static Move? chooseMove(Board board, {int level = 4, Random? random}) {
     final moves = board.legalMoves();
     if (moves.isEmpty) return null;
-    _orderMoves(board, moves);
-    final depth = level <= 1 ? 1 : (level == 2 ? 2 : 3);
     final rng = random ?? Random();
 
-    // Fácil: de vez em quando joga um lance qualquer (bem humano).
-    if (level <= 1 && rng.nextDouble() < 0.3) {
+    // Monkey: lance aleatório SEM captura — serve a quem está aprendendo os
+    // movimentos e não quer perder peças (nem a dama) para o rival.
+    if (level <= 1) return _monkey(board, moves, rng);
+
+    _orderMoves(board, moves);
+    final cfg = _niveis[level.clamp(2, niveisDoRival) - 2];
+
+    // Níveis fracos: de vez em quando jogam um lance qualquer (bem humano).
+    if (cfg.random > 0 && rng.nextDouble() < cfg.random) {
       return moves[rng.nextInt(moves.length)];
     }
 
-    var alpha = -_infinite;
-    Move? best;
+    // Margem 0 (Mestre): só o melhor lance — a poda alfa-beta na raiz basta.
+    if (cfg.margin <= 0) {
+      var alpha = -_infinite;
+      Move? best;
+      for (final move in moves) {
+        board.makeMoveUnchecked(move);
+        final score = -_negamax(board, cfg.depth - 1, 1, -_infinite, -alpha);
+        board.undoMove();
+        if (score > alpha) {
+          alpha = score;
+          best = move;
+        }
+      }
+      return best;
+    }
+
+    // Demais níveis: sorteia entre os lances próximos do melhor. Para isso
+    // cada lance precisa da NOTA EXATA (janela cheia na raiz). Com a poda na
+    // raiz, os lances piores que o melhor voltavam só como "limite" (a busca
+    // da folha devolve beta) e pareciam empatados com ele — o rival jogava
+    // quase ao acaso e deixava até a dama de graça passar.
+    var best = -_infinite;
     final scores = List<int>.filled(moves.length, -_infinite);
     for (var i = 0; i < moves.length; i++) {
       board.makeMoveUnchecked(moves[i]);
-      final score = -_negamax(board, depth - 1, 1, -_infinite, -alpha);
+      scores[i] = -_negamax(board, cfg.depth - 1, 1, -_infinite, _infinite);
       board.undoMove();
-      scores[i] = score;
-      if (score > alpha) {
-        alpha = score;
-        best = moves[i];
-      }
+      if (scores[i] > best) best = scores[i];
     }
+    final eligible = _nearBest(moves, scores, best, cfg.margin);
+    return eligible[rng.nextInt(eligible.length)];
+  }
 
-    // Nos níveis fracos, sorteia entre os lances próximos do melhor.
-    if (level <= 1) {
-      final eligible = _nearBest(moves, scores, alpha, 150);
-      return eligible[rng.nextInt(eligible.length)];
-    }
-    if (level == 2) {
-      final eligible = _nearBest(moves, scores, alpha, 60);
-      return eligible[rng.nextInt(eligible.length)];
-    }
-    return best;
+  /// Nível Monkey: um lance legal qualquer que NÃO capture (inclui en passant).
+  /// Se todos os lances legais capturam (ex.: xeque que só se resolve
+  /// capturando), joga um deles — é obrigado.
+  static Move _monkey(Board board, List<Move> moves, Random rng) {
+    final semCaptura = [
+      for (final m in moves)
+        if (board.pieceAt(m.to) == null && m.flags & Move.flagEnPassant == 0) m,
+    ];
+    final lista = semCaptura.isNotEmpty ? semCaptura : moves;
+    return lista[rng.nextInt(lista.length)];
   }
 
   /// Analisa o lance do jogador na posição [board] (antes do lance).

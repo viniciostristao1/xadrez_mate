@@ -34,7 +34,7 @@ void main() {
   Future<void> pumpJogo(
     WidgetTester tester, {
     ChessColor cor = ChessColor.white,
-    int nivel = 3,
+    int nivel = 5, // Mestre (era o antigo Difícil = 3)
     String? fen,
   }) async {
     tester.view.physicalSize = const Size(800, 1400);
@@ -81,13 +81,13 @@ void main() {
     // uma pergunta por vez: com quem -> nível -> cor (a cor inicia a partida)
     await tester.tap(find.text('Contra o rival'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Difícil'));
+    await tester.tap(find.text('Mestre'));
     await tester.pumpAndSettle();
     expect(nivel, isNull, reason: 'só inicia depois da cor');
     await tester.tap(find.text('Pretas'));
     await tester.pumpAndSettle();
 
-    expect(nivel, 3);
+    expect(nivel, 5);
     expect(cor, ChessColor.black);
   });
 
@@ -193,7 +193,7 @@ void main() {
       theme: AppTheme.dark,
       home: JogoScreen(
         pieceStyle: PieceStyle.merida,
-        level: 3,
+        level: 5,
         userColor: ChessColor.white,
         onExit: () {},
         fenInicial: fen,

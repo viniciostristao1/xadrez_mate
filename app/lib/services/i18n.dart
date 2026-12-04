@@ -254,21 +254,44 @@ abstract final class S {
       });
   static String get brancas => I18n.t({Idioma.pt: 'Brancas', Idioma.en: 'White', Idioma.es: 'Blancas'});
   static String get pretas => I18n.t({Idioma.pt: 'Pretas', Idioma.en: 'Black', Idioma.es: 'Negras'});
-  static String get rivalFacil => I18n.t({
-        Idioma.pt: 'Rival distraído',
-        Idioma.en: 'Distracted opponent',
-        Idioma.es: 'Rival distraído',
-      });
-  static String get rivalMedio => I18n.t({
-        Idioma.pt: 'Rival equilibrado',
-        Idioma.en: 'Balanced opponent',
-        Idioma.es: 'Rival equilibrado',
-      });
-  static String get rivalDificil => I18n.t({
-        Idioma.pt: 'Rival calculista',
-        Idioma.en: 'Calculating opponent',
-        Idioma.es: 'Rival calculador',
-      });
+  // Níveis do rival (só no modo Jogar; Mates/Tática/Defesa seguem Fácil/Médio/Difícil)
+  /// Nome do nível do rival (1 = Monkey … 5 = Mestre).
+  static String nivelRival(int level) => switch (level) {
+        <= 1 => I18n.t({Idioma.pt: 'Monkey', Idioma.en: 'Monkey', Idioma.es: 'Monkey'}),
+        2 => I18n.t({Idioma.pt: 'Amador', Idioma.en: 'Amateur', Idioma.es: 'Aficionado'}),
+        3 => I18n.t({Idioma.pt: 'Iniciante', Idioma.en: 'Beginner', Idioma.es: 'Principiante'}),
+        4 => I18n.t({Idioma.pt: 'Intermediário', Idioma.en: 'Intermediate', Idioma.es: 'Intermedio'}),
+        _ => I18n.t({Idioma.pt: 'Mestre', Idioma.en: 'Master', Idioma.es: 'Maestro'}),
+      };
+
+  /// Descrição de uma linha do nível do rival.
+  static String rivalSub(int level) => switch (level) {
+        <= 1 => I18n.t({
+            Idioma.pt: 'Nunca captura peças · para aprender os movimentos',
+            Idioma.en: 'Never captures pieces · to learn how they move',
+            Idioma.es: 'Nunca captura piezas · para aprender los movimientos',
+          }),
+        2 => I18n.t({
+            Idioma.pt: 'Rival distraído',
+            Idioma.en: 'Distracted opponent',
+            Idioma.es: 'Rival distraído',
+          }),
+        3 => I18n.t({
+            Idioma.pt: 'Rival que está aprendendo',
+            Idioma.en: 'Opponent still learning',
+            Idioma.es: 'Rival que está aprendiendo',
+          }),
+        4 => I18n.t({
+            Idioma.pt: 'Rival equilibrado',
+            Idioma.en: 'Balanced opponent',
+            Idioma.es: 'Rival equilibrado',
+          }),
+        _ => I18n.t({
+            Idioma.pt: 'Rival calculista',
+            Idioma.en: 'Calculating opponent',
+            Idioma.es: 'Rival calculador',
+          }),
+      };
   static String get suaVez => I18n.t({Idioma.pt: 'Sua vez', Idioma.en: 'Your turn', Idioma.es: 'Tu turno'});
   static String get rivalPensando => I18n.t({
         Idioma.pt: 'Rival pensando…',

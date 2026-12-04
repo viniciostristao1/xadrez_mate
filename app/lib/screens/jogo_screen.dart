@@ -45,7 +45,8 @@ class _LanceInfo {
 class JogoScreen extends StatefulWidget {
   final PieceStyle pieceStyle;
 
-  /// Força do rival: 1 = fácil, 2 = médio, 3 = difícil (ignorado em 2P).
+  /// Força do rival: 1 = Monkey, 2 = Amador, 3 = Iniciante, 4 = Intermediário,
+  /// 5 = Mestre (ver `MiniEngine.niveisDoRival`; ignorado em 2P).
   final int level;
 
   /// Cor do jogador (o rival joga com a outra). Ignorada em 2P (brancas embaixo).
@@ -146,11 +147,7 @@ class JogoScreenState extends State<JogoScreen> {
     return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
   }
 
-  String get _nivelLabel => switch (widget.level) {
-        1 => S.facil,
-        2 => S.medio,
-        _ => S.dificil,
-      };
+  String get _nivelLabel => S.nivelRival(widget.level);
 
   bool get _fimOk =>
       _fim == FimDeJogo.vitoria ||

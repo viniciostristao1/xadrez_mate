@@ -63,11 +63,12 @@ void main() {
     expect(find.text(S.perguntaNivel), findsOneWidget);
     expect(find.text(S.perguntaComQuem), findsNothing);
     expect(find.text(S.perguntaCor), findsNothing);
-    expect(find.text(S.facil), findsOneWidget);
-    expect(find.text(S.medio), findsOneWidget);
-    expect(find.text(S.dificil), findsOneWidget);
+    // 5 níveis do rival: Monkey, Amador, Iniciante, Intermediário, Mestre
+    for (var n = 1; n <= 5; n++) {
+      expect(find.text(S.nivelRival(n)), findsOneWidget);
+    }
 
-    await tester.tap(find.text(S.medio));
+    await tester.tap(find.text(S.nivelRival(4))); // Intermediário
     await tester.pumpAndSettle();
     expect(find.text(S.perguntaCor), findsOneWidget);
     expect(find.text(S.perguntaNivel), findsNothing);
@@ -78,7 +79,7 @@ void main() {
     await tester.tap(find.text(S.brancas));
     await tester.pumpAndSettle();
     expect(iniciou, 1);
-    expect(nivel, 2);
+    expect(nivel, 4);
     expect(cor, ChessColor.white);
     // depois de iniciar, as perguntas recomeçam do zero
     expect(find.text(S.perguntaComQuem), findsOneWidget);
@@ -91,11 +92,11 @@ void main() {
     await tester.pumpAndSettle();
     // ficha "Contra o rival" no topo da 2ª pergunta
     expect(find.text(S.contraRival), findsOneWidget);
-    await tester.tap(find.text(S.dificil));
+    await tester.tap(find.text(S.nivelRival(5))); // Mestre
     await tester.pumpAndSettle();
-    // fichas "Contra o rival" e "Difícil" na 3ª
+    // fichas "Contra o rival" e "Mestre" na 3ª
     expect(find.text(S.contraRival), findsOneWidget);
-    expect(find.text(S.dificil), findsOneWidget);
+    expect(find.text(S.nivelRival(5)), findsOneWidget);
   });
 
   testWidgets('as opções entram uma a uma (escalonadas) e terminam inteiras',
@@ -115,15 +116,15 @@ void main() {
             .first)
         .opacity;
 
-    final facil = opac(S.facil);
-    final dificil = opac(S.dificil);
+    final facil = opac(S.nivelRival(1));
+    final dificil = opac(S.nivelRival(5));
     expect(facil, greaterThan(dificil),
         reason: 'a 1ª opção aparece antes da última');
     expect(dificil, lessThan(1.0), reason: 'ainda está entrando');
 
     await tester.pumpAndSettle();
-    expect(opac(S.facil), 1.0);
-    expect(opac(S.dificil), 1.0);
+    expect(opac(S.nivelRival(1)), 1.0);
+    expect(opac(S.nivelRival(5)), 1.0);
   });
 
   testWidgets('ao tocar, a escolhida pulsa e a outra esmaece antes de avançar',
@@ -170,7 +171,7 @@ void main() {
 
     await tester.tap(find.text(S.contraRival));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(S.facil));
+    await tester.tap(find.text(S.nivelRival(2)));
     await tester.pumpAndSettle();
     expect(find.text(S.perguntaCor), findsOneWidget);
 
@@ -216,7 +217,7 @@ void main() {
     await tester.tap(find.text(S.contraRival));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    await tester.tap(find.text(S.facil));
+    await tester.tap(find.text(S.nivelRival(2)));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
