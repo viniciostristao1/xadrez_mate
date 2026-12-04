@@ -190,18 +190,26 @@ abstract final class S {
         Idioma.es: 'Partida completa desde el inicio, con nota de precisión en cada jugada',
       });
   static String get partida => I18n.t({Idioma.pt: 'Partida', Idioma.en: 'Game', Idioma.es: 'Partida'});
-  static String get precisaoTreino => I18n.t({
-        Idioma.pt: 'Treino de precisão',
-        Idioma.en: 'Accuracy training',
-        Idioma.es: 'Entrenamiento de precisión',
+  // Jogar: uma pergunta por vez (com quem -> nível -> cor)
+  static String get perguntaComQuem => I18n.t({
+        Idioma.pt: 'Com quem você quer jogar?',
+        Idioma.en: 'Who do you want to play with?',
+        Idioma.es: '¿Con quién quieres jugar?',
       });
-  static String get precisaoTreinoSub => I18n.t({
-        Idioma.pt: 'Cada lance seu recebe uma nota: Bom, Médio ou Ruim. Achou que '
-            'podia ser melhor? Toque em Voltar e repita o lance até acertar.',
-        Idioma.en: 'Every move you make is graded: Good, Medium or Bad. Think it '
-            'could be better? Tap Undo and replay the move until you get it right.',
-        Idioma.es: 'Cada jugada tuya recibe una nota: Buena, Media o Mala. '
-            '¿Crees que podía ser mejor? Toca Deshacer y repite la jugada.',
+  static String get perguntaNivel => I18n.t({
+        Idioma.pt: 'Qual o nível do rival?',
+        Idioma.en: 'How strong should your opponent be?',
+        Idioma.es: '¿Qué nivel de rival quieres?',
+      });
+  static String get perguntaCor => I18n.t({
+        Idioma.pt: 'Com qual cor você quer jogar?',
+        Idioma.en: 'Which color do you want to play?',
+        Idioma.es: '¿Con qué color quieres jugar?',
+      });
+  static String get perguntaPartida2p => I18n.t({
+        Idioma.pt: 'Como será a partida?',
+        Idioma.en: 'How will the game be?',
+        Idioma.es: '¿Cómo será la partida?',
       });
   static String get voceJogaDe => I18n.t({
         Idioma.pt: 'Você joga de',
@@ -210,11 +218,6 @@ abstract final class S {
       });
   static String get brancas => I18n.t({Idioma.pt: 'Brancas', Idioma.en: 'White', Idioma.es: 'Blancas'});
   static String get pretas => I18n.t({Idioma.pt: 'Pretas', Idioma.en: 'Black', Idioma.es: 'Negras'});
-  static String get nivelDoRival => I18n.t({
-        Idioma.pt: 'Nível do rival',
-        Idioma.en: 'Opponent level',
-        Idioma.es: 'Nivel del rival',
-      });
   static String get rivalFacil => I18n.t({
         Idioma.pt: 'Rival distraído',
         Idioma.en: 'Distracted opponent',

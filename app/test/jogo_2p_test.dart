@@ -308,7 +308,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       theme: AppTheme.dark,
       home: JogarHomeScreen(
-        onStart: (_, __) {},
+        onStart: (_, _) {},
         onStartDoisJogadores: (o, g) {
           recebida = o;
           grandeRecebido = g;
@@ -319,9 +319,9 @@ void main() {
 
     await tester.tap(find.text(S.doisJogadores));
     await tester.pumpAndSettle();
-    // Cor e nível do rival somem; botão de começar aparece.
-    expect(find.text(S.voceJogaDe), findsNothing);
-    expect(find.text(S.nivelDoRival), findsNothing);
+    // Nível e cor do rival nem aparecem; botão de começar aparece.
+    expect(find.text(S.perguntaNivel), findsNothing);
+    expect(find.text(S.perguntaCor), findsNothing);
     expect(find.text(S.comecarPartida), findsOneWidget);
 
     await tester.tap(find.text(S.viradasCadaJogador));

@@ -3,7 +3,7 @@
 Treinador de xadrez para Android (marca **VinyApps**): problemas de **mate em 1, 2 ou 3 lances**, **Tática**, **Defesa**, **Aberturas** e **Jogar**
 (contra a IA ou em **dois jogadores** no mesmo celular), com tabuleiro que marca as casas legais, aviso imediato de lance errado e rating estilo Elo.
 
-**Versão atual:** `v0.22.0` — opções do modo Dois jogadores também dentro da partida (engrenagem).
+**Versão atual:** `v0.23.0` — tela Jogar em perguntas animadas, uma por vez (com quem, nível e cor).
 
 - **Problemas verificados:** 750 mates (630 do Lichess + 120 gerados), Tática (252) e Defesa (417). Os do Lichess são de partidas reais (banco oficial, CC0);
   cada mate tem a árvore completa de solução (todas as respostas legais do oponente têm continuação exata). Contagens conferidas nos JSON em 2026-12-02.

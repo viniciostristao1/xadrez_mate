@@ -59,7 +59,8 @@ void main() {
   JogoScreenState screenOf(WidgetTester tester) =>
       tester.state<JogoScreenState>(find.byType(JogoScreen));
 
-  testWidgets('tela Jogar: escolhe a cor e o nível e inicia', (tester) async {
+  testWidgets('tela Jogar: escolhe rival, nível e cor (nessa ordem) e inicia',
+      (tester) async {
     tester.view.physicalSize = const Size(800, 1400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -77,9 +78,13 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Pretas'));
+    // uma pergunta por vez: com quem -> nível -> cor (a cor inicia a partida)
+    await tester.tap(find.text('Contra o rival'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Difícil'));
+    await tester.pumpAndSettle();
+    expect(nivel, isNull, reason: 'só inicia depois da cor');
+    await tester.tap(find.text('Pretas'));
     await tester.pumpAndSettle();
 
     expect(nivel, 3);
