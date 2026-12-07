@@ -4,6 +4,7 @@ import '../engine/chess.dart';
 import '../models/abertura.dart';
 import '../theme/app_colors.dart';
 import '../widgets/chess_board.dart';
+import '../widgets/perguntas_animadas.dart';
 import '../widgets/piece_icon.dart';
 
 class AberturaLessonScreen extends StatefulWidget {
@@ -61,33 +62,18 @@ class _AberturaLessonScreenState extends State<AberturaLessonScreen> {
     targets = {};
   }
 
+  // Uma etapa por tela: cada uma cabe sem rolar (antes, "O que é?" e
+  // "Armadilhas" juntavam etapas e não cabiam em telas baixas).
   void _next() => setState(() {
         if (engine.isLast) return;
-        final t = step.tipo;
-        if (t == AberturaStepTipo.oQueE) {
-          engine.stepIndex += 3;
-          if (engine.stepIndex >= engine.abertura.steps.length) engine.stepIndex = engine.abertura.steps.length - 1;
-        } else if (t == AberturaStepTipo.armadilhas) {
-          engine.stepIndex += 2;
-          if (engine.stepIndex >= engine.abertura.steps.length) engine.stepIndex = engine.abertura.steps.length - 1;
-        } else {
-          engine.next();
-        }
+        engine.next();
         _syncBoardToStep();
         feedback = null;
         quizIndex = 0;
       });
   void _prev() => setState(() {
         if (engine.stepIndex <= 0) return;
-        final t = step.tipo;
-        if (t == AberturaStepTipo.doZero) {
-          engine.stepIndex = 0;
-        } else if (t == AberturaStepTipo.plano) {
-          engine.stepIndex -= 2;
-          if (engine.stepIndex < 0) engine.stepIndex = 0;
-        } else {
-          engine.prev();
-        }
+        engine.prev();
         _syncBoardToStep();
         feedback = null;
       });
@@ -231,7 +217,7 @@ class _AberturaLessonScreenState extends State<AberturaLessonScreen> {
                   setState(() => feedback = '${ok ? "✅" : "❌"} ${q.explicacao} ${ok ? "🧠 +10 XP entendimento" : ""}');
                 },
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -290,7 +276,7 @@ class _AberturaLessonScreenState extends State<AberturaLessonScreen> {
                     engine.addEntendimento(ok);
                   }),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -321,26 +307,101 @@ class _AberturaLessonScreenState extends State<AberturaLessonScreen> {
         ElevatedButton(onPressed: () => setState(() => planoEtapa = 2), child: const Text('Jogar 3-5 lances do plano'))
       ]);
     }
-    return Column(children: [
+    // jogar o plano: o tabuleiro fica na área de baixo (ver build)
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('Execute o plano no tabuleiro (${planoMoves + 1}/3)', style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w700)),
-      const SizedBox(height: 8),
-      AspectRatio(
-        aspectRatio: 1,
-        child: ChessBoard(
-          board: planoBoard,
-          bottomColor: ChessColor.white,
-          selected: selected,
-          legalTargets: targets,
-          lastFrom: null,
-          lastTo: null,
-          pieceStyle: PieceStyle.merida,
-          onSquareTap: (sq) => _onTap(sq, planoBoard),
-          showCoordinates: true,
-        ),
-      ),
-      const SizedBox(height: 8),
+      const SizedBox(height: 4),
       Text('Sequência sugerida: ${p.sequenciaPlano.join(" ")}', style: TextStyle(color: AppColors.faint, fontSize: 12)),
     ]);
+  }
+
+  /// Textos da etapa (título, explicação, quiz, botões próprios). O tabuleiro
+  /// não entra aqui: fica na área de baixo, que ocupa o espaço que sobra.
+  List<Widget> _textos(AberturaStep s) => [
+        Text(s.titulo, style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w900, fontSize: 18)),
+        const SizedBox(height: 6),
+        Text(s.texto, style: TextStyle(color: AppColors.dim)),
+        if (s.bullets.isNotEmpty) ...[const SizedBox(height: 8), for (final b in s.bullets) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('• $b', style: TextStyle(color: AppColors.dim)))],
+        if (s.sequencia.isNotEmpty && s.tipo == AberturaStepTipo.doZero) ...[
+          const SizedBox(height: 8),
+          if (_opponentThinking)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(color: AppColors.surfaceAlt, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.border)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.accent)),
+                const SizedBox(width: 8),
+                Text('Pretas jogando...', style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700, fontSize: 13)),
+              ]),
+            ),
+          const SizedBox(height: 6),
+          for (int i = 0; i < s.sequencia.length; i++)
+            Text('${s.sequencia[i].san}: ${s.sequencia[i].porQue}', style: TextStyle(color: i < doZeroIdx ? AppColors.ok : i == doZeroIdx && !_opponentThinking ? AppColors.text : AppColors.dim, fontSize: 13, fontWeight: i == doZeroIdx && !_opponentThinking ? FontWeight.w700 : FontWeight.w400))
+        ],
+        if (s.quizzes.isNotEmpty) ...[const SizedBox(height: 8), _quiz(s.quizzes[quizIndex], engine.stepIndex)],
+        if (s.tipo == AberturaStepTipo.plano) ...[const SizedBox(height: 12), _plano()],
+        if (s.tipo == AberturaStepTipo.jogue) ...[
+          const SizedBox(height: 12),
+          Row(children: [
+            Expanded(child: ElevatedButton(onPressed: () { final uci = engine.botTeoricoNext(); final m = engine.board.moveFromUci(uci); if (m != null) setState(() => engine.board.makeMove(m)); }, child: const Text('🟢 Bot Teórico'))),
+            const SizedBox(width: 8),
+            Expanded(child: ElevatedButton(onPressed: () { final uci = engine.botAdaptativoNext(); final m = engine.board.moveFromUci(uci); if (m != null) setState(() => engine.board.makeMove(m)); }, child: const Text('🔵 Bot Adaptativo'))),
+          ])
+        ],
+        if (s.tipo == AberturaStepTipo.escolhaLance && s.sequencia.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.lightbulb_outline, size: 18),
+              label: const Text('Dica'),
+              style: OutlinedButton.styleFrom(foregroundColor: AppColors.accent),
+              onPressed: () => _onHint(engine.board),
+            ),
+          ),
+        ],
+        if (s.tipo == AberturaStepTipo.revisao) ...[
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: AppColors.surfaceAlt, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Revisão — repetição espaçada', style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 6),
+              Text(wrongQuizzes.isEmpty ? 'Nenhum erro registrado ✅ — pronto para próxima abertura.' : 'Erros para revisar: ${wrongQuizzes.length} ponto(s). Toque em Voltar e refaça Tabiya/Plano.', style: TextStyle(color: AppColors.dim)),
+              const SizedBox(height: 6),
+              Text('Cobertura Spec: ${engine.checkSpecCoverage().isEmpty ? "13/13 ✅" : engine.checkSpecCoverage().join(", ")}', style: TextStyle(color: AppColors.dim, fontSize: 12)),
+              const SizedBox(height: 8),
+              Text('Regra global: compreensão > memorização. Você foi levado a entender porquês e planos, não só sequências.', style: TextStyle(color: AppColors.faint, fontSize: 11)),
+            ]),
+          )
+        ],
+      ];
+
+  /// Tabuleiro quadrado com o maior tamanho que cabe na área que sobrou.
+  Widget _areaTabuleiro(Board b, {required bool plano}) {
+    return LayoutBuilder(builder: (context, caixa) {
+      final lado = caixa.maxWidth < caixa.maxHeight ? caixa.maxWidth : caixa.maxHeight;
+      return Center(
+        child: SizedBox(
+          width: lado,
+          height: lado,
+          child: ChessBoard(
+            board: b,
+            bottomColor: ChessColor.white,
+            selected: selected,
+            legalTargets: targets,
+            lastFrom: null,
+            lastTo: null,
+            pieceStyle: PieceStyle.merida,
+            onSquareTap: (sq) => _onTap(sq, b),
+            hintFrom: plano ? null : hintFrom,
+            hintTo: plano ? null : hintTo,
+            showCoordinates: true,
+          ),
+        ),
+      );
+    });
   }
 
   @override
@@ -359,113 +420,32 @@ class _AberturaLessonScreenState extends State<AberturaLessonScreen> {
       activeBoard = engine.board;
     }
     final showBoard = s.fen != null || s.tipo == AberturaStepTipo.doZero || s.tipo == AberturaStepTipo.tabiya || s.tipo == AberturaStepTipo.escolhaLance || s.tipo == AberturaStepTipo.reacao || s.tipo == AberturaStepTipo.plano || s.tipo == AberturaStepTipo.jogue;
+    // o tabuleiro da etapa (ou o do plano, ao jogá-lo); some nas etapas só de texto
+    final Board? tabuleiro = isPlanoPlay ? planoBoard : (showBoard ? (displayBoard ?? activeBoard) : null);
 
     return Scaffold(
       appBar: AppBar(
         title: Text('${widget.abertura.nome} — ${s.titulo}'),
         actions: [Center(child: Padding(padding: const EdgeInsets.only(right: 12), child: Text('${engine.stepIndex + 1}/${widget.abertura.steps.length}', style: TextStyle(color: AppColors.dim))))],
       ),
+      // Sem rolagem: o texto ocupa o que precisa e o tabuleiro, o resto da tela.
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(s.titulo, style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w900, fontSize: 18)),
-            const SizedBox(height: 6),
-            Text(s.texto, style: TextStyle(color: AppColors.dim)),
-            if (s.bullets.isNotEmpty) ...[const SizedBox(height: 8), for (final b in s.bullets) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('• $b', style: TextStyle(color: AppColors.dim)))],
-            if (s.tipo == AberturaStepTipo.oQueE) ...[
-              const SizedBox(height: 14),
-              Builder(builder: (_) {
-                final s1 = widget.abertura.steps[1];
-                final s2 = widget.abertura.steps[2];
-                return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(s1.titulo, style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 4),
-                  Text(s1.texto, style: TextStyle(color: AppColors.dim)),
-                  for (final b in s1.bullets) Padding(padding: const EdgeInsets.only(bottom: 4, top: 4), child: Text('• $b', style: TextStyle(color: AppColors.dim))),
-                  const SizedBox(height: 12),
-                  Text(s2.titulo, style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 4),
-                  Text(s2.texto, style: TextStyle(color: AppColors.dim)),
-                  for (final b in s2.bullets) Padding(padding: const EdgeInsets.only(bottom: 4, top: 4), child: Text('• $b', style: TextStyle(color: AppColors.dim))),
-                ]);
-              }),
-            ],
-            if (s.tipo == AberturaStepTipo.armadilhas) ...[
-              const SizedBox(height: 14),
-              Builder(builder: (_) {
-                final se = widget.abertura.steps[9];
-                return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(se.titulo, style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 4),
-                  Text(se.texto, style: TextStyle(color: AppColors.dim)),
-                  for (final b in se.bullets) Padding(padding: const EdgeInsets.only(bottom: 4, top: 4), child: Text('• $b', style: TextStyle(color: AppColors.dim))),
-                ]);
-              }),
-            ],
-            if (s.sequencia.isNotEmpty && s.tipo == AberturaStepTipo.doZero) ...[
-              const SizedBox(height: 8),
-              if (_opponentThinking)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(color: AppColors.surfaceAlt, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.border)),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.accent)),
-                    const SizedBox(width: 8),
-                    Text('Pretas jogando...', style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700, fontSize: 13)),
-                  ]),
-                ),
-              const SizedBox(height: 6),
-              for (int i = 0; i < s.sequencia.length; i++)
-                Text('${s.sequencia[i].san}: ${s.sequencia[i].porQue}', style: TextStyle(color: i < doZeroIdx ? AppColors.ok : i == doZeroIdx && !_opponentThinking ? AppColors.text : AppColors.dim, fontSize: 13, fontWeight: i == doZeroIdx && !_opponentThinking ? FontWeight.w700 : FontWeight.w400))
-            ],
-            if (s.quizzes.isNotEmpty) ...[const SizedBox(height: 12), _quiz(s.quizzes[quizIndex], engine.stepIndex)],
-            if (s.tipo == AberturaStepTipo.plano) ...[const SizedBox(height: 12), _plano()],
-            if (s.tipo == AberturaStepTipo.jogue) ...[
-              const SizedBox(height: 12),
-              Text('Board atual: ${activeBoard.fen}', style: TextStyle(color: AppColors.faint, fontSize: 10)),
-              const SizedBox(height: 6),
-              Row(children: [
-                Expanded(child: ElevatedButton(onPressed: () { final uci = engine.botTeoricoNext(); final m = activeBoard.moveFromUci(uci); if (m != null) setState(() => activeBoard.makeMove(m)); }, child: const Text('🟢 Bot Teórico'))),
-                const SizedBox(width: 8),
-                Expanded(child: ElevatedButton(onPressed: () { final uci = engine.botAdaptativoNext(); final m = activeBoard.moveFromUci(uci); if (m != null) setState(() => activeBoard.makeMove(m)); }, child: const Text('🔵 Bot Adaptativo'))),
-              ])
-            ],
-            if (s.tipo == AberturaStepTipo.escolhaLance && s.sequencia.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  icon: const Icon(Icons.lightbulb_outline, size: 18),
-                  label: const Text('Dica'),
-                  style: OutlinedButton.styleFrom(foregroundColor: AppColors.accent),
-                  onPressed: () => _onHint(displayBoard ?? activeBoard),
-                ),
+            Expanded(
+              child: TrocaDePergunta(
+                chave: engine.stepIndex,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  ..._textos(s),
+                  if (tabuleiro != null) Expanded(child: _areaTabuleiro(tabuleiro, plano: isPlanoPlay)) else const Spacer(),
+                ]),
               ),
-            ],
-            if (showBoard && !isPlanoPlay) ...[
-              const SizedBox(height: 12),
-              AspectRatio(
-                aspectRatio: 1,
-                child: ChessBoard(
-                  board: displayBoard ?? activeBoard,
-                  bottomColor: ChessColor.white,
-                  selected: selected,
-                  legalTargets: targets,
-                  lastFrom: null,
-                  lastTo: null,
-                  pieceStyle: PieceStyle.merida,
-                  onSquareTap: (sq) => _onTap(sq, displayBoard ?? activeBoard),
-                  hintFrom: hintFrom,
-                  hintTo: hintTo,
-                  showCoordinates: true,
-                ),
-              ),
-            ],
+            ),
             if (feedback != null) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: feedbackOk ? AppColors.ok.withValues(alpha: 0.15) : AppColors.danger.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
@@ -474,30 +454,14 @@ class _AberturaLessonScreenState extends State<AberturaLessonScreen> {
                 child: Text(feedback!, style: TextStyle(color: feedbackOk ? AppColors.ok : AppColors.danger, fontWeight: FontWeight.w700)),
               )
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
             Row(children: [
               Expanded(child: OutlinedButton(onPressed: engine.stepIndex > 0 ? _prev : null, child: const Text('Voltar'))),
               const SizedBox(width: 12),
               Expanded(child: ElevatedButton(onPressed: !engine.isLast ? _next : null, child: Text(engine.isLast ? 'Concluído ✓' : 'Próximo'))),
             ]),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text('XP lance: ${engine.xpLance}  •  🧠 entendimento: ${engine.xpEntendimento}', textAlign: TextAlign.center, style: TextStyle(color: AppColors.faint, fontSize: 12)),
-            if (s.tipo == AberturaStepTipo.revisao) ...[
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: AppColors.surfaceAlt, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Revisão — repetição espaçada', style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 6),
-                  Text(wrongQuizzes.isEmpty ? 'Nenhum erro registrado ✅ — pronto para próxima abertura.' : 'Erros para revisar: ${wrongQuizzes.length} ponto(s). Toque em Voltar e refaça Tabiya/Plano.', style: TextStyle(color: AppColors.dim)),
-                  const SizedBox(height: 6),
-                  Text('Cobertura Spec: ${engine.checkSpecCoverage().isEmpty ? "13/13 ✅" : engine.checkSpecCoverage().join(", ")}', style: TextStyle(color: AppColors.dim, fontSize: 12)),
-                  const SizedBox(height: 8),
-                  Text('Regra global: compreensão > memorização. Você foi levado a entender porquês e planos, não só sequências.', style: TextStyle(color: AppColors.faint, fontSize: 11)),
-                ]),
-              )
-            ],
           ]),
         ),
       ),
