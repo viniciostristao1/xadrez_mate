@@ -11,8 +11,9 @@ import 'package:xadrez_mate/widgets/go_tabuleiro.dart';
 Offset pontoNaTela(WidgetTester t, int x, int y, int n) {
   final r = t.getRect(find.byType(GoTabuleiro));
   final lado = r.shortestSide;
-  final margem = lado * 0.05;
-  final passo = (lado - lado * 0.1) / (n - 1);
+  // mesma geometria de GoTabuleiro (_Geo): margem = meio espaçamento
+  final passo = lado / n;
+  final margem = passo / 2;
   return r.topLeft + Offset(margem + x * passo, margem + y * passo);
 }
 
@@ -36,7 +37,7 @@ void main() {
     await tester.tap(find.text('Aprender o Go'));
     await tester.pumpAndSettle();
     expect(find.text('1. O tabuleiro'), findsOneWidget);
-    expect(find.text('7. Quem ganha'), findsOneWidget);
+    expect(find.text('11. Quem ganha'), findsOneWidget);
 
     await tester.tap(find.text('1. O tabuleiro'));
     await tester.pumpAndSettle();
@@ -76,6 +77,28 @@ void main() {
     expect(find.text('Partida encerrada'), findsOneWidget);
     // uma pedra preta + todo o resto do tabuleiro (território dela)
     expect(find.text('Vencem as pretas'), findsOneWidget);
+    // 81 pontos das pretas (1 pedra + 80 de território) contra 6,5 das brancas
+    expect(find.text('Vitória por 74,5 pontos.'), findsOneWidget);
+  });
+
+  testWidgets('partida livre: contagem provisória mostra quem está na frente',
+      (tester) async {
+    await pumpTela(tester, const GoJogoScreen(tamanho: 9));
+
+    await tester.tapAt(pontoNaTela(tester, 4, 4, 9));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Contagem'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Na frente: as pretas'), findsOneWidget);
+    expect(find.text('Vantagem de 74,5 pontos.'), findsOneWidget);
+    expect(find.text('Partida encerrada'), findsNothing);
+
+    // com o cartão aberto, o botão desce para fora da tela de teste (600 px)
+    await tester.ensureVisible(find.text('Esconder contagem'));
+    await tester.tap(find.text('Esconder contagem'));
+    await tester.pumpAndSettle();
+    expect(find.text('Na frente: as pretas'), findsNothing);
   });
 
   testWidgets('partida livre: ponto ocupado mostra o motivo e não joga',

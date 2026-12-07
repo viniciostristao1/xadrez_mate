@@ -171,8 +171,12 @@ class _MateflowAppState extends State<MateflowApp> {
     _navKey.currentState!.push(MaterialPageRoute(builder: (_) => const AberturasHomeScreen()));
   }
 
-  void _abrirGo() {
-    _navKey.currentState!.push(MaterialPageRoute(builder: (_) => const GoHomeScreen()));
+  /// Atalhos do seletor Go da home: [aprender] pula para as lições ou para o
+  /// jogo livre.
+  void _abrirGo({required bool aprender}) {
+    _navKey.currentState!.push(
+      MaterialPageRoute(builder: (_) => GoHomeScreen(aprender: aprender)),
+    );
   }
 
   void _abrirConfig() {
@@ -478,7 +482,8 @@ class _MateflowAppState extends State<MateflowApp> {
                   onTatica: _abrirTatica,
                   onDefesa: _abrirDefesa,
                   onAberturas: _abrirAberturas,
-                  onGo: _abrirGo,
+                  onGoAprender: () => _abrirGo(aprender: true),
+                  onGoJogar: () => _abrirGo(aprender: false),
                   onConfig: _abrirConfig,
                 )
               : const Scaffold(

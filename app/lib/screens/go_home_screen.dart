@@ -16,7 +16,11 @@ import 'go_tutorial_screen.dart';
 ///   3. (jogar) Qual tabuleiro? → 9×9 | 13×13 | 19×19
 ///   4. (jogar contra o rival) Com qual cor? → Pretas | Brancas
 class GoHomeScreen extends StatefulWidget {
-  const GoHomeScreen({super.key});
+  /// Atalho vindo da home: true = pula direto para as lições; false = pula
+  /// para o jogo livre; null = começa na 1ª pergunta.
+  final bool? aprender;
+
+  const GoHomeScreen({super.key, this.aprender});
 
   @override
   State<GoHomeScreen> createState() => _GoHomeScreenState();
@@ -33,13 +37,18 @@ class _GoHomeScreenState extends State<GoHomeScreen>
   CorGo _cor = CorGo.preto;
   Set<String> _concluidas = {};
 
+  /// Um ícone por lição, na mesma ordem de [licoesGo].
   static const _icones = <IconData>[
     Icons.grid_4x4,
     Icons.swap_horiz,
     Icons.linear_scale,
+    Icons.hub_outlined,
     Icons.delete_outline,
+    Icons.layers_clear_outlined,
     Icons.block,
+    Icons.radio_button_unchecked,
     Icons.loop,
+    Icons.flag_outlined,
     Icons.emoji_events_outlined,
   ];
 
@@ -53,6 +62,10 @@ class _GoHomeScreenState extends State<GoHomeScreen>
   @override
   void initState() {
     super.initState();
+    if (widget.aprender != null) {
+      _aprender = widget.aprender;
+      passo = 1;
+    }
     _carregar();
   }
 

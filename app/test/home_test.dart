@@ -11,7 +11,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  Future<void> pump(WidgetTester tester, {VoidCallback? onConfig}) async {
+  Future<void> pump(WidgetTester tester,
+      {VoidCallback? onConfig, VoidCallback? onGoAprender}) async {
     tester.view.physicalSize = const Size(800, 1400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -24,11 +25,35 @@ void main() {
         onMates: () {},
         onTatica: () {},
         onDefesa: () {},
+        onGoAprender: onGoAprender,
         onConfig: onConfig ?? () {},
       ),
     ));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('seletor Go ao lado do logo troca os cartões',
+      (tester) async {
+    var aprender = false;
+    await pump(tester, onGoAprender: () => aprender = true);
+    // começa em Xadrez
+    expect(find.text('Mates'), findsOneWidget);
+    expect(find.text('Aprender o Go'), findsNothing);
+
+    await tester.tap(find.text('Go'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mates'), findsNothing);
+    expect(find.text('Aprender o Go'), findsOneWidget);
+    expect(find.text('Jogar livre'), findsOneWidget);
+
+    await tester.tap(find.text('Aprender o Go'));
+    await tester.pumpAndSettle();
+    expect(aprender, isTrue);
+
+    await tester.tap(find.text('Xadrez'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mates'), findsOneWidget);
+  });
 
   testWidgets('página principal tem Jogar acima de Mates', (tester) async {
     await pump(tester);
@@ -76,7 +101,7 @@ void main() {
     // As 5 categorias originais (Jogar…Aberturas) terminam dentro da tela.
     final quintoCard = find.byType(Card).at(4);
     expect(tester.getBottomLeft(quintoCard).dy, lessThanOrEqualTo(640));
-    // O card Go (v0.27.0) fica logo abaixo, alcançável rolando a tela.
+    // O seletor Xadrez | Go fica ao lado do logo, sem ocupar linha extra.
     expect(find.text('Go'), findsOneWidget);
   });
 }

@@ -62,7 +62,7 @@ class LicaoGo {
       );
 }
 
-/// As 7 lições do tutorial, da mais simples à contagem final. Cada posição
+/// As 11 lições do tutorial, da mais simples à contagem final. Cada posição
 /// é verificada pelo motor nos testes (`test/go_licoes_test.dart`).
 const licoesGo = <LicaoGo>[
   LicaoGo(
@@ -144,6 +144,33 @@ const licoesGo = <LicaoGo>[
     ],
   ),
   LicaoGo(
+    id: 'grupos',
+    titulo: 'Grupos',
+    resumo: 'Pedras encostadas viram um só grupo',
+    tamanho: 5,
+    vez: CorGo.preto,
+    pretas: [(x: 1, y: 2), (x: 2, y: 2)],
+    passos: [
+      PassoGo(
+        'Pedras da mesma cor, encostadas na horizontal ou na vertical, formam '
+        'um grupo. O grupo tem as liberdades de todas as suas pedras.',
+        AcaoGo.ver,
+        liberdadesDe: (x: 1, y: 2),
+      ),
+      PassoGo(
+        'Jogue uma pedra preta encostada no grupo, à direita. O grupo cresce.',
+        AcaoGo.jogar,
+        alvo: (x: 3, y: 2),
+      ),
+      PassoGo(
+        'Agora o grupo tem mais liberdades. Quanto maior o grupo, mais difícil '
+        'capturá-lo.',
+        AcaoGo.ver,
+        liberdadesDe: (x: 1, y: 2),
+      ),
+    ],
+  ),
+  LicaoGo(
     id: 'capturar',
     titulo: 'Capturar',
     resumo: 'Tirar do tabuleiro a pedra sem liberdades',
@@ -171,6 +198,33 @@ const licoesGo = <LicaoGo>[
     ],
   ),
   LicaoGo(
+    id: 'capturar_grupo',
+    titulo: 'Capturar um grupo',
+    resumo: 'Várias pedras saem juntas',
+    tamanho: 5,
+    vez: CorGo.preto,
+    brancas: [(x: 1, y: 2), (x: 2, y: 2)],
+    pretas: [(x: 0, y: 2), (x: 3, y: 2), (x: 1, y: 1), (x: 2, y: 1), (x: 1, y: 3)],
+    passos: [
+      PassoGo(
+        'As duas pedras brancas formam um grupo. Ele tem uma só liberdade '
+        '(quadradinho), embaixo.',
+        AcaoGo.ver,
+        liberdadesDe: (x: 1, y: 2),
+      ),
+      PassoGo(
+        'Jogue na última liberdade do grupo.',
+        AcaoGo.jogar,
+        alvo: (x: 2, y: 3),
+      ),
+      PassoGo(
+        'Capturou as duas de uma vez. Um grupo sem liberdades sai inteiro do '
+        'tabuleiro.',
+        AcaoGo.ver,
+      ),
+    ],
+  ),
+  LicaoGo(
     id: 'suicidio',
     titulo: 'Suicídio é proibido',
     resumo: 'Não pode jogar onde a pedra morre na hora',
@@ -191,6 +245,46 @@ const licoesGo = <LicaoGo>[
       PassoGo(
         'Só é permitido jogar ali se o lance capturar antes. Se não capturar, '
         'a pedra estaria morta logo depois de colocada.',
+        AcaoGo.ver,
+      ),
+    ],
+  ),
+  LicaoGo(
+    id: 'olhos',
+    titulo: 'Olhos e grupo vivo',
+    resumo: 'Por que um grupo com dois olhos não morre',
+    tamanho: 5,
+    vez: CorGo.branco,
+    pretas: [
+      (x: 0, y: 1),
+      (x: 1, y: 1),
+      (x: 2, y: 1),
+      (x: 3, y: 1),
+      (x: 4, y: 1),
+      (x: 0, y: 2),
+      (x: 2, y: 2),
+      (x: 4, y: 2),
+      (x: 0, y: 3),
+      (x: 1, y: 3),
+      (x: 2, y: 3),
+      (x: 3, y: 3),
+      (x: 4, y: 3),
+    ],
+    passos: [
+      PassoGo(
+        'Este grupo preto tem dois olhos: as casas vazias (1,2) e (3,2), '
+        'cercadas só por pedras pretas.',
+        AcaoGo.ver,
+      ),
+      PassoGo(
+        'Se as brancas jogarem num olho, a pedra branca fica sem liberdade e '
+        'não captura nada. Toque num olho para tentar.',
+        AcaoGo.tentarProibido,
+        alvo: (x: 1, y: 2),
+      ),
+      PassoGo(
+        'Com dois olhos, as brancas não conseguem fechar o grupo. Ele nunca é '
+        'capturado: é um grupo vivo.',
         AcaoGo.ver,
       ),
     ],
@@ -224,6 +318,35 @@ const licoesGo = <LicaoGo>[
         'Isso é o ko: a recaptura imediata repetiria a posição, então fica '
         'proibida por enquanto. A branca precisa jogar em outro lugar.',
         AcaoGo.qualquerPermitido,
+      ),
+    ],
+  ),
+  LicaoGo(
+    id: 'fim',
+    titulo: 'Quando acaba',
+    resumo: 'Não há xeque-mate: a partida acaba com dois passes',
+    tamanho: 5,
+    vez: CorGo.preto,
+    passos: [
+      PassoGo(
+        'No Go não existe xeque-mate. Ninguém perde por ficar sem saída: a '
+        'partida termina quando os dois jogadores param de jogar.',
+        AcaoGo.ver,
+      ),
+      PassoGo(
+        'Passar é deixar a vez para o adversário sem colocar pedra. Quando não '
+        'há mais lance que valha a pena, o jogador passa.',
+        AcaoGo.ver,
+      ),
+      PassoGo(
+        'Dois passes seguidos encerram a partida. Se um passa e o outro joga, a '
+        'partida continua.',
+        AcaoGo.ver,
+      ),
+      PassoGo(
+        'Ao final, o app conta a pontuação. Ele usa as pedras como estão no '
+        'tabuleiro: ainda não dá para marcar pedras mortas.',
+        AcaoGo.ver,
       ),
     ],
   ),

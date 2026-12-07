@@ -6,9 +6,9 @@ PontoGo p(int x, int y) => (x: x, y: y);
 
 /// Percorre os passos de uma lição pelo motor, como o tutorial faz.
 void main() {
-  test('há 7 lições com ids únicos e pelo menos um passo cada', () {
-    expect(licoesGo.length, 7);
-    expect(licoesGo.map((l) => l.id).toSet().length, 7);
+  test('há 11 lições com ids únicos e pelo menos um passo cada', () {
+    expect(licoesGo.length, 11);
+    expect(licoesGo.map((l) => l.id).toSet().length, 11);
     for (final l in licoesGo) {
       expect(l.passos, isNotEmpty, reason: l.id);
     }

@@ -136,9 +136,12 @@ class _Geo {
   final double margem;
   final double passo;
 
+  // A margem é meio espaçamento: a pedra da borda (raio 0,46 do passo) cabe
+  // inteira na madeira. Com margem pequena, as pedras das bordas saíam do
+  // tabuleiro e eram cortadas.
   _Geo(this.lado, this.n)
-      : margem = lado * 0.05,
-        passo = (lado - lado * 0.1) / (n - 1);
+      : margem = lado / n / 2,
+        passo = lado / n;
 
   Offset ponto(int x, int y) => Offset(margem + x * passo, margem + y * passo);
 

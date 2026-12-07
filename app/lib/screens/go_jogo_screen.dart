@@ -49,6 +49,9 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
   PontoGo? _proibido;
   int _tentativas = 0;
 
+  /// Mostra a contagem provisória durante a partida (botão "Contagem").
+  bool _mostrarContagem = false;
+
   bool get _vezDoRival => widget.contraRival && _partida.vez != widget.corHumana;
 
   @override
@@ -173,7 +176,7 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
   @override
   Widget build(BuildContext context) {
     final encerrada = _partida.encerrada;
-    final placar = encerrada ? _partida.pontuacao() : null;
+    final placar = (encerrada || _mostrarContagem) ? _partida.pontuacao() : null;
     return Scaffold(
       appBar: AppBar(
         title: Text(_titulo),
@@ -208,7 +211,7 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
               ),
               const SizedBox(height: 12),
               if (_aviso != null) _avisoCard(),
-              if (placar != null) _cartaoFinal(placar),
+              if (placar != null) _cartaoContagem(placar, finalizada: encerrada),
               const SizedBox(height: 12),
               Wrap(
                 alignment: WrapAlignment.center,
@@ -224,6 +227,13 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
                     onPressed: _podeDesfazer ? _desfazer : null,
                     icon: const Icon(Icons.undo),
                     label: const Text('Desfazer'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: encerrada
+                        ? null
+                        : () => setState(() => _mostrarContagem = !_mostrarContagem),
+                    icon: const Icon(Icons.calculate_outlined),
+                    label: Text(_mostrarContagem ? 'Esconder contagem' : 'Contagem'),
                   ),
                   FilledButton.icon(
                     onPressed: _novaPartida,
@@ -321,16 +331,25 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
     );
   }
 
-  Widget _cartaoFinal(PlacarGo placar) {
+  /// Contagem por área. Durante a partida é provisória (só mostra quem está
+  /// na frente); ao encerrar, traz o resultado final.
+  Widget _cartaoContagem(PlacarGo placar, {required bool finalizada}) {
     final vencedora = placar.vencedora;
-    final String resultado;
-    if (widget.contraRival) {
-      resultado = vencedora == widget.corHumana
+    final String cabeca;
+    if (!finalizada) {
+      cabeca = 'Na frente: as ${_nomeCor(vencedora)}';
+    } else if (widget.contraRival) {
+      cabeca = vencedora == widget.corHumana
           ? 'Você venceu!'
           : 'O rival venceu desta vez.';
     } else {
-      resultado = 'Vencem as ${_nomeCor(vencedora)}';
+      cabeca = 'Vencem as ${_nomeCor(vencedora)}';
     }
+    final rodape = finalizada
+        ? 'Pontuação por área: pedras + território. As brancas recebem '
+            '${_fmt(placar.komi)} de compensação por jogarem depois.'
+        : 'Contagem provisória: muda com as próximas jogadas. O território '
+            'aparece marcado no tabuleiro.';
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(top: 12),
@@ -338,13 +357,16 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
       decoration: BoxDecoration(
         color: AppColors.surfaceAlt,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.accent, width: 1.5),
+        border: Border.all(
+          color: finalizada ? AppColors.accent : AppColors.border,
+          width: 1.5,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            resultado,
+            cabeca,
             style: TextStyle(
               color: AppColors.accent,
               fontSize: 18,
@@ -366,8 +388,15 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Vitória por ${_fmt(placar.diferenca)} pontos.',
+            finalizada
+                ? 'Vitória por ${_fmt(placar.diferenca)} pontos.'
+                : 'Vantagem de ${_fmt(placar.diferenca)} pontos.',
             style: TextStyle(color: AppColors.dim, fontSize: 13),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            rodape,
+            style: TextStyle(color: AppColors.dim, fontSize: 12, height: 1.3),
           ),
         ],
       ),

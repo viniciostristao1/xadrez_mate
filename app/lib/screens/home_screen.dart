@@ -5,13 +5,17 @@ import '../theme/app_colors.dart';
 
 /// Página principal: escolher entre JOGAR, MATES e TÁTICA + configurações
 /// (engrenagem: idioma e layout das peças).
-class HomeScreen extends StatelessWidget {
+///
+/// Ao lado do logo há um seletor **Xadrez | Go**: Xadrez mostra os cartões de
+/// xadrez; Go mostra os dois atalhos do jogo chinês (aprender ou jogar livre).
+class HomeScreen extends StatefulWidget {
   final VoidCallback onJogar;
   final VoidCallback onMates;
   final VoidCallback onTatica;
   final VoidCallback onDefesa;
   final VoidCallback onAberturas;
-  final VoidCallback onGo;
+  final VoidCallback onGoAprender;
+  final VoidCallback onGoJogar;
   final VoidCallback onConfig;
 
   const HomeScreen({
@@ -21,12 +25,22 @@ class HomeScreen extends StatelessWidget {
     required this.onTatica,
     required this.onDefesa,
     VoidCallback? onAberturas,
-    VoidCallback? onGo,
+    VoidCallback? onGoAprender,
+    VoidCallback? onGoJogar,
     required this.onConfig,
   })  : onAberturas = onAberturas ?? _noop,
-        onGo = onGo ?? _noop;
+        onGoAprender = onGoAprender ?? _noop,
+        onGoJogar = onGoJogar ?? _noop;
 
   static void _noop() {}
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  /// false = cartões de xadrez; true = cartões do Go.
+  bool _go = false;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +55,7 @@ class HomeScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.settings_outlined, size: 28),
             tooltip: S.configuracoes,
-            onPressed: onConfig,
+            onPressed: widget.onConfig,
             visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
@@ -54,75 +68,118 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(
-                child: Container(
-                  width: 60,
-                  height: 60,
-                  decoration: BoxDecoration(
-                    color: Colors.black,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.accent, width: 2),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Colors.black54,
-                        blurRadius: 12,
-                        offset: Offset(0, 3),
-                      ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const _Logo(),
+                  const SizedBox(width: 14),
+                  SegmentedButton<bool>(
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment(value: false, label: Text('Xadrez')),
+                      ButtonSegment(value: true, label: Text('Go')),
                     ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.asset(
-                      'assets/icon/app_icon.png',
-                      fit: BoxFit.cover,
+                    selected: {_go},
+                    onSelectionChanged: (s) => setState(() => _go = s.first),
+                    style: SegmentedButton.styleFrom(
+                      backgroundColor: AppColors.surfaceAlt,
+                      foregroundColor: AppColors.dim,
+                      selectedBackgroundColor: AppColors.accent,
+                      selectedForegroundColor: AppColors.background,
+                      side: BorderSide(color: AppColors.border),
+                      textStyle: const TextStyle(fontWeight: FontWeight.w800),
                     ),
                   ),
-                ),
+                ],
               ),
               const SizedBox(height: 12),
-              _BigButton(
-                icon: Icons.sports_esports_outlined,
-                title: S.jogar,
-                subtitle: S.jogarSub,
-                onTap: onJogar,
-              ),
-              const SizedBox(height: 8),
-              _BigButton(
-                icon: Icons.flag_outlined,
-                title: S.mates,
-                subtitle: S.matesSub,
-                onTap: onMates,
-              ),
-              const SizedBox(height: 8),
-              _BigButton(
-                icon: Icons.bolt_outlined,
-                title: S.tatica,
-                subtitle: S.taticaSub,
-                onTap: onTatica,
-              ),
-              const SizedBox(height: 8),
-              _BigButton(
-                icon: Icons.shield_outlined,
-                title: S.defesa,
-                subtitle: S.defesaSub,
-                onTap: onDefesa,
-              ),
-              const SizedBox(height: 8),
-              _BigButton(
-                icon: Icons.menu_book_outlined,
-                title: 'Aberturas',
-                subtitle: 'Do zero à transição — Italiana como PoC',
-                onTap: onAberturas,
-              ),
-              const SizedBox(height: 8),
-              _BigButton(
-                icon: Icons.grid_view_outlined,
-                title: 'Go',
-                subtitle: 'Jogo chinês: tutorial animado e partida livre',
-                onTap: onGo,
-              ),
+              if (_go) ..._cartoesGo() else ..._cartoesXadrez(),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _cartoesXadrez() => [
+        _BigButton(
+          icon: Icons.sports_esports_outlined,
+          title: S.jogar,
+          subtitle: S.jogarSub,
+          onTap: widget.onJogar,
+        ),
+        const SizedBox(height: 8),
+        _BigButton(
+          icon: Icons.flag_outlined,
+          title: S.mates,
+          subtitle: S.matesSub,
+          onTap: widget.onMates,
+        ),
+        const SizedBox(height: 8),
+        _BigButton(
+          icon: Icons.bolt_outlined,
+          title: S.tatica,
+          subtitle: S.taticaSub,
+          onTap: widget.onTatica,
+        ),
+        const SizedBox(height: 8),
+        _BigButton(
+          icon: Icons.shield_outlined,
+          title: S.defesa,
+          subtitle: S.defesaSub,
+          onTap: widget.onDefesa,
+        ),
+        const SizedBox(height: 8),
+        _BigButton(
+          icon: Icons.menu_book_outlined,
+          title: 'Aberturas',
+          subtitle: 'Do zero à transição — Italiana como PoC',
+          onTap: widget.onAberturas,
+        ),
+      ];
+
+  List<Widget> _cartoesGo() => [
+        _BigButton(
+          icon: Icons.school_outlined,
+          title: 'Aprender o Go',
+          subtitle: 'Tutorial animado, com balões de dica',
+          onTap: widget.onGoAprender,
+        ),
+        const SizedBox(height: 8),
+        _BigButton(
+          icon: Icons.sports_esports_outlined,
+          title: 'Jogar livre',
+          subtitle: 'Contra o rival ou com alguém do lado',
+          onTap: widget.onGoJogar,
+        ),
+      ];
+}
+
+class _Logo extends StatelessWidget {
+  const _Logo();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 60,
+      height: 60,
+      decoration: BoxDecoration(
+        color: Colors.black,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.accent, width: 2),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black54,
+            blurRadius: 12,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Image.asset(
+          'assets/icon/app_icon.png',
+          fit: BoxFit.cover,
         ),
       ),
     );
