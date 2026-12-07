@@ -1,5 +1,13 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-07 — v0.29.1 (tabuleiros 5×5 e 9×9 com as casas do 13×13)
+
+- **Causa:** `GoTabuleiro` ocupava sempre a largura toda (`AspectRatio(1)` + lado = `shortestSide`). Um 9×9 esticava as casas (passo ~91 px num 400 px de largura, contra ~63 px no 13×13); o 5×5 das lições ficava com casas de ~165 px.
+- **Correção** (`widgets/go_tabuleiro.dart`): `lado = largura × min(1, n / _tamanhoReferencia)` com `_tamanhoReferencia = 13`, e o desenho fica `Center` + `SizedBox.square` dentro do `AspectRatio`, com o `GestureDetector` do mesmo tamanho (o toque continua mapeado no lado do desenho). 13×13 e 19×19 ficam como antes.
+- **GOTCHA de teste:** `find.byType(GoTabuleiro)` agora pega o widget inteiro (largura toda). Para medir o tabuleiro use `find.descendant(of: find.byType(GoTabuleiro), matching: find.byType(CustomPaint))`.
+- **GOTCHA de teste (2):** trocar `GoJogoScreen(tamanho: 13)` por `tamanho: 9` no mesmo `pumpWidget` **não** recria a partida: o `State` é reaproveitado e continua 13×13. Dê `key: ValueKey(n)` ao widget. O teste "tabuleiro 9×9 é menor que o 13×13" falhou exatamente assim até receber a chave.
+- **Sessões de background:** `cmd &` dentro de `bash -c` sem `setsid` morreu quando o shell voltou (o `flutter test` sumiu no meio, sem linha `EXIT=`). Para suíte longa, use `setsid nohup ... &` e espere pelo `EXIT=` no log.
+
 ## 2026-12-07 — v0.29.0 (logos como seletor, placar fixo, "Anterior" na lição)
 
 - **Seletor = dois logos clicáveis** (`_ModoLogo` em `screens/home_screen.dart`): `InkWell` + `Semantics(button, selected)`; o selecionado tem borda âmbar e `AnimatedOpacity` 1, o outro 0,45. Logo do Go em `assets/icon/go_logo.jpg` (arte 1296×1214 reduzida para 640 px, ~77 KB; declarada no `pubspec`). Não usa `SegmentedButton` mais.

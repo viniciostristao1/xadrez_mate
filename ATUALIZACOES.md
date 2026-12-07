@@ -1,5 +1,8 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.29.1 (2026-12-07)
+- 📐 **Tabuleiros menores ficam menores:** os tabuleiros de **9×9** (partida livre) e os das lições do tutorial estavam grandes demais. Agora eles usam as mesmas casas do 13×13, então cabem melhor na tela. O 13×13 e o 19×19 não mudaram.
+
 ## v0.29.0 (2026-12-07)
 - 🖼️ **Logos para escolher o modo:** no topo da tela inicial, o logo do Mateflow e o logo do Go são **botões**. Toque no de **Xadrez** ou no de **Go** para escolher; o escolhido fica em destaque e o outro, mais apagado.
 - 🧮 **Placar sempre visível na partida livre:** agora a pontuação aparece o tempo todo, com a conta de cada cor (pedras + território, e os 6,5 de compensação das brancas) e a diferença. As casas de território ficam marcadas no tabuleiro. O botão "Contagem" saiu, porque o placar já está na tela. Os botões **Passar**, **Desfazer** e **Nova partida** ficaram logo abaixo do tabuleiro.
