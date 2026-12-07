@@ -11,6 +11,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onTatica;
   final VoidCallback onDefesa;
   final VoidCallback onAberturas;
+  final VoidCallback onGo;
   final VoidCallback onConfig;
 
   const HomeScreen({
@@ -20,8 +21,10 @@ class HomeScreen extends StatelessWidget {
     required this.onTatica,
     required this.onDefesa,
     VoidCallback? onAberturas,
+    VoidCallback? onGo,
     required this.onConfig,
-  }) : onAberturas = onAberturas ?? _noop;
+  })  : onAberturas = onAberturas ?? _noop,
+        onGo = onGo ?? _noop;
 
   static void _noop() {}
 
@@ -110,6 +113,13 @@ class HomeScreen extends StatelessWidget {
                 title: 'Aberturas',
                 subtitle: 'Do zero à transição — Italiana como PoC',
                 onTap: onAberturas,
+              ),
+              const SizedBox(height: 8),
+              _BigButton(
+                icon: Icons.grid_view_outlined,
+                title: 'Go',
+                subtitle: 'Jogo chinês: tutorial animado e partida livre',
+                onTap: onGo,
               ),
             ],
           ),

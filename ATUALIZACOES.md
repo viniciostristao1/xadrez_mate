@@ -1,5 +1,11 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.27.0 (2026-12-07)
+- ✨ **Go (jogo chinês) no Mateflow**, com o card **Go** na tela inicial, em perguntas animadas (uma por vez):
+  - **Aprender o Go:** 7 lições curtas, do tabuleiro até a contagem final. Cada lição tem **balões de dica** com a instrução do passo; os **pontinhos** mostram onde é permitido jogar; a **Dica** faz o ponto certo pulsar. Tocar num ponto proibido mostra um **X vermelho** e o motivo (suicídio, ko ou ponto ocupado). As lições concluídas ganham ✓.
+  - **Jogar livre:** contra o rival (um adversário simples, para ganhar às vezes) ou com alguém do lado, no tabuleiro de **9×9, 13×13 ou 19×19**. Dá para **passar**, **desfazer** e ligar/desligar os pontinhos. Dois passes seguidos encerram a partida e mostram a contagem por área, com o território marcado (komi 6,5 para as brancas).
+  - As pedras **caem** com animação, as capturadas **somem** aos poucos.
+
 ## v0.26.0 (2026-12-04)
 - 🐵 **5 níveis do rival no modo Jogar:** **Monkey**, **Amador**, **Iniciante**, **Intermediário** e **Mestre** (antes eram Fácil, Médio e Difícil). O **Monkey nunca captura peças — nem a dama**: serve para quem está aprendendo os movimentos sem medo de perder peças. Do Amador ao Mestre o rival fica cada vez mais esperto. O nível aparece no título da partida ("Partida · Amador"). Mates, Tática e Defesa continuam com Fácil, Médio e Difícil.
 - 🔧 **Rival mais coerente nos níveis intermediários:** o sorteio entre "bons lances" do rival estava quase aleatório (ele chegava a deixar passar uma dama de graça). Agora Amador, Iniciante e Intermediário escolhem de fato entre os melhores lances — então o Amador e o Intermediário jogam **melhor** do que o antigo Fácil e Médio. Para quem quer um rival que não tira nada, é o Monkey.

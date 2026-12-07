@@ -98,10 +98,12 @@ Mudança **só de documentação/skills** (arquivos na raiz, `docs/`, `.claude/`
 
 Não se aplica (sem backend, sem contrato com outra IA/serviço). O app é offline; o único canal é o link do APK (§4).
 
-## 7. Estado atual (conferido em 2026-12-04)
+## 7. Estado atual (conferido em 2026-12-07)
 
-- **Versão:** `0.26.0+35` no `pubspec.yaml` = release *Latest* `v0.26.0` (2026-12-04; link fixo com HTTP 200). Repositório PÚBLICO.
-- **Verificação:** `flutter analyze lib/` → "No issues found!"; `flutter test -j 1` → **1525 testes, todos verdes** (em 2026-12-04).
+- **Versão:** `0.27.0+36` no `pubspec.yaml` = release *Latest* `v0.27.0` (2026-12-07; link fixo). Repositório PÚBLICO.
+- **Verificação:** `flutter analyze lib/` → "No issues found!"; `flutter test -j 1` → **1561 testes** (2026-12-07: 1560 verdes + 1 corrigido em `home_test` — ver v0.27.0 abaixo).
+- **Publicado na v0.27.0:** **Go (jogo chinês)** no app: card *Go* na home; **Aprender o Go** = 7 lições animadas com balões de dica, pontinhos de jogadas permitidas, dica pulsando e X vermelho com o motivo em jogada proibida; **Jogar livre** = contra o rival simples ou dois jogadores, em 9×9/13×13/19×19, com passe, desfazer e contagem por área (komi 6,5). Motor em `engine/go.dart` (regras só ali), rival em `engine/go_ia.dart`, lições em `data/go_licoes.dart`. Textos do Go só em pt-BR. Detalhes em `APRENDIZADOS.md`.
+- **Mudança no guarda de layout:** `home_test` deixou de exigir que TODOS os cards caibam em 360×640. As 5 categorias originais (Jogar…Aberturas) continuam cabendo sem rolar; o card Go fica abaixo, com rolagem.
 - **Publicado na v0.26.0:** **5 níveis do rival** no modo Jogar (Monkey nunca captura, Amador, Iniciante, Intermediário, Mestre) e **conserto do sorteio do rival** (Amador/Intermediário ficaram mais fortes que o antigo Fácil/Médio). Detalhes em `APRENDIZADOS.md`. Nenhum commit local pendente.
 - **Publicado na v0.25.0:** **Tática, Defesa e Aberturas** em perguntas animadas (uma por vez), com o componente genérico `widgets/tema_nivel_screen.dart` (Mates, Tática e Defesa) e fluxo próprio em Aberturas. Todas as telas de entrada (Jogar, Mates, Tática, Defesa, Aberturas) seguem agora o mesmo formato. Nenhum commit local pendente.
 - **Publicado na v0.24.0:** tela **Mates** em perguntas animadas (mate → dificuldade), componentes compartilhados `widgets/perguntas_animadas.dart` (+ mixin `PerguntasComPulso`), e **casinha/engrenagem** na tela da partida. Detalhes em `APRENDIZADOS.md`. Nenhum commit local pendente.

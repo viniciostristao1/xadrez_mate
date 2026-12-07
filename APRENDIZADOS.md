@@ -1,5 +1,20 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-07 — v0.27.0 (Go: motor, tutorial animado, partida livre)
+
+- **Motor do Go** em `engine/go.dart` (puro Dart, sem Flutter; regras só ali, como o xadrez). Captura é avaliada **antes** do suicídio (por isso `capturaria` e o suicídio com captura são legais). `_tentar(x,y,cor)` simula num copiado e devolve `MotivoGo` ou o tabuleiro resultante; `jogar` só aplica o que `_tentar` aprovou.
+- **Ko** = "o novo tabuleiro é igual ao de dois lances atrás" (`_tabuleiros[len-2]`). Cobre a recaptura imediata de uma pedra e não precisa de regra especial. Passe também entra na lista (um passe não repete posição, então a regra continua correta). `desfazer` restaura células, vez, passes e capturas a partir de `_Foto`.
+- **Pontuação por área** (`pontuacao()`): regiões vazias cercadas por **uma** cor viram território; tocadas pelas duas, são neutras. Komi 6,5. `PlacarGo.territorio` alimenta o desenho do território.
+- **Rival simples** (`engine/go_ia.dart`): captura (85%), não enche o próprio olho (`olhoDe`), joga perto das pedras, passa se não há lance útil ou se o humano passou e ele já vence. Não é um motor forte: é para o aluno ganhar às vezes.
+- **Lições** (`data/go_licoes.dart`): cada passo é `PassoGo(texto, acao, alvo, liberdadesDe)`; `acao` = `ver` | `jogar` | `qualquerPermitido` | `tentarProibido`. `test/go_licoes_test.dart` percorre **todas** as lições pelo motor: `jogar` precisa ser permitido, `tentarProibido` precisa ser proibido. Lição de ko: a recaptura do passo 3 é ko por construção (pretas (1,0),(0,1),(1,2); brancas (1,1),(2,0),(3,1),(2,2)).
+- **Tabuleiro** (`widgets/go_tabuleiro.dart`): `CustomPainter` com 3 `AnimationController` **sem `repeat`** (entrada 360 ms, erro 420 ms, dica 900 ms), para o `pumpAndSettle` concluir nos testes. A pedra que cai é desenhada à parte (escala `easeOutBack`); as capturadas somem com `1 - entrada.value`. Toque = cruzamento mais próximo (aceita toque na folga da borda; fora da grade, nada).
+- **GOTCHA de gradiente:** com `Paint.shader` a `color` do `Paint` **não** modula o desenho; o fade da pedra entra na alpha das cores do `RadialGradient`.
+- **GOTCHA de Dart 3:** `switch` de comando não pode "cair" de um `case` não vazio para o seguinte (erro de compilação). Use `break;` em cada caso (ou `switch` expression).
+- **GOTCHA de `late final` / closures:** não atribua um `late final` dentro de `setState(() {...})`; calcule o valor antes e depois use no closure.
+- **Desfazer contra o rival:** desfazer só os lances do rival deixaria o humano sem lance para refazer (e o rival jogaria a abertura de novo). A regra é: desfazer até tirar **um lance do humano**; o botão fica desligado se ele não existe (`_podeDesfazer`).
+- **Textos do Go só em pt-BR** (como a tela Aberturas): não entraram em `S` (pt/en/es). Se o app for traduzido, esta é a primeira leva a migrar.
+- **Preview visual:** o teste temporário de `PNG` (ver a memória de preview headless) mostrou que a dica das liberdades e a pedra que cai estavam certas; texto aparece como □ no teste (artefato, não bug).
+
 ## 2026-12-04 — v0.26.0 (5 níveis do rival + conserto do sorteio)
 
 - **Níveis** (`MiniEngine.chooseMove(level 1..5)`, `niveisDoRival = 5`): 1 **Monkey** = lance aleatório SEM captura (inclui en passant; só captura se TODO lance legal captura, p. ex. xeque forçado); 2 **Amador** (prof. 1, 30% lance qualquer, margem 150 cp — o antigo Fácil); 3 **Iniciante** (prof. 2, 10% qualquer, margem 120); 4 **Intermediário** (prof. 2, margem 60 — o antigo Médio); 5 **Mestre** (prof. 3, só o melhor — o antigo Difícil). Tabela `_niveis` + `_monkey`. Padrão de `chooseMove` agora é 4. Só o modo Jogar tem os 5; Mates/Tática/Defesa continuam Fácil/Médio/Difícil (`S.facil/medio/dificil`).

@@ -1,0 +1,307 @@
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../data/go_licoes.dart';
+import '../engine/go.dart';
+import '../theme/app_colors.dart';
+import '../widgets/perguntas_animadas.dart';
+import 'go_jogo_screen.dart';
+import 'go_tutorial_screen.dart';
+
+/// Entrada do Go em formato de perguntas, uma por vez (como a tela Jogar):
+///
+///   1. O que quer fazer? → Aprender o Go | Jogar livre
+///   2a. (aprender) Qual lição? → 7 lições animadas; as concluídas ganham ✓
+///   2b. (jogar) Com quem? → Contra o rival | Dois jogadores
+///   3. (jogar) Qual tabuleiro? → 9×9 | 13×13 | 19×19
+///   4. (jogar contra o rival) Com qual cor? → Pretas | Brancas
+class GoHomeScreen extends StatefulWidget {
+  const GoHomeScreen({super.key});
+
+  @override
+  State<GoHomeScreen> createState() => _GoHomeScreenState();
+}
+
+class _GoHomeScreenState extends State<GoHomeScreen>
+    with SingleTickerProviderStateMixin, PerguntasComPulso<GoHomeScreen> {
+  static const _kConcluidas = 'go_licoes_concluidas';
+
+  /// null = ainda na 1ª pergunta; true = aprender; false = jogar livre.
+  bool? _aprender;
+  bool _contraRival = true;
+  int _tamanho = 9;
+  CorGo _cor = CorGo.preto;
+  Set<String> _concluidas = {};
+
+  static const _icones = <IconData>[
+    Icons.grid_4x4,
+    Icons.swap_horiz,
+    Icons.linear_scale,
+    Icons.delete_outline,
+    Icons.block,
+    Icons.loop,
+    Icons.emoji_events_outlined,
+  ];
+
+  /// Perguntas do caminho atual (aprender = 2, jogar com rival = 4, 2 jogadores = 3).
+  int get _total {
+    if (_aprender == null) return 1;
+    if (_aprender!) return 2;
+    return _contraRival ? 4 : 3;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _carregar();
+  }
+
+  Future<void> _carregar() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final lidas = prefs.getStringList(_kConcluidas) ?? const [];
+      if (!mounted) return;
+      setState(() => _concluidas = lidas.toSet());
+    } catch (_) {
+      // sem preferências (ex.: modo privado): as lições funcionam igual
+    }
+  }
+
+  Future<void> _marcarConcluida(String id) async {
+    setState(() => _concluidas = {..._concluidas, id});
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_kConcluidas, _concluidas.toList());
+    } catch (_) {
+      // a marca some ao fechar o app; sem prejuízo para o aluno
+    }
+  }
+
+  void _abrirLicao(LicaoGo licao) {
+    Navigator.of(context)
+        .push(MaterialPageRoute(
+          builder: (_) => GoTutorialScreen(
+            licao: licao,
+            onConcluida: () => _marcarConcluida(licao.id),
+          ),
+        ))
+        .then((_) {
+      if (mounted) irPara(1);
+    });
+  }
+
+  void _abrirJogo() {
+    Navigator.of(context)
+        .push(MaterialPageRoute(
+          builder: (_) => GoJogoScreen(
+            tamanho: _tamanho,
+            contraRival: _contraRival,
+            corHumana: _cor,
+          ),
+        ))
+        .then((_) {
+      if (mounted) irPara(0);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: passo == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) voltarPasso();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Go'),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: voltarPasso,
+          ),
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ProgressoPerguntas(passo: passo, total: _total),
+                const SizedBox(height: 10),
+                FichasResumo(fichas: _fichas()),
+                TrocaDePergunta(
+                  chave: '$passo-${_aprender ?? 'x'}-$_contraRival',
+                  child: _perguntaAtual(),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<String> _fichas() => [
+        if (passo >= 1)
+          _aprender == true ? 'Aprender o Go' : 'Jogar livre',
+        if (passo >= 2 && _aprender == false)
+          _contraRival ? 'Contra o rival' : 'Dois jogadores',
+        if (passo >= 3 && _aprender == false) '$_tamanho×$_tamanho',
+      ];
+
+  Widget _perguntaAtual() {
+    if (passo == 0) {
+      return PerguntaAnimada(
+        icone: Icons.grid_on,
+        titulo: 'O que você quer fazer?',
+        filhos: [
+          OpcaoGrande(
+            icone: Icons.school_outlined,
+            titulo: 'Aprender o Go',
+            subtitulo: 'Tutorial animado, com balões de dica',
+            cor: AppColors.accent,
+            pulsando: escolhido == 0,
+            esmaecida: escolhido != null && escolhido != 0,
+            onTap: () => escolher(0, () {
+              _aprender = true;
+              irPara(1);
+            }),
+          ),
+          OpcaoGrande(
+            icone: Icons.sports_esports_outlined,
+            titulo: 'Jogar livre',
+            subtitulo: 'Contra o rival ou com alguém do lado',
+            cor: AppColors.accent,
+            pulsando: escolhido == 1,
+            esmaecida: escolhido != null && escolhido != 1,
+            onTap: () => escolher(1, () {
+              _aprender = false;
+              irPara(1);
+            }),
+          ),
+        ],
+      );
+    }
+    if (_aprender == true) return _perguntaLicao();
+    return switch (passo) {
+      1 => _perguntaComQuem(),
+      2 => _perguntaTamanho(),
+      _ => _perguntaCor(),
+    };
+  }
+
+  Widget _perguntaLicao() {
+    return PerguntaAnimada(
+      icone: Icons.menu_book_outlined,
+      titulo: 'Qual lição?',
+      filhos: [
+        for (var i = 0; i < licoesGo.length; i++)
+          OpcaoNivel(
+            icone: _icones[i % _icones.length],
+            titulo: '${i + 1}. ${licoesGo[i].titulo}',
+            subtitulo: _concluidas.contains(licoesGo[i].id)
+                ? '✓ Concluída · ${licoesGo[i].resumo}'
+                : licoesGo[i].resumo,
+            cor: Color.lerp(AppColors.ok, AppColors.accent, i / (licoesGo.length - 1))!,
+            pulsando: escolhido == i,
+            esmaecida: escolhido != null && escolhido != i,
+            onTap: () => escolher(i, () => _abrirLicao(licoesGo[i])),
+          ),
+      ],
+    );
+  }
+
+  Widget _perguntaComQuem() {
+    return PerguntaAnimada(
+      icone: Icons.people_outline,
+      titulo: 'Com quem jogar?',
+      filhos: [
+        OpcaoGrande(
+          icone: Icons.smart_toy_outlined,
+          titulo: 'Contra o rival',
+          subtitulo: 'Um adversário simples, para treinar',
+          cor: AppColors.accent,
+          pulsando: escolhido == 0,
+          esmaecida: escolhido != null && escolhido != 0,
+          onTap: () => escolher(0, () {
+            _contraRival = true;
+            irPara(2);
+          }),
+        ),
+        OpcaoGrande(
+          icone: Icons.group_outlined,
+          titulo: 'Dois jogadores',
+          subtitulo: 'Revezando no mesmo aparelho',
+          cor: AppColors.accent,
+          pulsando: escolhido == 1,
+          esmaecida: escolhido != null && escolhido != 1,
+          onTap: () => escolher(1, () {
+            _contraRival = false;
+            irPara(2);
+          }),
+        ),
+      ],
+    );
+  }
+
+  Widget _perguntaTamanho() {
+    const tamanhos = [9, 13, 19];
+    const subs = ['Ideal para começar', 'Tamanho intermediário', 'Tabuleiro oficial'];
+    final cores = [AppColors.ok, AppColors.accent, AppColors.danger];
+    return PerguntaAnimada(
+      icone: Icons.crop_square,
+      titulo: 'Qual tabuleiro?',
+      filhos: [
+        for (var i = 0; i < tamanhos.length; i++)
+          OpcaoNivel(
+            icone: Icons.grid_4x4,
+            titulo: '${tamanhos[i]}×${tamanhos[i]}',
+            subtitulo: subs[i],
+            cor: cores[i],
+            pulsando: escolhido == i,
+            esmaecida: escolhido != null && escolhido != i,
+            onTap: () => escolher(i, () {
+              _tamanho = tamanhos[i];
+              // dois jogadores: não há cor a escolher, a partida começa já
+              if (_contraRival) {
+                irPara(3);
+              } else {
+                _abrirJogo();
+              }
+            }),
+          ),
+      ],
+    );
+  }
+
+  Widget _perguntaCor() {
+    return PerguntaAnimada(
+      icone: Icons.contrast,
+      titulo: 'Com qual cor você joga?',
+      filhos: [
+        OpcaoGrande(
+          icone: Icons.circle,
+          titulo: 'Pretas',
+          subtitulo: 'Jogam primeiro',
+          cor: AppColors.accent,
+          pulsando: escolhido == 0,
+          esmaecida: escolhido != null && escolhido != 0,
+          onTap: () => escolher(0, () => _comecar(CorGo.preto)),
+        ),
+        OpcaoGrande(
+          icone: Icons.circle_outlined,
+          titulo: 'Brancas',
+          subtitulo: 'Jogam depois (ganham 6,5 de compensação)',
+          cor: AppColors.accent,
+          pulsando: escolhido == 1,
+          esmaecida: escolhido != null && escolhido != 1,
+          onTap: () => escolher(1, () => _comecar(CorGo.branco)),
+        ),
+      ],
+    );
+  }
+
+  void _comecar(CorGo cor) {
+    _cor = cor;
+    _abrirJogo();
+  }
+}

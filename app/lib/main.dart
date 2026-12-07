@@ -10,6 +10,7 @@ import 'models/puzzle.dart';
 import 'models/tatica_puzzle.dart';
 import 'screens/aberturas_home_screen.dart';
 import 'screens/defesa_home_screen.dart';
+import 'screens/go_home_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/jogar_home_screen.dart';
 import 'screens/jogo_screen.dart';
@@ -168,6 +169,10 @@ class _MateflowAppState extends State<MateflowApp> {
 
   void _abrirAberturas() {
     _navKey.currentState!.push(MaterialPageRoute(builder: (_) => const AberturasHomeScreen()));
+  }
+
+  void _abrirGo() {
+    _navKey.currentState!.push(MaterialPageRoute(builder: (_) => const GoHomeScreen()));
   }
 
   void _abrirConfig() {
@@ -473,6 +478,7 @@ class _MateflowAppState extends State<MateflowApp> {
                   onTatica: _abrirTatica,
                   onDefesa: _abrirDefesa,
                   onAberturas: _abrirAberturas,
+                  onGo: _abrirGo,
                   onConfig: _abrirConfig,
                 )
               : const Scaffold(

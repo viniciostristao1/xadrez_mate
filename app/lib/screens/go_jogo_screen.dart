@@ -1,0 +1,382 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../engine/go.dart';
+import '../engine/go_ia.dart';
+import '../theme/app_colors.dart';
+import '../widgets/go_tabuleiro.dart';
+
+/// Partida livre de Go: dois jogadores no mesmo aparelho, ou contra o rival.
+///
+/// Sem ajuda obrigatória: os pontinhos de jogadas permitidas podem ser
+/// desligados (ícone de lâmpada). Ao terminar (dois passes seguidos), mostra
+/// a contagem por área com o território marcado.
+class GoJogoScreen extends StatefulWidget {
+  final int tamanho;
+
+  /// true = contra o rival; false = dois jogadores.
+  final bool contraRival;
+
+  /// Cor do jogador humano no modo contra o rival (o rival joga a outra).
+  final CorGo corHumana;
+
+  /// Semente do rival (só para teste; null = aleatório).
+  final int? sementeRival;
+
+  const GoJogoScreen({
+    super.key,
+    required this.tamanho,
+    this.contraRival = false,
+    this.corHumana = CorGo.preto,
+    this.sementeRival,
+  });
+
+  @override
+  State<GoJogoScreen> createState() => _GoJogoScreenState();
+}
+
+class _GoJogoScreenState extends State<GoJogoScreen> {
+  late GoPartida _partida = GoPartida(tamanho: widget.tamanho);
+  late final GoIA _ia = GoIA(semente: widget.sementeRival);
+
+  bool _mostrarPermitidos = true;
+  bool _pensando = false;
+  Timer? _timer;
+
+  String? _aviso;
+  bool _avisoErro = false;
+  PontoGo? _proibido;
+  int _tentativas = 0;
+
+  bool get _vezDoRival => widget.contraRival && _partida.vez != widget.corHumana;
+
+  @override
+  void initState() {
+    super.initState();
+    // Se o humano joga de brancas, o rival (pretas) abre a partida.
+    if (_vezDoRival) _agendarRival();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  /// Agenda o lance do rival (sem setState: quem chama já está num setState
+  /// ou no initState).
+  void _agendarRival() {
+    _timer?.cancel();
+    if (_partida.encerrada) return;
+    _pensando = true;
+    _timer = Timer(const Duration(milliseconds: 520), _jogarRival);
+  }
+
+  void _jogarRival() {
+    if (!mounted) return;
+    final ponto = _ia.escolher(_partida);
+    setState(() {
+      _pensando = false;
+      if (ponto == null) {
+        _partida.passar();
+        _aviso = 'O rival passou.';
+      } else {
+        final lance = _partida.jogar(ponto.x, ponto.y);
+        final n = lance.capturadas.length;
+        _aviso = n == 0 ? 'O rival jogou.' : 'O rival capturou $n pedra(s).';
+      }
+      _avisoErro = false;
+      _proibido = null;
+    });
+  }
+
+  void _tocar(PontoGo p) {
+    if (_partida.encerrada || _vezDoRival || _pensando) return;
+    final motivo = _partida.motivoIlegal(p.x, p.y);
+    if (motivo != null) {
+      setState(() {
+        _proibido = p;
+        _tentativas++;
+        _aviso = motivoGoTexto(motivo);
+        _avisoErro = true;
+      });
+      return;
+    }
+    setState(() {
+      final lance = _partida.jogar(p.x, p.y);
+      final n = lance.capturadas.length;
+      _proibido = null;
+      _avisoErro = false;
+      _aviso = n == 0
+          ? null
+          : n == 1
+              ? 'Você capturou 1 pedra.'
+              : 'Você capturou $n pedras.';
+      if (widget.contraRival) _agendarRival();
+    });
+  }
+
+  void _passar() {
+    if (_partida.encerrada || _vezDoRival || _pensando) return;
+    setState(() {
+      _partida.passar();
+      _proibido = null;
+      _avisoErro = false;
+      _aviso = _partida.encerrada ? null : 'Você passou.';
+      if (widget.contraRival) _agendarRival();
+    });
+  }
+
+  /// Há um lance do humano para desfazer? (contra o rival, o rival não "desfaz
+  /// a própria abertura" sozinho.)
+  bool get _podeDesfazer {
+    if (_pensando || _partida.lances.isEmpty) return false;
+    if (!widget.contraRival) return true;
+    return _partida.lances.any((l) => l.cor == widget.corHumana);
+  }
+
+  /// Dois jogadores: desfaz um lance. Contra o rival: desfaz as respostas do
+  /// rival e o último lance seu, de modo que volta a ser a sua vez.
+  void _desfazer() {
+    if (!_podeDesfazer) return;
+    setState(() {
+      if (widget.contraRival) {
+        while (_partida.lances.isNotEmpty) {
+          final cor = _partida.lances.last.cor;
+          _partida.desfazer();
+          if (cor == widget.corHumana) break;
+        }
+      } else {
+        _partida.desfazer();
+      }
+      _aviso = null;
+      _proibido = null;
+    });
+  }
+
+  void _novaPartida() {
+    _timer?.cancel();
+    setState(() {
+      _partida = GoPartida(tamanho: widget.tamanho);
+      _pensando = false;
+      _aviso = null;
+      _proibido = null;
+      if (_vezDoRival) _agendarRival();
+    });
+  }
+
+  String get _titulo => 'Go ${widget.tamanho}×${widget.tamanho}';
+
+  String _nomeCor(CorGo c) => c == CorGo.preto ? 'pretas' : 'brancas';
+
+  @override
+  Widget build(BuildContext context) {
+    final encerrada = _partida.encerrada;
+    final placar = encerrada ? _partida.pontuacao() : null;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(_titulo),
+        actions: [
+          IconButton(
+            tooltip: _mostrarPermitidos
+                ? 'Esconder jogadas permitidas'
+                : 'Mostrar jogadas permitidas',
+            icon: Icon(
+              _mostrarPermitidos ? Icons.lightbulb : Icons.lightbulb_outline,
+            ),
+            onPressed: () =>
+                setState(() => _mostrarPermitidos = !_mostrarPermitidos),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _barraDeStatus(),
+              const SizedBox(height: 12),
+              GoTabuleiro(
+                partida: _partida,
+                onTocar: _tocar,
+                mostrarPermitidos: _mostrarPermitidos && !encerrada,
+                proibido: _proibido,
+                tentativasProibidas: _tentativas,
+                territorio: placar?.territorio,
+              ),
+              const SizedBox(height: 12),
+              if (_aviso != null) _avisoCard(),
+              if (placar != null) _cartaoFinal(placar),
+              const SizedBox(height: 12),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: encerrada ? null : _passar,
+                    icon: const Icon(Icons.skip_next),
+                    label: const Text('Passar'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: _podeDesfazer ? _desfazer : null,
+                    icon: const Icon(Icons.undo),
+                    label: const Text('Desfazer'),
+                  ),
+                  FilledButton.icon(
+                    onPressed: _novaPartida,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Nova partida'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _barraDeStatus() {
+    final String vez;
+    if (_partida.encerrada) {
+      vez = 'Partida encerrada';
+    } else if (widget.contraRival) {
+      vez = _vezDoRival
+          ? 'Rival pensando…'
+          : 'Sua vez (${_nomeCor(widget.corHumana)})';
+    } else {
+      vez = 'Vez das ${_nomeCor(_partida.vez)}';
+    }
+    final capPretas = _partida.capturadasPor(CorGo.preto);
+    final capBrancas = _partida.capturadasPor(CorGo.branco);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceAlt,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 16,
+            height: 16,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: _partida.vez == CorGo.preto
+                  ? AppColors.goPedraPreta
+                  : AppColors.goPedraBranca,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              vez,
+              style: TextStyle(
+                color: AppColors.text,
+                fontWeight: FontWeight.w700,
+                fontSize: 15,
+              ),
+            ),
+          ),
+          Text(
+            'Capturas: $capPretas · $capBrancas',
+            style: TextStyle(color: AppColors.dim, fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _avisoCard() {
+    final cor = _avisoErro ? AppColors.danger : AppColors.ok;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 0),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: cor.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            _avisoErro ? Icons.error_outline : Icons.info_outline,
+            color: cor,
+            size: 20,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              _aviso!,
+              style: TextStyle(color: AppColors.text, fontSize: 14, height: 1.3),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _cartaoFinal(PlacarGo placar) {
+    final vencedora = placar.vencedora;
+    final String resultado;
+    if (widget.contraRival) {
+      resultado = vencedora == widget.corHumana
+          ? 'Você venceu!'
+          : 'O rival venceu desta vez.';
+    } else {
+      resultado = 'Vencem as ${_nomeCor(vencedora)}';
+    }
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceAlt,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.accent, width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            resultado,
+            style: TextStyle(
+              color: AppColors.accent,
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Pretas: ${placar.pretas} pontos '
+            '(${placar.pedrasPretas} pedras + ${placar.territorioPretas} território)',
+            style: TextStyle(color: AppColors.text, fontSize: 14),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Brancas: ${_fmt(placar.brancas)} pontos '
+            '(${placar.pedrasBrancas} pedras + ${placar.territorioBrancas} território '
+            '+ ${_fmt(placar.komi)} de compensação)',
+            style: TextStyle(color: AppColors.text, fontSize: 14),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Vitória por ${_fmt(placar.diferenca)} pontos.',
+            style: TextStyle(color: AppColors.dim, fontSize: 13),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Número em pt-BR: 16,5 em vez de 16.5; inteiros sem casa decimal.
+  String _fmt(double v) {
+    if (v == v.roundToDouble()) return v.round().toString();
+    return v.toStringAsFixed(1).replaceAll('.', ',');
+  }
+}

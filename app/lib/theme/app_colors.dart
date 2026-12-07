@@ -230,4 +230,9 @@ abstract final class AppColors {
   static Color get hint => _active.hint; // pontinhos de casas disponíveis
   static Color get lastMove => _active.lastMove;
   static Color get check => _active.check;
+
+  // Go (fixas: a madeira e as pedras não seguem a paleta do xadrez)
+  static const Color goMadeira = Color(0xFFD8A866);
+  static const Color goPedraPreta = Color(0xFF141414);
+  static const Color goPedraBranca = Color(0xFFF4F1EA);
 }

@@ -73,8 +73,10 @@ void main() {
 
     expect(find.text('Jogar'), findsOneWidget);
     expect(find.text('Aberturas'), findsOneWidget);
-    // O card de Aberturas (último) tem de terminar dentro da tela.
-    final ultimoCard = find.byType(Card).last;
-    expect(tester.getBottomLeft(ultimoCard).dy, lessThanOrEqualTo(640));
+    // As 5 categorias originais (Jogar…Aberturas) terminam dentro da tela.
+    final quintoCard = find.byType(Card).at(4);
+    expect(tester.getBottomLeft(quintoCard).dy, lessThanOrEqualTo(640));
+    // O card Go (v0.27.0) fica logo abaixo, alcançável rolando a tela.
+    expect(find.text('Go'), findsOneWidget);
   });
 }
