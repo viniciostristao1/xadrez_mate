@@ -1,5 +1,9 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.29.4 (2026-12-07)
+- 🔀 **Jogar livre em cima:** na tela inicial, no modo Go, o cartão **Jogar livre** agora fica acima de **Aprender o Go**.
+- 🎛️ **Botões da partida numa linha só:** **Passar**, **Desfazer** e **Nova partida** ficam lado a lado, só com ícone. Para saber o nome de cada um, segure o botão (aparece a dica).
+
 ## v0.29.3 (2026-12-07)
 - 🔘 **Botões de verdade menores:** a versão anterior dizia que os botões tinham diminuído, mas não tinham. Agora as **lições** têm botões de 36 px de altura (antes 48), e a **partida de 9×9** tem botões de 42 px. Os de **13×13** e **19×19** continuam como estavam.
 

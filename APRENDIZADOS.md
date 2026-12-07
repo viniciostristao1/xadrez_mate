@@ -1,5 +1,10 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-07 — v0.29.4 (cartão Go em ordem, botões da partida só com ícone)
+
+- **Botões só com ícone:** `Tooltip(message: ...)` envolve cada botão. A dica aparece ao segurar e vira o rótulo para leitor de tela. Testes localizam pelo `find.byTooltip` (não há mais texto). Atenção ao finder: o botão fica **dentro** do `Tooltip`, então para achá-lo a partir do tooltip use `find.descendant`, não `find.ancestor` (o erro veio como `Bad state: No element`).
+- **Linha única:** os três botões estão no `BotoesGo` (Wrap). Teste `partida: Passar, Desfazer e Nova partida numa linha` compara a coordenada `dy` dos três. Largura mínima 64 px nos compactos para ficarem iguais.
+
 ## 2026-12-07 — v0.29.3 (botões do Go de fato menores; a v0.29.2 não mudou nada)
 
 - **Erro da v0.29.2:** publiquei dizendo que os botões tinham diminuído sem medir. Medido depois com `tester.getSize` do `ButtonStyleButton`: todos os botões seguiam em **48 px**, inclusive na lição.
