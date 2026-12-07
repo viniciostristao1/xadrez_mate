@@ -100,7 +100,8 @@ Não se aplica (sem backend, sem contrato com outra IA/serviço). O app é offli
 
 ## 7. Estado atual (conferido em 2026-12-07)
 
-- **Versão:** `0.29.2+40` no `pubspec.yaml` = release *Latest* `v0.29.2` (2026-12-07; link fixo). Repositório PÚBLICO.
+- **Versão:** `0.29.3+41` no `pubspec.yaml` = release *Latest* `v0.29.3` (2026-12-07; link fixo). Repositório PÚBLICO.
+- **Publicado na v0.29.3:** botões das lições (36 px) e da partida 9×9 (42 px) menores, medidos com `tester.getSize`; 13×13 e 19×19 inalterados (`BotoesGo(altura:)` em `widgets/go_botoes.dart`). A v0.29.2 afirmava uma redução que não existia; corrigido em `APRENDIZADOS.md`.
 - **Publicado na v0.29.2:** botões das telas do Go **mais baixos** (`widgets/go_botoes.dart`, `BotoesGo`, sobre o tema do app, que não mudou); o tabuleiro volta ao tamanho da v0.28.0 (a mudança da v0.29.1 foi revertida). Detalhes em `APRENDIZADOS.md`.
 - **Verificação:** `flutter analyze lib/` → "No issues found!"; `flutter test -j 1` → **1569 testes** verdes (2026-12-07).
 - **Publicado na v0.29.1:** tabuleiros **menores que 13×13** (5×5 das lições e 9×9 da partida livre) usam as mesmas casas do 13×13 em vez de ocupar a largura toda; 13×13 e 19×19 não mudaram (`widgets/go_tabuleiro.dart`, `_tamanhoReferencia`). Detalhes em `APRENDIZADOS.md`.

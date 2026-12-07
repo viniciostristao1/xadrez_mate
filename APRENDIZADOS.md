@@ -1,5 +1,13 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-07 — v0.29.3 (botões do Go de fato menores; a v0.29.2 não mudou nada)
+
+- **Erro da v0.29.2:** publiquei dizendo que os botões tinham diminuído sem medir. Medido depois com `tester.getSize` do `ButtonStyleButton`: todos os botões seguiam em **48 px**, inclusive na lição.
+- **Causa 1 (confirmada):** `tema.filledButtonTheme.style.merge(compacto)` **não** sobrescreve o `minimumSize` do tema. Num teste isolado, o estilo mesclado segue em 48 px, enquanto o mesmo estilo passado direto no botão dá 36 px. Por isso `BotoesGo` agora monta o estilo completo com `FilledButton.styleFrom`/`OutlinedButton.styleFrom` (mesmas cores do `AppTheme`), e não mais um merge.
+- **Causa 2:** o `tapTargetSize` padrão (`padded`) mantém a área de toque de 48 px. Nos botões compactos usa-se `MaterialTapTargetSize.shrinkWrap`, para que a altura medida seja a do botão visível.
+- **Alturas** (`BotoesGo(altura:)`): lições 36 px; partida 9×9 42 px; 13×13 e 19×19 `null` (tema, 48 px, como estavam).
+- **Regra de medição:** para tamanho de componente, meça com `tester.getSize` antes de dizer que mudou. Uma prévia PNG a olho não bastava (a da v0.29.2 parecia igual e eu não comparei com a medida).
+
 ## 2026-12-07 — v0.29.2 (botões compactos no Go; tabuleiro revertido)
 
 - **Engano meu na v0.29.1:** o pedido era sobre os **botões** grandes, e eu mexi no **tabuleiro** (`GoTabuleiro`). Revertido para `0f639a5`. Antes de mudar um elemento, confirme qual é (um print com a área marcada evita isso).
