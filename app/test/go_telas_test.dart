@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:xadrez_mate/data/go_licoes.dart';
-import 'package:xadrez_mate/engine/go.dart';
 import 'package:xadrez_mate/screens/go_home_screen.dart';
 import 'package:xadrez_mate/screens/go_jogo_screen.dart';
 import 'package:xadrez_mate/screens/go_tutorial_screen.dart';

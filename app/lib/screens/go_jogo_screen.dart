@@ -212,6 +212,7 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
               if (_aviso != null) _avisoCard(),
               const SizedBox(height: 12),
               BotoesGo(
+                altura: widget.tamanho == 9 ? 42 : null,
                 children: [
                   OutlinedButton.icon(
                     onPressed: encerrada ? null : _passar,

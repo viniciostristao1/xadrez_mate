@@ -237,6 +237,7 @@ class _GoTutorialScreenState extends State<GoTutorialScreen> {
               ),
               const SizedBox(height: 14),
               BotoesGo(
+                altura: 36,
                 children: [
                   // seta só (economiza espaço): o nome aparece ao segurar
                   Tooltip(
@@ -245,6 +246,7 @@ class _GoTutorialScreenState extends State<GoTutorialScreen> {
                       onPressed: _passo > 0 ? _voltar : null,
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(44, 36),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         padding: EdgeInsets.zero,
                       ),
                       child: const Icon(Icons.arrow_back),
