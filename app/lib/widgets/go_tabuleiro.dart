@@ -5,6 +5,10 @@ import 'package:flutter/material.dart';
 import '../engine/go.dart';
 import '../theme/app_colors.dart';
 
+/// Número de casas a partir do qual o tabuleiro ocupa a largura toda. Menores
+/// usam o mesmo espaçamento entre linhas (9×9 e 5×5 não ficam gigantes).
+const int _tamanhoReferencia = 13;
+
 /// Tabuleiro de Go, desenhado à mão (grade, estrelas, pedras com brilho).
 ///
 /// Animações (todas de uma vez só, sem repetição, então `pumpAndSettle` conclui):
@@ -104,22 +108,30 @@ class _GoTabuleiroState extends State<GoTabuleiro>
       aspectRatio: 1,
       child: LayoutBuilder(
         builder: (context, c) {
-          final lado = c.biggest.shortestSide;
-          final geo = _Geo(lado, widget.partida.tamanho);
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapUp: (d) {
-              final p = geo.pontoMaisProximo(d.localPosition);
-              if (p != null) widget.onTocar?.call(p);
-            },
-            child: CustomPaint(
-              size: Size.square(lado),
-              painter: _PintorGo(
-                widget,
-                geo,
-                _entrada,
-                _erro,
-                _pulso,
+          final n = widget.partida.tamanho;
+          // Tabuleiros menores que 13×13 ficam menores (mesmo espaçamento
+          // entre linhas do 13×13), em vez de esticar até a largura toda.
+          final lado = c.biggest.shortestSide * math.min(1.0, n / _tamanhoReferencia);
+          final geo = _Geo(lado, n);
+          return Center(
+            child: SizedBox.square(
+              dimension: lado,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapUp: (d) {
+                  final p = geo.pontoMaisProximo(d.localPosition);
+                  if (p != null) widget.onTocar?.call(p);
+                },
+                child: CustomPaint(
+                  size: Size.square(lado),
+                  painter: _PintorGo(
+                    widget,
+                    geo,
+                    _entrada,
+                    _erro,
+                    _pulso,
+                  ),
+                ),
               ),
             ),
           );
