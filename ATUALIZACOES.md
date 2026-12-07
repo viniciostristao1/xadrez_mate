@@ -1,5 +1,9 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.31.0 (2026-12-07)
+- 🔘 **Cartões maiores e animados na home:** os botões de **Xadrez** (Jogar, Mates, Tática, Defesa, Aberturas) e de **Go** (Jogar livre, Aprender o Go) agora têm o mesmo tamanho e a mesma animação do "Aprender o Go": entram um a um ao tocar no logo e pulsam ao toque antes de abrir a tela. A fonte também ficou maior.
+- ↩️ **Voltar do Go corrigido:** ao abrir "Aprender o Go" pela tela inicial e tocar na seta, você volta para a tela inicial, e não para a pergunta de modo com os cartões antigos.
+
 ## v0.30.0 (2026-12-07)
 - 🎚️ **Níveis do rival no Go:** no jogo livre contra o rival, agora você escolhe o nível: **Iniciante** (às vezes captura, sem plano), **Intermediário** (pensa no placar, um lance à frente) e **Avançado** (sempre o lance que mais ganha pontos). A pergunta do nível vem logo depois de "Contra o rival".
 - 🥋 **3 lições de táticas** no tutorial, que agora tem **14**: **Fugir do atari** (a pedra com uma liberdade escapa ao ganhar espaço), **Ligar as pedras** (entrar no meio evita o corte) e **Ataque duplo** (uma jogada deixa duas pedras brancas com uma liberdade cada).

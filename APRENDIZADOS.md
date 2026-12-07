@@ -1,5 +1,12 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-07 — v0.31.0 (cartões da home animados; voltar do Go)
+
+- **Causa do "ao contrário":** o `GoHomeScreen(aprender: true)` abre direto no passo 1 (lições). O voltar chamava `voltarPasso()`, que foi para o passo 0 (pergunta de modo, com `OpcaoGrande` e a ordem antiga). Com `_aprender`/`_contraRival` ainda preenchidos, a barra de progresso também mostrava o total errado (5 bolinhas). Conserto: `_voltaAoMenu` (`aprender != null && passo == 1`) faz `Navigator.pop` na 1ª tela; `PopScope(canPop:)` usa a mesma condição. O passo 0 continua no código, mas nenhum atalho leva a ele.
+- **Cartões da home = `OpcaoGrande`:** o `_BigButton` foi removido. A home usa o `PerguntasComPulso` (mixin) para o pulso; `escolher(i, depois)` chama a tela e depois zera `escolhido` (senão o próximo toque é ignorado, porque `escolher` retorna cedo se já há escolha).
+- **Reentrada da animação:** `KeyedSubtree(key: ValueKey(_go))` em volta da coluna de cartões. Trocar de logo muda a chave e refaz o `ApareceEscalonado`; tocar no logo já selecionado não reanima.
+- **Testes:** `find.byType(OpcaoGrande)` substitui `find.byType(Card)`. O guarda 360×640 agora verifica que o 5º cartão **rola** até a tela (`ensureVisible`), porque o tamanho novo não cabe sem rolagem. Teste de pulso: toca, espera `pumpAndSettle`, confere `AnimatedOpacity` = 1 e toca de novo (prova que o `escolhido` foi zerado).
+
 ## 2026-12-07 — v0.30.0 (níveis do rival no Go; 3 lições de táticas)
 
 - **Rival por níveis** (`engine/go_ia.dart`): nível 1 é o rival antigo (inalterado). Níveis 2 e 3 simulam cada lance permitido com `jogar` → `pontuacao()` → `desfazer()` e escolhem o de maior vantagem na contagem (um lance à frente). O nível 2 escolhe às vezes entre os 3 melhores (30%). Custo medido em debug: 19×19, pior lance 200 ms, média 60 ms.
