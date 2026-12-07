@@ -1,5 +1,13 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-07 — v0.30.0 (níveis do rival no Go; 3 lições de táticas)
+
+- **Rival por níveis** (`engine/go_ia.dart`): nível 1 é o rival antigo (inalterado). Níveis 2 e 3 simulam cada lance permitido com `jogar` → `pontuacao()` → `desfazer()` e escolhem o de maior vantagem na contagem (um lance à frente). O nível 2 escolhe às vezes entre os 3 melhores (30%). Custo medido em debug: 19×19, pior lance 200 ms, média 60 ms.
+- **Simular e desfazer:** `desfazer` restaura células, vez, passes e capturas pela foto, então dá para testar lances sem copiar a partida. Empates saem com `candidatos.shuffle(_rnd)` (o `Random` não tem `shuffle`).
+- **Fluxo:** "Com quem" → (se rival) "Nível" → "Tamanho" → "Cor". Os passos mudam conforme o caminho; `_total` = 5 com rival, 3 em dois jogadores. A ficha de tamanho só aparece depois de respondido (`passo >= 4` com rival).
+- **Táticas** (`data/go_licoes.dart`, ids `fugir`, `ligar`, `ataque_duplo`): as afirmações (liberdades antes/depois) estão em `test/go_licoes_test.dart`. Se mudar uma posição, a conta de liberdades do teste cai junto.
+- **Teste de caminho completo:** o teste da home percorre Jogar livre → Contra o rival → Avançado → 9×9 → Pretas, para pegar uma ordem de passos errada.
+
 ## 2026-12-07 — v0.29.4 (cartão Go em ordem, botões da partida só com ícone)
 
 - **Botões só com ícone:** `Tooltip(message: ...)` envolve cada botão. A dica aparece ao segurar e vira o rótulo para leitor de tela. Testes localizam pelo `find.byTooltip` (não há mais texto). Atenção ao finder: o botão fica **dentro** do `Tooltip`, então para achá-lo a partir do tooltip use `find.descendant`, não `find.ancestor` (o erro veio como `Bad state: No element`).

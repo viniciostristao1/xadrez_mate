@@ -1,5 +1,9 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.30.0 (2026-12-07)
+- 🎚️ **Níveis do rival no Go:** no jogo livre contra o rival, agora você escolhe o nível: **Iniciante** (às vezes captura, sem plano), **Intermediário** (pensa no placar, um lance à frente) e **Avançado** (sempre o lance que mais ganha pontos). A pergunta do nível vem logo depois de "Contra o rival".
+- 🥋 **3 lições de táticas** no tutorial, que agora tem **14**: **Fugir do atari** (a pedra com uma liberdade escapa ao ganhar espaço), **Ligar as pedras** (entrar no meio evita o corte) e **Ataque duplo** (uma jogada deixa duas pedras brancas com uma liberdade cada).
+
 ## v0.29.4 (2026-12-07)
 - 🔀 **Jogar livre em cima:** na tela inicial, no modo Go, o cartão **Jogar livre** agora fica acima de **Aprender o Go**.
 - 🎛️ **Botões da partida numa linha só:** **Passar**, **Desfazer** e **Nova partida** ficam lado a lado, só com ícone. Para saber o nome de cada um, segure o botão (aparece a dica).
