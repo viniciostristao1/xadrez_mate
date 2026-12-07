@@ -49,9 +49,6 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
   PontoGo? _proibido;
   int _tentativas = 0;
 
-  /// Mostra a contagem provisória durante a partida (botão "Contagem").
-  bool _mostrarContagem = false;
-
   bool get _vezDoRival => widget.contraRival && _partida.vez != widget.corHumana;
 
   @override
@@ -176,7 +173,8 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
   @override
   Widget build(BuildContext context) {
     final encerrada = _partida.encerrada;
-    final placar = (encerrada || _mostrarContagem) ? _partida.pontuacao() : null;
+    // o placar fica sempre visível: é a contagem atual (e o resultado no fim)
+    final placar = _partida.pontuacao();
     return Scaffold(
       appBar: AppBar(
         title: Text(_titulo),
@@ -207,11 +205,10 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
                 mostrarPermitidos: _mostrarPermitidos && !encerrada,
                 proibido: _proibido,
                 tentativasProibidas: _tentativas,
-                territorio: placar?.territorio,
+                territorio: placar.territorio,
               ),
               const SizedBox(height: 12),
               if (_aviso != null) _avisoCard(),
-              if (placar != null) _cartaoContagem(placar, finalizada: encerrada),
               const SizedBox(height: 12),
               Wrap(
                 alignment: WrapAlignment.center,
@@ -228,13 +225,6 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
                     icon: const Icon(Icons.undo),
                     label: const Text('Desfazer'),
                   ),
-                  OutlinedButton.icon(
-                    onPressed: encerrada
-                        ? null
-                        : () => setState(() => _mostrarContagem = !_mostrarContagem),
-                    icon: const Icon(Icons.calculate_outlined),
-                    label: Text(_mostrarContagem ? 'Esconder contagem' : 'Contagem'),
-                  ),
                   FilledButton.icon(
                     onPressed: _novaPartida,
                     icon: const Icon(Icons.refresh),
@@ -242,6 +232,8 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
                   ),
                 ],
               ),
+              // o painel vem por último: os botões ficam logo abaixo do tabuleiro
+              _painelPontos(placar, finalizada: encerrada),
             ],
           ),
         ),
@@ -331,9 +323,10 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
     );
   }
 
-  /// Contagem por área. Durante a partida é provisória (só mostra quem está
-  /// na frente); ao encerrar, traz o resultado final.
-  Widget _cartaoContagem(PlacarGo placar, {required bool finalizada}) {
+  /// Painel de pontuação. Durante a partida mostra a contagem atual (quem está
+  /// na frente e por quanto); ao encerrar, mostra o resultado. Em cada cor, a
+  /// conta: pedras + território (+ compensação para as brancas).
+  Widget _painelPontos(PlacarGo placar, {required bool finalizada}) {
     final vencedora = placar.vencedora;
     final String cabeca;
     if (!finalizada) {
@@ -346,10 +339,9 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
       cabeca = 'Vencem as ${_nomeCor(vencedora)}';
     }
     final rodape = finalizada
-        ? 'Pontuação por área: pedras + território. As brancas recebem '
-            '${_fmt(placar.komi)} de compensação por jogarem depois.'
-        : 'Contagem provisória: muda com as próximas jogadas. O território '
-            'aparece marcado no tabuleiro.';
+        ? 'Vence quem tiver mais pontos. A conta é por área: pedras + território.'
+        : 'Território é a casa vazia cercada só por uma cor. Ele aparece '
+            'marcado no tabuleiro. Vence quem tiver mais pontos no fim.';
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(top: 12),
@@ -373,25 +365,40 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
               fontWeight: FontWeight.w900,
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            'Pretas: ${placar.pretas} pontos '
-            '(${placar.pedrasPretas} pedras + ${placar.territorioPretas} território)',
-            style: TextStyle(color: AppColors.text, fontSize: 14),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _colunaPlacar(
+                  cor: CorGo.preto,
+                  pontos: '${placar.pretas}',
+                  detalhe:
+                      '${placar.pedrasPretas} pedras + ${placar.territorioPretas} território',
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _colunaPlacar(
+                  cor: CorGo.branco,
+                  pontos: _fmt(placar.brancas),
+                  detalhe:
+                      '${placar.pedrasBrancas} pedras + ${placar.territorioBrancas} '
+                      'território + ${_fmt(placar.komi)} de compensação',
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
-          Text(
-            'Brancas: ${_fmt(placar.brancas)} pontos '
-            '(${placar.pedrasBrancas} pedras + ${placar.territorioBrancas} território '
-            '+ ${_fmt(placar.komi)} de compensação)',
-            style: TextStyle(color: AppColors.text, fontSize: 14),
-          ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           Text(
             finalizada
                 ? 'Vitória por ${_fmt(placar.diferenca)} pontos.'
                 : 'Vantagem de ${_fmt(placar.diferenca)} pontos.',
-            style: TextStyle(color: AppColors.dim, fontSize: 13),
+            style: TextStyle(
+              color: AppColors.text,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
@@ -400,6 +407,57 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  /// Uma coluna do painel: a cor, os pontos e de onde vêm.
+  Widget _colunaPlacar({
+    required CorGo cor,
+    required String pontos,
+    required String detalhe,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 12,
+              height: 12,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: cor == CorGo.preto
+                    ? AppColors.goPedraPreta
+                    : AppColors.goPedraBranca,
+                border: Border.all(color: AppColors.dim, width: 0.5),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              cor == CorGo.preto ? 'Pretas' : 'Brancas',
+              style: TextStyle(
+                color: AppColors.text,
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 2),
+        Text(
+          '$pontos pontos',
+          style: TextStyle(
+            color: AppColors.text,
+            fontSize: 20,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          detalhe,
+          style: TextStyle(color: AppColors.dim, fontSize: 12, height: 1.3),
+        ),
+      ],
     );
   }
 

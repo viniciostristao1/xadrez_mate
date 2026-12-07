@@ -43,6 +43,10 @@ class _GoTutorialScreenState extends State<GoTutorialScreen> {
   PontoGo? _proibido;
   int _tentativas = 0;
 
+  /// Lances feitos pelo aluno, com o passo em que foram feitos. "Anterior"
+  /// refaz o tabuleiro reproduzindo estes lances (o ko depende da ordem).
+  final List<({int passo, PontoGo ponto})> _lances = [];
+
   List<PassoGo> get _passos => widget.licao.passos;
   bool get _terminou => _passo >= _passos.length;
   PassoGo get _atual => _passos[_passo];
@@ -52,6 +56,7 @@ class _GoTutorialScreenState extends State<GoTutorialScreen> {
   void _recomecar() {
     setState(() {
       _partida = widget.licao.novaPartida();
+      _lances.clear();
       _passo = 0;
       _feito = false;
       _aviso = null;
@@ -72,6 +77,27 @@ class _GoTutorialScreenState extends State<GoTutorialScreen> {
     if (_terminou) widget.onConcluida();
   }
 
+  /// Volta um passo. O tabuleiro é refeito a partir da posição inicial,
+  /// reproduzindo só os lances dos passos anteriores; o passo que vamos rever
+  /// começa de novo (se tinha um lance, ele precisa ser feito outra vez).
+  void _voltar() {
+    if (_passo == 0) return;
+    final alvo = _passo - 1;
+    final partida = widget.licao.novaPartida();
+    _lances.removeWhere((l) => l.passo >= alvo);
+    for (final l in _lances) {
+      partida.jogar(l.ponto.x, l.ponto.y);
+    }
+    setState(() {
+      _partida = partida;
+      _passo = alvo;
+      _feito = false;
+      _aviso = null;
+      _dica = null;
+      _proibido = null;
+    });
+  }
+
   void _avisar(String texto, {required bool ok}) {
     setState(() {
       _aviso = texto;
@@ -87,6 +113,7 @@ class _GoTutorialScreenState extends State<GoTutorialScreen> {
         : n == 1
             ? 'Muito bem! Você capturou 1 pedra.'
             : 'Muito bem! Você capturou $n pedras.';
+    _lances.add((passo: _passo, ponto: p));
     setState(() {
       _feito = true;
       _dica = null;
@@ -213,6 +240,18 @@ class _GoTutorialScreenState extends State<GoTutorialScreen> {
                 spacing: 10,
                 runSpacing: 10,
                 children: [
+                  // seta só (economiza espaço): o nome aparece ao segurar
+                  Tooltip(
+                    message: 'Passo anterior',
+                    child: OutlinedButton(
+                      onPressed: _passo > 0 ? _voltar : null,
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(52, 44),
+                        padding: EdgeInsets.zero,
+                      ),
+                      child: const Icon(Icons.arrow_back),
+                    ),
+                  ),
                   OutlinedButton.icon(
                     onPressed: _recomecar,
                     icon: const Icon(Icons.replay),

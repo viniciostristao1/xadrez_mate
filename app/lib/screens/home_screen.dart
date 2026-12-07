@@ -6,8 +6,9 @@ import '../theme/app_colors.dart';
 /// Página principal: escolher entre JOGAR, MATES e TÁTICA + configurações
 /// (engrenagem: idioma e layout das peças).
 ///
-/// Ao lado do logo há um seletor **Xadrez | Go**: Xadrez mostra os cartões de
-/// xadrez; Go mostra os dois atalhos do jogo chinês (aprender ou jogar livre).
+/// No topo há dois logos clicáveis, lado a lado: o do Mateflow (xadrez) e o do
+/// Go. Tocar num escolhe o modo: Xadrez mostra os cartões de xadrez; Go mostra
+/// os dois atalhos do jogo chinês (aprender ou jogar livre).
 class HomeScreen extends StatefulWidget {
   final VoidCallback onJogar;
   final VoidCallback onMates;
@@ -71,28 +72,22 @@ class _HomeScreenState extends State<HomeScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const _Logo(),
-                  const SizedBox(width: 14),
-                  SegmentedButton<bool>(
-                    showSelectedIcon: false,
-                    segments: const [
-                      ButtonSegment(value: false, label: Text('Xadrez')),
-                      ButtonSegment(value: true, label: Text('Go')),
-                    ],
-                    selected: {_go},
-                    onSelectionChanged: (s) => setState(() => _go = s.first),
-                    style: SegmentedButton.styleFrom(
-                      backgroundColor: AppColors.surfaceAlt,
-                      foregroundColor: AppColors.dim,
-                      selectedBackgroundColor: AppColors.accent,
-                      selectedForegroundColor: AppColors.background,
-                      side: BorderSide(color: AppColors.border),
-                      textStyle: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
+                  _ModoLogo(
+                    asset: 'assets/icon/app_icon.png',
+                    legenda: 'Xadrez',
+                    selecionado: !_go,
+                    onTap: () => setState(() => _go = false),
+                  ),
+                  const SizedBox(width: 28),
+                  _ModoLogo(
+                    asset: 'assets/icon/go_logo.jpg',
+                    legenda: 'Go',
+                    selecionado: _go,
+                    onTap: () => setState(() => _go = true),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               if (_go) ..._cartoesGo() else ..._cartoesXadrez(),
             ],
           ),
@@ -155,31 +150,73 @@ class _HomeScreenState extends State<HomeScreen> {
       ];
 }
 
-class _Logo extends StatelessWidget {
-  const _Logo();
+/// Logo clicável que escolhe o modo. O selecionado fica com a borda em destaque
+/// e opacidade total; o outro fica esmaecido.
+class _ModoLogo extends StatelessWidget {
+  final String asset;
+  final String legenda;
+  final bool selecionado;
+  final VoidCallback onTap;
+
+  const _ModoLogo({
+    required this.asset,
+    required this.legenda,
+    required this.selecionado,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 60,
-      height: 60,
-      decoration: BoxDecoration(
-        color: Colors.black,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.accent, width: 2),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black54,
-            blurRadius: 12,
-            offset: Offset(0, 3),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: Image.asset(
-          'assets/icon/app_icon.png',
-          fit: BoxFit.cover,
+    return Semantics(
+      button: true,
+      selected: selecionado,
+      label: legenda,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedOpacity(
+              duration: const Duration(milliseconds: 200),
+              opacity: selecionado ? 1 : 0.45,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 60,
+                height: 60,
+                decoration: BoxDecoration(
+                  color: Colors.black,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: selecionado ? AppColors.accent : AppColors.border,
+                    width: 2,
+                  ),
+                  boxShadow: selecionado
+                      ? const [
+                          BoxShadow(
+                            color: Colors.black54,
+                            blurRadius: 12,
+                            offset: Offset(0, 3),
+                          ),
+                        ]
+                      : const [],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.asset(asset, fit: BoxFit.cover),
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              legenda,
+              style: TextStyle(
+                color: selecionado ? AppColors.text : AppColors.dim,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
         ),
       ),
     );
