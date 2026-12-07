@@ -1,5 +1,14 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-07 — v0.28.0 (Go: 11 lições, contagem, seletor na home)
+
+- **GOTCHA de geometria do tabuleiro:** a margem era 5% do lado, mas a pedra tem raio 0,46 do espaçamento. Pedras nas bordas (x=0 ou x=n-1) saíam da madeira e eram cortadas pelo widget. Corrigido com `passo = lado / n` e `margem = passo / 2` (`_Geo` em `widgets/go_tabuleiro.dart`). **Quem calcula posição de ponto na tela (ex.: `pontoNaTela` nos testes) tem que usar a mesma fórmula**: o helper foi atualizado. O bug não aparecia nas lições antigas porque nenhuma tinha pedra na borda; a lição **Olhos** tem, e foi assim que apareceu na prévia PNG.
+- **Contagem durante a partida** (`go_jogo_screen.dart`): `pontuacao()` é cheap, então o botão **Contagem** só liga/desliga `_mostrarContagem` e recalcula no `build`. O mesmo cartão (`_cartaoContagem`) serve para o provisório (texto "Na frente…/Vantagem…") e para o final ("Vencem…/Vitória por…"). O território do board segue o cartão (`placar?.territorio`).
+- **Teste de tela com cartão aberto:** com o cartão de contagem visível, o botão de baixo sai da área de 600 px do teste; `tester.tap` nesse caso não acerta e o teste falha em `findsNothing`. Use `tester.ensureVisible(...)` antes de tocar no botão.
+- **Seletor Xadrez | Go** (`screens/home_screen.dart`): `HomeScreen` virou `StatefulWidget` com `_go`; o seletor é um `SegmentedButton` numa `Row` com o logo, então não ocupa linha extra e a guarda de 360×640 continua valendo. Sem ícones nos segmentos (cabe em telas de 320 px). Os atalhos Go chamam `GoHomeScreen(aprender: true|false)`, que pula a 1ª pergunta (`passo = 1` no `initState`).
+- **Lições de Go:** `licoesGo` tem 11 lições e `_icones` em `go_home_screen.dart` é **por posição** (um ícone por lição, na mesma ordem). Ao inserir lição no meio, reordene os ícones junto. `test/go_telas_test.dart` checa o título pelo número ("11. Quem ganha").
+- **Prévia PNG** (técnica usada): teste temporário com `RepaintBoundary` + `renderObject<RenderRepaintBoundary>().toImage()` + `File.writeAsBytesSync`, lido com a ferramenta Read. Texto aparece como □ (fonte do teste), mas layout, geometria e cores ficam verificáveis. Apagar o teste depois.
+
 ## 2026-12-07 — v0.27.0 (Go: motor, tutorial animado, partida livre)
 
 - **Motor do Go** em `engine/go.dart` (puro Dart, sem Flutter; regras só ali, como o xadrez). Captura é avaliada **antes** do suicídio (por isso `capturaria` e o suicídio com captura são legais). `_tentar(x,y,cor)` simula num copiado e devolve `MotivoGo` ou o tabuleiro resultante; `jogar` só aplica o que `_tentar` aprovou.

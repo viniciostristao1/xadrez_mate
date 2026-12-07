@@ -1,5 +1,12 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.28.0 (2026-12-07)
+- 🔀 **Seletor Xadrez | Go ao lado do logo:** na tela inicial, o botão **Go** agora fica ao lado do logo do Mateflow. Em **Xadrez** aparecem os cartões de sempre; em **Go** aparecem **Aprender o Go** e **Jogar livre**, que abrem direto na pergunta certa. O cartão Go da lista saiu, porque o seletor o substitui.
+- 📚 **4 lições novas** no tutorial de Go, que agora tem **11**: **Grupos** (pedras encostadas formam um só grupo e dividem as liberdades), **Capturar um grupo** (duas pedras saem juntas), **Olhos e grupo vivo** (um grupo com dois olhos nunca é capturado) e **Quando acaba** (não há xeque-mate no Go; a partida termina com dois passes seguidos).
+- 🧮 **Contagem de pontos explicada:** na partida livre há o botão **Contagem**, que mostra a qualquer momento quem está na frente, com a conta de pedras e território e o território marcado no tabuleiro. Ao terminar, o resultado traz a conta completa e a compensação de 6,5 para as brancas.
+- 🔧 **Pedras da borda:** as pedras encostadas nas bordas do tabuleiro saíam da madeira e apareciam cortadas. Agora ficam inteiras dentro do tabuleiro.
+- ⚠️ **Ainda não há marcação de pedras mortas:** a contagem usa as pedras como estão no tabuleiro. Num jogo real, pedras presas sem chance de viver são tiradas por acordo antes de contar; isso ainda não existe no app.
+
 ## v0.27.0 (2026-12-07)
 - ✨ **Go (jogo chinês) no Mateflow**, com o card **Go** na tela inicial, em perguntas animadas (uma por vez):
   - **Aprender o Go:** 7 lições curtas, do tabuleiro até a contagem final. Cada lição tem **balões de dica** com a instrução do passo; os **pontinhos** mostram onde é permitido jogar; a **Dica** faz o ponto certo pulsar. Tocar num ponto proibido mostra um **X vermelho** e o motivo (suicídio, ko ou ponto ocupado). As lições concluídas ganham ✓.
