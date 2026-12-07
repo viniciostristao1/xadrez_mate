@@ -13,8 +13,9 @@ import 'go_tutorial_screen.dart';
 ///   1. O que quer fazer? → Aprender o Go | Jogar livre
 ///   2a. (aprender) Qual lição? → 7 lições animadas; as concluídas ganham ✓
 ///   2b. (jogar) Com quem? → Contra o rival | Dois jogadores
-///   3. (jogar) Qual tabuleiro? → 9×9 | 13×13 | 19×19
-///   4. (jogar contra o rival) Com qual cor? → Pretas | Brancas
+///   3. (contra o rival) Qual nível? → Iniciante | Intermediário | Avançado
+///   4. (jogar) Qual tabuleiro? → 9×9 | 13×13 | 19×19
+///   5. (contra o rival) Com qual cor? → Pretas | Brancas
 class GoHomeScreen extends StatefulWidget {
   /// Atalho vindo da home: true = pula direto para as lições; false = pula
   /// para o jogo livre; null = começa na 1ª pergunta.
@@ -33,6 +34,7 @@ class _GoHomeScreenState extends State<GoHomeScreen>
   /// null = ainda na 1ª pergunta; true = aprender; false = jogar livre.
   bool? _aprender;
   bool _contraRival = true;
+  int _nivel = 1;
   int _tamanho = 9;
   CorGo _cor = CorGo.preto;
   Set<String> _concluidas = {};
@@ -50,13 +52,18 @@ class _GoHomeScreenState extends State<GoHomeScreen>
     Icons.loop,
     Icons.flag_outlined,
     Icons.emoji_events_outlined,
+    Icons.directions_run,
+    Icons.link,
+    Icons.call_split,
   ];
 
-  /// Perguntas do caminho atual (aprender = 2, jogar com rival = 4, 2 jogadores = 3).
+  static const _niveisRival = ['Iniciante', 'Intermediário', 'Avançado'];
+
+  /// Perguntas do caminho atual (aprender = 2, rival = 5, 2 jogadores = 3).
   int get _total {
     if (_aprender == null) return 1;
     if (_aprender!) return 2;
-    return _contraRival ? 4 : 3;
+    return _contraRival ? 5 : 3;
   }
 
   @override
@@ -110,6 +117,7 @@ class _GoHomeScreenState extends State<GoHomeScreen>
             tamanho: _tamanho,
             contraRival: _contraRival,
             corHumana: _cor,
+            nivelRival: _nivel,
           ),
         ))
         .then((_) {
@@ -158,7 +166,10 @@ class _GoHomeScreenState extends State<GoHomeScreen>
           _aprender == true ? 'Aprender o Go' : 'Jogar livre',
         if (passo >= 2 && _aprender == false)
           _contraRival ? 'Contra o rival' : 'Dois jogadores',
-        if (passo >= 3 && _aprender == false) '$_tamanho×$_tamanho',
+        if (passo >= 3 && _aprender == false && _contraRival)
+          _niveisRival[_nivel - 1],
+        if (_aprender == false && passo >= (_contraRival ? 4 : 3))
+          '$_tamanho×$_tamanho',
       ];
 
   Widget _perguntaAtual() {
@@ -195,9 +206,12 @@ class _GoHomeScreenState extends State<GoHomeScreen>
       );
     }
     if (_aprender == true) return _perguntaLicao();
+    final rival = _contraRival;
     return switch (passo) {
       1 => _perguntaComQuem(),
+      2 when rival => _perguntaNivel(),
       2 => _perguntaTamanho(),
+      3 when rival => _perguntaTamanho(),
       _ => _perguntaCor(),
     };
   }
@@ -256,6 +270,34 @@ class _GoHomeScreenState extends State<GoHomeScreen>
     );
   }
 
+  Widget _perguntaNivel() {
+    const subs = [
+      'Às vezes captura, sem plano',
+      'Pensa no placar, um lance à frente',
+      'Sempre o lance que mais ganha pontos',
+    ];
+    final cores = [AppColors.ok, AppColors.accent, AppColors.danger];
+    return PerguntaAnimada(
+      icone: Icons.signal_cellular_alt,
+      titulo: 'Qual nível do rival?',
+      filhos: [
+        for (var i = 0; i < _niveisRival.length; i++)
+          OpcaoNivel(
+            icone: Icons.smart_toy_outlined,
+            titulo: _niveisRival[i],
+            subtitulo: subs[i],
+            cor: cores[i],
+            pulsando: escolhido == i,
+            esmaecida: escolhido != null && escolhido != i,
+            onTap: () => escolher(i, () {
+              _nivel = i + 1;
+              irPara(3);
+            }),
+          ),
+      ],
+    );
+  }
+
   Widget _perguntaTamanho() {
     const tamanhos = [9, 13, 19];
     const subs = ['Ideal para começar', 'Tamanho intermediário', 'Tabuleiro oficial'];
@@ -276,7 +318,7 @@ class _GoHomeScreenState extends State<GoHomeScreen>
               _tamanho = tamanhos[i];
               // dois jogadores: não há cor a escolher, a partida começa já
               if (_contraRival) {
-                irPara(3);
+                irPara(4);
               } else {
                 _abrirJogo();
               }

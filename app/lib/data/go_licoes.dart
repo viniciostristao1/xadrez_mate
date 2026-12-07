@@ -62,7 +62,7 @@ class LicaoGo {
       );
 }
 
-/// As 11 lições do tutorial, da mais simples à contagem final. Cada posição
+/// As 14 lições do tutorial (11 de base + 3 táticas no fim), da mais simples à contagem final. Cada posição
 /// é verificada pelo motor nos testes (`test/go_licoes_test.dart`).
 const licoesGo = <LicaoGo>[
   LicaoGo(
@@ -389,6 +389,84 @@ const licoesGo = <LicaoGo>[
       ),
       PassoGo(
         'Resultado aqui: pretas 10, brancas 16,5. Vence quem somar mais.',
+        AcaoGo.ver,
+      ),
+    ],
+  ),
+  LicaoGo(
+    id: 'fugir',
+    titulo: 'Fugir do atari',
+    resumo: 'Uma pedra com uma liberdade pode escapar',
+    tamanho: 5,
+    vez: CorGo.preto,
+    pretas: [(x: 2, y: 2)],
+    brancas: [(x: 1, y: 2), (x: 2, y: 1), (x: 3, y: 2)],
+    passos: [
+      PassoGo(
+        'Esta pedra preta está em atari: tem só uma liberdade (quadradinho), '
+        'embaixo. Se a branca jogar ali, ela é capturada.',
+        AcaoGo.ver,
+        liberdadesDe: (x: 2, y: 2),
+      ),
+      PassoGo(
+        'Fuja: jogue na liberdade. A pedra cresce para duas e ganha espaço.',
+        AcaoGo.jogar,
+        alvo: (x: 2, y: 3),
+      ),
+      PassoGo(
+        'Agora o grupo tem três liberdades. A branca não captura com um lance só.',
+        AcaoGo.ver,
+        liberdadesDe: (x: 2, y: 2),
+      ),
+    ],
+  ),
+  LicaoGo(
+    id: 'ligar',
+    titulo: 'Ligar as pedras',
+    resumo: 'Entrar no meio evita o corte',
+    tamanho: 5,
+    vez: CorGo.preto,
+    pretas: [(x: 1, y: 2), (x: 3, y: 2)],
+    brancas: [(x: 2, y: 1), (x: 2, y: 3)],
+    passos: [
+      PassoGo(
+        'As pretas estão separadas pela casa do meio, (2,2). Se a branca jogar '
+        'ali, as pretas ficam separadas uma da outra.',
+        AcaoGo.ver,
+      ),
+      PassoGo(
+        'Jogue você no meio: as pretas ficam ligadas num grupo só.',
+        AcaoGo.jogar,
+        alvo: (x: 2, y: 2),
+      ),
+      PassoGo(
+        'Um grupo ligado tem mais liberdades. Ficou difícil de cortar.',
+        AcaoGo.ver,
+        liberdadesDe: (x: 2, y: 2),
+      ),
+    ],
+  ),
+  LicaoGo(
+    id: 'ataque_duplo',
+    titulo: 'Ataque duplo',
+    resumo: 'Uma jogada ameaça dois grupos',
+    tamanho: 5,
+    vez: CorGo.preto,
+    pretas: [(x: 0, y: 1), (x: 1, y: 2), (x: 3, y: 2), (x: 4, y: 1)],
+    brancas: [(x: 1, y: 1), (x: 3, y: 1)],
+    passos: [
+      PassoGo(
+        'Cada pedra branca tem duas liberdades. A casa (2,1) é liberdade das duas.',
+        AcaoGo.ver,
+        liberdadesDe: (x: 1, y: 1),
+      ),
+      PassoGo(
+        'Jogue em (2,1): as duas brancas ficam com uma liberdade cada.',
+        AcaoGo.jogar,
+        alvo: (x: 2, y: 1),
+      ),
+      PassoGo(
+        'A branca só consegue salvar uma. Você fica com a chance de capturar a outra.',
         AcaoGo.ver,
       ),
     ],

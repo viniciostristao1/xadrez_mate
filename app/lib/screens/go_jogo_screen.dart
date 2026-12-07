@@ -25,12 +25,16 @@ class GoJogoScreen extends StatefulWidget {
   /// Semente do rival (só para teste; null = aleatório).
   final int? sementeRival;
 
+  /// Nível do rival: 1 Iniciante, 2 Intermediário, 3 Avançado.
+  final int nivelRival;
+
   const GoJogoScreen({
     super.key,
     required this.tamanho,
     this.contraRival = false,
     this.corHumana = CorGo.preto,
     this.sementeRival,
+    this.nivelRival = 1,
   });
 
   @override
@@ -39,7 +43,7 @@ class GoJogoScreen extends StatefulWidget {
 
 class _GoJogoScreenState extends State<GoJogoScreen> {
   late GoPartida _partida = GoPartida(tamanho: widget.tamanho);
-  late final GoIA _ia = GoIA(semente: widget.sementeRival);
+  late final GoIA _ia = GoIA(semente: widget.sementeRival, nivel: widget.nivelRival);
 
   bool _mostrarPermitidos = true;
   bool _pensando = false;

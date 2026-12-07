@@ -189,4 +189,24 @@ void main() {
     expect(find.text('Nova partida'), findsNothing);
     expect(find.text('Passar'), findsNothing);
   });
+
+  testWidgets('home: Jogar livre → contra o rival → nível → 9×9 → cor abre a partida',
+      (tester) async {
+    await pumpTela(tester, const GoHomeScreen());
+
+    await tester.tap(find.text('Jogar livre'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Contra o rival'));
+    await tester.pumpAndSettle();
+    // o nível aparece entre "Com quem" e o tabuleiro
+    expect(find.text('Qual nível do rival?'), findsOneWidget);
+    await tester.tap(find.text('Avançado'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('9×9'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pretas'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Go 9×9'), findsOneWidget);
+  });
 }

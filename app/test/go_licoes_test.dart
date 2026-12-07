@@ -6,9 +6,9 @@ PontoGo p(int x, int y) => (x: x, y: y);
 
 /// Percorre os passos de uma lição pelo motor, como o tutorial faz.
 void main() {
-  test('há 11 lições com ids únicos e pelo menos um passo cada', () {
-    expect(licoesGo.length, 11);
-    expect(licoesGo.map((l) => l.id).toSet().length, 11);
+  test('há 14 lições com ids únicos e pelo menos um passo cada', () {
+    expect(licoesGo.length, 14);
+    expect(licoesGo.map((l) => l.id).toSet().length, 14);
     for (final l in licoesGo) {
       expect(l.passos, isNotEmpty, reason: l.id);
     }
@@ -82,5 +82,30 @@ void main() {
     expect(placar.brancas, 16.5);
     expect(placar.vencedora, CorGo.branco);
     expect(l.mostrarTerritorio, isTrue);
+  });
+
+  test('lição "fugir": a pedra está em atari (1 liberdade) e some para 3 depois do lance', () {
+    final g = licoesGo.firstWhere((l) => l.id == 'fugir').novaPartida();
+    expect(g.libertades(2, 2).length, 1);
+    g.jogar(2, 3);
+    expect(g.libertades(2, 2).length, 3);
+  });
+
+  test('lição "ligar": a casa do meio liga as duas pretas num grupo só', () {
+    final g = licoesGo.firstWhere((l) => l.id == 'ligar').novaPartida();
+    expect(g.corEm(1, 2), CorGo.preto);
+    expect(g.corEm(3, 2), CorGo.preto);
+    g.jogar(2, 2);
+    expect(g.libertades(1, 2).length, g.libertades(3, 2).length);
+    expect(g.libertades(2, 2).length, 6);
+  });
+
+  test('lição "ataque_duplo": (2,1) deixa cada branca com uma liberdade', () {
+    final g = licoesGo.firstWhere((l) => l.id == 'ataque_duplo').novaPartida();
+    expect(g.libertades(1, 1).length, 2);
+    expect(g.libertades(3, 1).length, 2);
+    g.jogar(2, 1);
+    expect(g.libertades(1, 1).length, 1);
+    expect(g.libertades(3, 1).length, 1);
   });
 }
