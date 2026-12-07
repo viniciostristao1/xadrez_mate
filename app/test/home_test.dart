@@ -5,6 +5,7 @@ import 'package:xadrez_mate/services/i18n.dart';
 import 'package:xadrez_mate/services/rating_service.dart';
 import 'package:xadrez_mate/screens/home_screen.dart';
 import 'package:xadrez_mate/theme/app_theme.dart';
+import 'package:xadrez_mate/widgets/perguntas_animadas.dart';
 
 void main() {
   setUp(() {
@@ -87,7 +88,7 @@ void main() {
     expect(aberto, isTrue);
   });
 
-  testWidgets('as 5 categorias cabem sem rolar em tela pequena (360x640)',
+  testWidgets('as 5 categorias rolam até o último cartão em tela pequena (360x640)',
       (tester) async {
     tester.view.physicalSize = const Size(360, 640);
     tester.view.devicePixelRatio = 1.0;
@@ -108,10 +109,50 @@ void main() {
 
     expect(find.text('Jogar'), findsOneWidget);
     expect(find.text('Aberturas'), findsOneWidget);
-    // As 5 categorias originais (Jogar…Aberturas) terminam dentro da tela.
-    final quintoCard = find.byType(Card).at(4);
+    // Os cartões estão no tamanho do "Aprender o Go": em 360x640 o quinto
+    // (Aberturas) fica abaixo da dobra, mas a tela rola até ele.
+    final quintoCard = find.byType(OpcaoGrande).at(4);
+    await tester.ensureVisible(quintoCard);
+    await tester.pumpAndSettle();
     expect(tester.getBottomLeft(quintoCard).dy, lessThanOrEqualTo(640));
     // O seletor Xadrez | Go fica ao lado do logo, sem ocupar linha extra.
     expect(find.text('Go'), findsOneWidget);
+  });
+
+  testWidgets('cartão tocado pulsa e, ao voltar, pode ser tocado de novo',
+      (tester) async {
+    var vezes = 0;
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await RatingService.instance.load();
+    await I18n.instance.load();
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.dark,
+      home: HomeScreen(
+        onJogar: () => vezes++,
+        onMates: () {},
+        onTatica: () {},
+        onDefesa: () {},
+        onConfig: () {},
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Jogar'));
+    await tester.pumpAndSettle();
+    expect(vezes, 1);
+    // depois do pulso o cartão volta ao normal (nada esmaecido)
+    final cartao = tester.widget<AnimatedOpacity>(find
+        .ancestor(
+          of: find.text('Mates'),
+          matching: find.byType(AnimatedOpacity),
+        )
+        .first);
+    expect(cartao.opacity, 1);
+
+    await tester.tap(find.text('Jogar'));
+    await tester.pumpAndSettle();
+    expect(vezes, 2);
   });
 }

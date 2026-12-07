@@ -209,4 +209,32 @@ void main() {
 
     expect(find.text('Go 9×9'), findsOneWidget);
   });
+
+  testWidgets('vindo da home, voltar na 1ª tela volta à home (sem a pergunta de modo)',
+      (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.dark,
+      home: Builder(
+        builder: (c) => Scaffold(
+          body: TextButton(
+            onPressed: () => Navigator.of(c).push(MaterialPageRoute(
+              builder: (_) => const GoHomeScreen(aprender: true),
+            )),
+            child: const Text('abrir'),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('abrir'));
+    await tester.pumpAndSettle();
+    expect(find.text('Qual lição?'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+    expect(find.text('abrir'), findsOneWidget);
+    expect(find.text('O que você quer fazer?'), findsNothing);
+  });
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/i18n.dart';
 import '../theme/app_colors.dart';
+import '../widgets/perguntas_animadas.dart';
 
 /// Página principal: escolher entre JOGAR, MATES e TÁTICA + configurações
 /// (engrenagem: idioma e layout das peças).
@@ -39,7 +40,8 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen>
+    with SingleTickerProviderStateMixin, PerguntasComPulso<HomeScreen> {
   /// false = cartões de xadrez; true = cartões do Go.
   bool _go = false;
 
@@ -88,7 +90,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
               const SizedBox(height: 10),
-              if (_go) ..._cartoesGo() else ..._cartoesXadrez(),
+              // a chave muda com o modo: trocar de logo refaz a entrada animada
+              KeyedSubtree(
+                key: ValueKey(_go),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: _go ? _cartoesGo() : _cartoesXadrez(),
+                ),
+              ),
             ],
           ),
         ),
@@ -96,58 +105,92 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  List<Widget> _cartoesXadrez() => [
-        _BigButton(
-          icon: Icons.sports_esports_outlined,
-          title: S.jogar,
-          subtitle: S.jogarSub,
+  List<Widget> _cartoesXadrez() => _cartoes([
+        _Cartao(
+          icone: Icons.sports_esports_outlined,
+          titulo: S.jogar,
+          subtitulo: S.jogarSub,
           onTap: widget.onJogar,
         ),
-        const SizedBox(height: 8),
-        _BigButton(
-          icon: Icons.flag_outlined,
-          title: S.mates,
-          subtitle: S.matesSub,
+        _Cartao(
+          icone: Icons.flag_outlined,
+          titulo: S.mates,
+          subtitulo: S.matesSub,
           onTap: widget.onMates,
         ),
-        const SizedBox(height: 8),
-        _BigButton(
-          icon: Icons.bolt_outlined,
-          title: S.tatica,
-          subtitle: S.taticaSub,
+        _Cartao(
+          icone: Icons.bolt_outlined,
+          titulo: S.tatica,
+          subtitulo: S.taticaSub,
           onTap: widget.onTatica,
         ),
-        const SizedBox(height: 8),
-        _BigButton(
-          icon: Icons.shield_outlined,
-          title: S.defesa,
-          subtitle: S.defesaSub,
+        _Cartao(
+          icone: Icons.shield_outlined,
+          titulo: S.defesa,
+          subtitulo: S.defesaSub,
           onTap: widget.onDefesa,
         ),
-        const SizedBox(height: 8),
-        _BigButton(
-          icon: Icons.menu_book_outlined,
-          title: 'Aberturas',
-          subtitle: 'Do zero à transição — Italiana como PoC',
+        _Cartao(
+          icone: Icons.menu_book_outlined,
+          titulo: 'Aberturas',
+          subtitulo: 'Do zero à transição — Italiana como PoC',
           onTap: widget.onAberturas,
         ),
-      ];
+      ]);
 
-  List<Widget> _cartoesGo() => [
-        _BigButton(
-          icon: Icons.sports_esports_outlined,
-          title: 'Jogar livre',
-          subtitle: 'Contra o rival ou com alguém do lado',
+  List<Widget> _cartoesGo() => _cartoes([
+        _Cartao(
+          icone: Icons.sports_esports_outlined,
+          titulo: 'Jogar livre',
+          subtitulo: 'Contra o rival ou com alguém do lado',
           onTap: widget.onGoJogar,
         ),
-        const SizedBox(height: 8),
-        _BigButton(
-          icon: Icons.school_outlined,
-          title: 'Aprender o Go',
-          subtitle: 'Tutorial animado, com balões de dica',
+        _Cartao(
+          icone: Icons.school_outlined,
+          titulo: 'Aprender o Go',
+          subtitulo: 'Tutorial animado, com balões de dica',
           onTap: widget.onGoAprender,
         ),
+      ]);
+
+  /// Cartões no mesmo formato do "Aprender o Go" (OpcaoGrande): entram um a um
+  /// e, ao toque, pulsam antes de abrir a tela escolhida. Ao voltar, o pulso é
+  /// desfeito para o cartão poder ser tocado de novo.
+  List<Widget> _cartoes(List<_Cartao> itens) => [
+        for (var i = 0; i < itens.length; i++) ...[
+          if (i > 0) const SizedBox(height: 12),
+          ApareceEscalonado(
+            ordem: i,
+            child: OpcaoGrande(
+              icone: itens[i].icone,
+              titulo: itens[i].titulo,
+              subtitulo: itens[i].subtitulo,
+              cor: AppColors.accent,
+              pulsando: escolhido == i,
+              esmaecida: escolhido != null && escolhido != i,
+              onTap: () => escolher(i, () {
+                itens[i].onTap();
+                if (mounted) setState(() => escolhido = null);
+              }),
+            ),
+          ),
+        ],
       ];
+}
+
+/// Dados de um cartão da home (ícone, título, legenda e ação).
+class _Cartao {
+  final IconData icone;
+  final String titulo;
+  final String subtitulo;
+  final VoidCallback onTap;
+
+  const _Cartao({
+    required this.icone,
+    required this.titulo,
+    required this.subtitulo,
+    required this.onTap,
+  });
 }
 
 /// Logo clicável que escolhe o modo. O selecionado fica com a borda em destaque
@@ -223,69 +266,3 @@ class _ModoLogo extends StatelessWidget {
   }
 }
 
-class _BigButton extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  const _BigButton({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-          child: Row(
-            children: [
-              Container(
-                width: 46,
-                height: 46,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceAlt,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Icon(icon, color: AppColors.accent, size: 24),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        color: AppColors.text,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const SizedBox(height: 1),
-                    Text(
-                      subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          color: AppColors.dim, fontSize: 12, height: 1.25),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right, color: AppColors.faint, size: 26),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}

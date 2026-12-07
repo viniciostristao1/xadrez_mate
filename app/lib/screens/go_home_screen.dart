@@ -8,10 +8,12 @@ import '../widgets/perguntas_animadas.dart';
 import 'go_jogo_screen.dart';
 import 'go_tutorial_screen.dart';
 
-/// Entrada do Go em formato de perguntas, uma por vez (como a tela Jogar):
+/// Entrada do Go em formato de perguntas, uma por vez (como a tela Jogar).
+/// A tela inicial já pergunta o modo (aprender ou jogar livre) e abre esta tela
+/// no passo 1; a pergunta 1 abaixo só aparece se a tela for aberta sem modo.
 ///
-///   1. O que quer fazer? → Aprender o Go | Jogar livre
-///   2a. (aprender) Qual lição? → 7 lições animadas; as concluídas ganham ✓
+///   1. O que quer fazer? → Aprender o Go | Jogar livre (sem atalho da home)
+///   2a. (aprender) Qual lição? → 14 lições animadas; as concluídas ganham ✓
 ///   2b. (jogar) Com quem? → Contra o rival | Dois jogadores
 ///   3. (contra o rival) Qual nível? → Iniciante | Intermediário | Avançado
 ///   4. (jogar) Qual tabuleiro? → 9×9 | 13×13 | 19×19
@@ -125,19 +127,31 @@ class _GoHomeScreenState extends State<GoHomeScreen>
     });
   }
 
+  /// Veio da tela inicial (o modo já foi escolhido lá): a 1ª tela deste
+  /// caminho volta para a home, sem reabrir a pergunta de modo.
+  bool get _voltaAoMenu => widget.aprender != null && passo == 1;
+
+  void _voltar() {
+    if (_voltaAoMenu) {
+      Navigator.of(context).pop();
+      return;
+    }
+    voltarPasso();
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: passo == 0,
+      canPop: passo == 0 || _voltaAoMenu,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) voltarPasso();
+        if (!didPop) _voltar();
       },
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Go'),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
-            onPressed: voltarPasso,
+            onPressed: _voltar,
           ),
         ),
         body: SafeArea(
