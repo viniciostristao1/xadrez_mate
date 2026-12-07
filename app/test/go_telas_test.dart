@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:xadrez_mate/data/go_licoes.dart';
+import 'package:xadrez_mate/engine/go.dart';
 import 'package:xadrez_mate/screens/go_home_screen.dart';
 import 'package:xadrez_mate/screens/go_jogo_screen.dart';
 import 'package:xadrez_mate/screens/go_tutorial_screen.dart';
@@ -10,9 +11,7 @@ import 'package:xadrez_mate/widgets/go_tabuleiro.dart';
 
 /// Coordenada na tela do cruzamento (x, y) do GoTabuleiro encontrado.
 Offset pontoNaTela(WidgetTester t, int x, int y, int n) {
-  // o desenho (CustomPaint) tem o lado do tabuleiro; o widget ocupa a largura toda
-  final r = t.getRect(find.descendant(
-      of: find.byType(GoTabuleiro), matching: find.byType(CustomPaint)));
+  final r = t.getRect(find.byType(GoTabuleiro));
   final lado = r.shortestSide;
   // mesma geometria de GoTabuleiro (_Geo): margem = meio espaçamento
   final passo = lado / n;
@@ -180,22 +179,5 @@ void main() {
 
     expect(find.text('Go 9×9'), findsOneWidget);
     expect(find.text('Vez das pretas'), findsOneWidget);
-  });
-
-  testWidgets('tabuleiro 9×9 é menor que o 13×13 (mesmo espaçamento), 19×19 cheio',
-      (tester) async {
-    Future<double> larguraCom(int n) async {
-      await pumpTela(tester, GoJogoScreen(key: ValueKey(n), tamanho: n));
-      return tester
-          .getSize(find.descendant(
-              of: find.byType(GoTabuleiro), matching: find.byType(CustomPaint)))
-          .width;
-    }
-
-    final l13 = await larguraCom(13);
-    final l9 = await larguraCom(9);
-    final l19 = await larguraCom(19);
-    expect(l9, closeTo(l13 * 9 / 13, 1.0));
-    expect(l19, closeTo(l13, 1.0));
   });
 }

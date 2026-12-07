@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../engine/go.dart';
 import '../engine/go_ia.dart';
 import '../theme/app_colors.dart';
+import '../widgets/go_botoes.dart';
 import '../widgets/go_tabuleiro.dart';
 
 /// Partida livre de Go: dois jogadores no mesmo aparelho, ou contra o rival.
@@ -210,10 +211,7 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
               const SizedBox(height: 12),
               if (_aviso != null) _avisoCard(),
               const SizedBox(height: 12),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 10,
-                runSpacing: 10,
+              BotoesGo(
                 children: [
                   OutlinedButton.icon(
                     onPressed: encerrada ? null : _passar,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/go_licoes.dart';
 import '../engine/go.dart';
 import '../theme/app_colors.dart';
+import '../widgets/go_botoes.dart';
 import '../widgets/go_tabuleiro.dart';
 import '../widgets/perguntas_animadas.dart';
 
@@ -235,10 +236,7 @@ class _GoTutorialScreenState extends State<GoTutorialScreen> {
                     : null,
               ),
               const SizedBox(height: 14),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 10,
-                runSpacing: 10,
+              BotoesGo(
                 children: [
                   // seta só (economiza espaço): o nome aparece ao segurar
                   Tooltip(
@@ -246,7 +244,7 @@ class _GoTutorialScreenState extends State<GoTutorialScreen> {
                     child: OutlinedButton(
                       onPressed: _passo > 0 ? _voltar : null,
                       style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(52, 44),
+                        minimumSize: const Size(44, 36),
                         padding: EdgeInsets.zero,
                       ),
                       child: const Icon(Icons.arrow_back),
