@@ -100,8 +100,9 @@ Não se aplica (sem backend, sem contrato com outra IA/serviço). O app é offli
 
 ## 7. Estado atual (conferido em 2026-12-07)
 
-- **Versão:** `0.28.0+37` no `pubspec.yaml` = release *Latest* `v0.28.0` (2026-12-07; link fixo). Repositório PÚBLICO.
-- **Verificação:** `flutter analyze lib/` → "No issues found!"; `flutter test -j 1` → **1568 testes** verdes (2026-12-07).
+- **Versão:** `0.29.0+38` no `pubspec.yaml` = release *Latest* `v0.29.0` (2026-12-07; link fixo). Repositório PÚBLICO.
+- **Verificação:** `flutter analyze lib/` → "No issues found!"; `flutter test -j 1` → **1569 testes** verdes (2026-12-07).
+- **Publicado na v0.29.0:** a home tem **dois logos clicáveis** (Xadrez e Go, com a arte nova em `assets/icon/go_logo.jpg`) no lugar do seletor; a partida livre mostra o **placar sempre visível** (sem botão Contagem) e os botões logo abaixo do tabuleiro; a lição tem uma **seta "Anterior"** que volta um passo refazendo o tabuleiro. Detalhes em `APRENDIZADOS.md`.
 - **Publicado na v0.28.0:** **Go** com **11 lições** (novas: Grupos, Capturar um grupo, Olhos e grupo vivo, Quando acaba); botão **Contagem** na partida livre (placar provisório com território marcado) e cartão final detalhado; **seletor Xadrez | Go** ao lado do logo na home (o card Go saiu da lista); conserto das pedras da borda no tabuleiro (margem = meio espaçamento). **Pendência conhecida:** não há marcação de pedras mortas na contagem (a lição "Quando acaba" avisa). Detalhes em `APRENDIZADOS.md`.
 - **Publicado na v0.27.0:** **Go (jogo chinês)** no app, com motor em `engine/go.dart` (regras só ali), rival em `engine/go_ia.dart`, lições em `data/go_licoes.dart`, textos só em pt-BR.
 - **Mudança no guarda de layout:** `home_test` não exige mais que TODOS os cards caibam em 360×640. As 5 categorias de xadrez (Jogar…Aberturas) continuam cabendo sem rolar; o seletor Go fica na mesma linha do logo.

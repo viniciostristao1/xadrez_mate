@@ -1,5 +1,10 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.29.0 (2026-12-07)
+- 🖼️ **Logos para escolher o modo:** no topo da tela inicial, o logo do Mateflow e o logo do Go são **botões**. Toque no de **Xadrez** ou no de **Go** para escolher; o escolhido fica em destaque e o outro, mais apagado.
+- 🧮 **Placar sempre visível na partida livre:** agora a pontuação aparece o tempo todo, com a conta de cada cor (pedras + território, e os 6,5 de compensação das brancas) e a diferença. As casas de território ficam marcadas no tabuleiro. O botão "Contagem" saiu, porque o placar já está na tela. Os botões **Passar**, **Desfazer** e **Nova partida** ficaram logo abaixo do tabuleiro.
+- ⬅️ **Voltar um passo nas lições:** nas lições do Go há uma **seta** para voltar ao passo anterior. O tabuleiro volta como estava naquele passo, e o lance que você fez ali precisa ser feito de novo.
+
 ## v0.28.0 (2026-12-07)
 - 🔀 **Seletor Xadrez | Go ao lado do logo:** na tela inicial, o botão **Go** agora fica ao lado do logo do Mateflow. Em **Xadrez** aparecem os cartões de sempre; em **Go** aparecem **Aprender o Go** e **Jogar livre**, que abrem direto na pergunta certa. O cartão Go da lista saiu, porque o seletor o substitui.
 - 📚 **4 lições novas** no tutorial de Go, que agora tem **11**: **Grupos** (pedras encostadas formam um só grupo e dividem as liberdades), **Capturar um grupo** (duas pedras saem juntas), **Olhos e grupo vivo** (um grupo com dois olhos nunca é capturado) e **Quando acaba** (não há xeque-mate no Go; a partida termina com dois passes seguidos).

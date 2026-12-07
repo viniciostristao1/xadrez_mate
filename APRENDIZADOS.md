@@ -1,5 +1,12 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-07 — v0.29.0 (logos como seletor, placar fixo, "Anterior" na lição)
+
+- **Seletor = dois logos clicáveis** (`_ModoLogo` em `screens/home_screen.dart`): `InkWell` + `Semantics(button, selected)`; o selecionado tem borda âmbar e `AnimatedOpacity` 1, o outro 0,45. Logo do Go em `assets/icon/go_logo.jpg` (arte 1296×1214 reduzida para 640 px, ~77 KB; declarada no `pubspec`). Não usa `SegmentedButton` mais.
+- **GOTCHA de prévia PNG com imagem:** a imagem do `Image.asset` só decodifica em tempo real. Sem esperar, a prévia mostra caixa preta no lugar do logo (parecia bug, não era). Antes de `toImage`, use `tester.runAsync(() => Future.delayed(800 ms))` e um `pump`.
+- **Placar fixo, botões acima:** o painel de pontuação ficou sempre visível e alonga a tela; por isso ele vem **depois** dos botões (`Passar`/`Desfazer`/`Nova partida` logo abaixo do tabuleiro). Em teste com botão embaixo da dobra (400×900), `tester.tap` erra sem falhar: use `tester.ensureVisible(...)` antes.
+- **"Anterior" na lição** (`go_tutorial_screen.dart`): não há snapshot do tabuleiro. Guardamos `_lances` (passo + ponto de cada lance do aluno). Voltar = `novaPartida()` + reproduzir só os lances de passos anteriores + descartar os do passo revisto. Assim o ko continua correto (depende da ordem). O botão é só a seta (`Tooltip('Passo anterior')`), para caber na mesma linha dos outros.
+
 ## 2026-12-07 — v0.28.0 (Go: 11 lições, contagem, seletor na home)
 
 - **GOTCHA de geometria do tabuleiro:** a margem era 5% do lado, mas a pedra tem raio 0,46 do espaçamento. Pedras nas bordas (x=0 ou x=n-1) saíam da madeira e eram cortadas pelo widget. Corrigido com `passo = lado / n` e `margem = passo / 2` (`_Geo` em `widgets/go_tabuleiro.dart`). **Quem calcula posição de ponto na tela (ex.: `pontoNaTela` nos testes) tem que usar a mesma fórmula**: o helper foi atualizado. O bug não aparecia nas lições antigas porque nenhuma tinha pedra na borda; a lição **Olhos** tem, e foi assim que apareceu na prévia PNG.
