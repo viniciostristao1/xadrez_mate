@@ -1,5 +1,12 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-07 — v0.29.2 (botões compactos no Go; tabuleiro revertido)
+
+- **Engano meu na v0.29.1:** o pedido era sobre os **botões** grandes, e eu mexi no **tabuleiro** (`GoTabuleiro`). Revertido para `0f639a5`. Antes de mudar um elemento, confirme qual é (um print com a área marcada evita isso).
+- **Botões:** `app_theme.dart` define `minimumSize` 48 e fonte 16 para todos os botões (inclusive o xadrez). Não mexi no tema. Em vez disso, `widgets/go_botoes.dart` (`BotoesGo`) envolve a linha de botões em um `Theme` que faz `tema.filledButtonTheme.style.merge(compacto)` (altura 36, fonte 13, raio 12). `ButtonStyle.merge` mantém as cores do tema (a `FilledButton` continua âmbar).
+- **Ícone de seta:** o botão "Passo anterior" tem `styleFrom(minimumSize: Size(44, 36))`; esse `styleFrom` local vence o do `BotoesGo`.
+- **Prévia:** PNG de 360 px com o teste temporário (`toImage` após `runAsync`), lido com Read e depois apagado.
+
 ## 2026-12-07 — v0.29.1 (tabuleiros 5×5 e 9×9 com as casas do 13×13)
 
 - **Causa:** `GoTabuleiro` ocupava sempre a largura toda (`AspectRatio(1)` + lado = `shortestSide`). Um 9×9 esticava as casas (passo ~91 px num 400 px de largura, contra ~63 px no 13×13); o 5×5 das lições ficava com casas de ~165 px.

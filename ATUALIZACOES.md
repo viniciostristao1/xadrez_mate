@@ -1,5 +1,9 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.29.2 (2026-12-07)
+- 🔘 **Botões menores nas telas do Go:** os botões das lições (Refazer, Dica, Próximo, a seta) e da partida livre (Passar, Desfazer, Nova partida) estavam grandes demais. Agora são mais baixos e com letra um pouco menor. As cores e os ícones não mudaram.
+- ↩️ **Tabuleiros de volta ao tamanho anterior:** a mudança da v0.29.1 no tabuleiro saiu. O 5×5 das lições e o 9×9 voltam a ocupar a largura toda, como antes.
+
 ## v0.29.1 (2026-12-07)
 - 📐 **Tabuleiros menores ficam menores:** os tabuleiros de **9×9** (partida livre) e os das lições do tutorial estavam grandes demais. Agora eles usam as mesmas casas do 13×13, então cabem melhor na tela. O 13×13 e o 19×19 não mudaram.
 
