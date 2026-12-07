@@ -70,11 +70,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Vez das brancas'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Passar'));
-    await tester.tap(find.text('Passar'));
+    await tester.ensureVisible(find.byTooltip('Passar'));
+    await tester.tap(find.byTooltip('Passar'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Passar'));
-    await tester.tap(find.text('Passar'));
+    await tester.ensureVisible(find.byTooltip('Passar'));
+    await tester.tap(find.byTooltip('Passar'));
     await tester.pumpAndSettle();
 
     expect(find.text('Partida encerrada'), findsOneWidget);
@@ -154,13 +154,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Sua vez (pretas)'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Desfazer'));
-    await tester.tap(find.text('Desfazer'));
+    await tester.ensureVisible(find.byTooltip('Desfazer'));
+    await tester.tap(find.byTooltip('Desfazer'));
     await tester.pumpAndSettle();
     expect(find.text('Sua vez (pretas)'), findsOneWidget);
     // sem lance do humano para desfazer, o botão fica desligado
     final desfazer = tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, 'Desfazer'),
+      find.descendant(of: find.byTooltip('Desfazer'), matching: find.byType(OutlinedButton)),
     );
     expect(desfazer.onPressed, isNull);
   });
@@ -178,5 +178,15 @@ void main() {
 
     expect(find.text('Go 9×9'), findsOneWidget);
     expect(find.text('Vez das pretas'), findsOneWidget);
+  });
+
+  testWidgets('partida: Passar, Desfazer e Nova partida numa linha, só com ícones',
+      (tester) async {
+    await pumpTela(tester, GoJogoScreen(key: const ValueKey(9), tamanho: 9));
+    final y = tester.getCenter(find.byTooltip('Passar')).dy;
+    expect(tester.getCenter(find.byTooltip('Desfazer')).dy, closeTo(y, 0.5));
+    expect(tester.getCenter(find.byTooltip('Nova partida')).dy, closeTo(y, 0.5));
+    expect(find.text('Nova partida'), findsNothing);
+    expect(find.text('Passar'), findsNothing);
   });
 }

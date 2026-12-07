@@ -214,20 +214,27 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
               BotoesGo(
                 altura: widget.tamanho == 9 ? 42 : null,
                 children: [
-                  OutlinedButton.icon(
-                    onPressed: encerrada ? null : _passar,
-                    icon: const Icon(Icons.skip_next),
-                    label: const Text('Passar'),
+                  // só ícones (o nome aparece ao segurar e vale para leitor de tela)
+                  Tooltip(
+                    message: 'Passar',
+                    child: OutlinedButton(
+                      onPressed: encerrada ? null : _passar,
+                      child: const Icon(Icons.skip_next),
+                    ),
                   ),
-                  OutlinedButton.icon(
-                    onPressed: _podeDesfazer ? _desfazer : null,
-                    icon: const Icon(Icons.undo),
-                    label: const Text('Desfazer'),
+                  Tooltip(
+                    message: 'Desfazer',
+                    child: OutlinedButton(
+                      onPressed: _podeDesfazer ? _desfazer : null,
+                      child: const Icon(Icons.undo),
+                    ),
                   ),
-                  FilledButton.icon(
-                    onPressed: _novaPartida,
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Nova partida'),
+                  Tooltip(
+                    message: 'Nova partida',
+                    child: FilledButton(
+                      onPressed: _novaPartida,
+                      child: const Icon(Icons.refresh),
+                    ),
                   ),
                 ],
               ),

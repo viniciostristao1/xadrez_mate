@@ -36,7 +36,7 @@ class BotoesGo extends StatelessWidget {
   static ButtonStyle _preenchido(double h) => FilledButton.styleFrom(
         backgroundColor: AppColors.accent,
         foregroundColor: Colors.black,
-        minimumSize: Size(0, h),
+        minimumSize: Size(64, h),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 0.2),
@@ -46,7 +46,7 @@ class BotoesGo extends StatelessWidget {
   static ButtonStyle _vazado(double h) => OutlinedButton.styleFrom(
         foregroundColor: AppColors.text,
         side: BorderSide(color: AppColors.border),
-        minimumSize: Size(0, h),
+        minimumSize: Size(64, h),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 0.2),

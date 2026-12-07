@@ -3,7 +3,7 @@
 Treinador de xadrez para Android (marca **VinyApps**): problemas de **mate em 1, 2 ou 3 lances**, **Tática**, **Defesa**, **Aberturas** e **Jogar**
 (contra a IA ou em **dois jogadores** no mesmo celular), com tabuleiro que marca as casas legais, aviso imediato de lance errado e rating estilo Elo.
 
-**Versão atual:** `v0.29.3` — **Go** (jogo chinês): tutorial animado com 11 lições e balões de dica, placar sempre visível durante a partida, e partida livre (dois jogadores ou contra o rival). Na tela inicial, toque no logo de **Xadrez** ou de **Go** para escolher.
+**Versão atual:** `v0.29.4` — **Go** (jogo chinês): tutorial animado com 11 lições e balões de dica, placar sempre visível durante a partida, e partida livre (dois jogadores ou contra o rival). Na tela inicial, toque no logo de **Xadrez** ou de **Go** para escolher.
 
 - **Problemas verificados:** 750 mates (630 do Lichess + 120 gerados), Tática (252) e Defesa (417). Os do Lichess são de partidas reais (banco oficial, CC0);
   cada mate tem a árvore completa de solução (todas as respostas legais do oponente têm continuação exata). Contagens conferidas nos JSON em 2026-12-02.

@@ -135,17 +135,17 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<Widget> _cartoesGo() => [
         _BigButton(
-          icon: Icons.school_outlined,
-          title: 'Aprender o Go',
-          subtitle: 'Tutorial animado, com balões de dica',
-          onTap: widget.onGoAprender,
-        ),
-        const SizedBox(height: 8),
-        _BigButton(
           icon: Icons.sports_esports_outlined,
           title: 'Jogar livre',
           subtitle: 'Contra o rival ou com alguém do lado',
           onTap: widget.onGoJogar,
+        ),
+        const SizedBox(height: 8),
+        _BigButton(
+          icon: Icons.school_outlined,
+          title: 'Aprender o Go',
+          subtitle: 'Tutorial animado, com balões de dica',
+          onTap: widget.onGoAprender,
         ),
       ];
 }

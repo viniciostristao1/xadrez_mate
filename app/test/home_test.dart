@@ -32,6 +32,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('Go: Jogar livre fica em cima de Aprender o Go',
+      (tester) async {
+    await pump(tester);
+    await tester.tap(find.text('Go'));
+    await tester.pumpAndSettle();
+    final jogar = tester.getTopLeft(find.text('Jogar livre')).dy;
+    final aprender = tester.getTopLeft(find.text('Aprender o Go')).dy;
+    expect(jogar, lessThan(aprender));
+  });
+
   testWidgets('seletor Go ao lado do logo troca os cartões',
       (tester) async {
     var aprender = false;
