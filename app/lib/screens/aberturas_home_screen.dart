@@ -6,16 +6,15 @@ import '../services/i18n.dart';
 import '../theme/app_colors.dart';
 import '../widgets/perguntas_animadas.dart';
 import 'abertura_lesson_screen.dart';
-import 'aberturas_fundamentos_screen.dart';
 
 /// Página de ABERTURAS em **perguntas, uma por vez**, animadas:
 ///
-///   1. O que você quer estudar? → Fundamentos | Aberturas
-///      (Fundamentos abre a página de fundamentos e as perguntas recomeçam)
-///   2. Qual tipo de abertura? → Brancas | Pretas vs 1.e4 | Pretas vs 1.d4 | Flanco
-///   3. Qual abertura? → as lições do tipo (as sem conteúdo ficam "em breve");
+///   1. Qual tipo de abertura? → Brancas | Pretas vs 1.e4 | Pretas vs 1.d4 | Flanco
+///   2. Qual abertura? → as lições do tipo (as sem conteúdo ficam "em breve");
 ///      escolher uma abre a lição e, ao voltar, a lista continua nesta pergunta
 ///      (dá para estudar várias seguidas).
+///
+/// Os fundamentos saíram desta tela (a escola de xadrez ensina esses motivos).
 class AberturasHomeScreen extends StatefulWidget {
   const AberturasHomeScreen({super.key});
 
@@ -63,17 +62,15 @@ class _AberturasHomeScreenState extends State<AberturasHomeScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ProgressoPerguntas(passo: passo, total: 3),
+                ProgressoPerguntas(passo: passo, total: 2),
                 const SizedBox(height: 10),
                 FichasResumo(fichas: [
-                  if (passo >= 1) 'Aberturas',
-                  if (passo >= 2) _rotuloDe(_cor),
+                  if (passo >= 1) _rotuloDe(_cor),
                 ]),
                 TrocaDePergunta(
                   chave: passo,
                   child: switch (passo) {
-                    0 => _perguntaEstudar(),
-                    1 => _perguntaTipo(),
+                    0 => _perguntaTipo(),
                     _ => _perguntaAbertura(),
                   },
                 ),
@@ -82,37 +79,6 @@ class _AberturasHomeScreenState extends State<AberturasHomeScreen>
           ),
         ),
       ),
-    );
-  }
-
-  Widget _perguntaEstudar() {
-    final total = AberturasDb.instance.todas.length;
-    return PerguntaAnimada(
-      icone: Icons.menu_book_outlined,
-      titulo: S.perguntaEstudarAbertura,
-      filhos: [
-        OpcaoGrande(
-          icone: Icons.foundation,
-          titulo: 'Fundamentos',
-          subtitulo: 'Centro · Desenvolvimento · Rei seguro · 5 erros',
-          cor: AppColors.accent,
-          pulsando: escolhido == 0,
-          esmaecida: escolhido != null && escolhido != 0,
-          onTap: () => escolher(0, () {
-            _abrir(const AberturasFundamentosScreen());
-            irPara(0);
-          }),
-        ),
-        OpcaoGrande(
-          icone: Icons.account_tree_outlined,
-          titulo: 'Aberturas',
-          subtitulo: _nAberturas(total),
-          cor: AppColors.accent,
-          pulsando: escolhido == 1,
-          esmaecida: escolhido != null && escolhido != 1,
-          onTap: () => escolher(1, () => irPara(1)),
-        ),
-      ],
     );
   }
 
@@ -132,7 +98,7 @@ class _AberturasHomeScreenState extends State<AberturasHomeScreen>
             esmaecida: escolhido != null && escolhido != i,
             onTap: () => escolher(i, () {
               _cor = _tipos[i].$1;
-              irPara(2);
+              irPara(1);
             }),
           ),
       ],
@@ -165,7 +131,7 @@ class _AberturasHomeScreenState extends State<AberturasHomeScreen>
           ? () => escolher(i, () {
                 _abrir(AberturaLessonScreen(abertura: a));
                 // Ao voltar da lição, a lista do tipo continua à mostra.
-                irPara(2);
+                irPara(1);
               })
           : null,
     );

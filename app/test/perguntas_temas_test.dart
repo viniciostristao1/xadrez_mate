@@ -6,7 +6,6 @@ import 'package:xadrez_mate/data/defesa_db.dart';
 import 'package:xadrez_mate/data/tatica_db.dart';
 import 'package:xadrez_mate/models/abertura.dart';
 import 'package:xadrez_mate/screens/abertura_lesson_screen.dart';
-import 'package:xadrez_mate/screens/aberturas_fundamentos_screen.dart';
 import 'package:xadrez_mate/screens/aberturas_home_screen.dart';
 import 'package:xadrez_mate/screens/defesa_home_screen.dart';
 import 'package:xadrez_mate/screens/tatica_home_screen.dart';
@@ -163,50 +162,27 @@ void main() {
   });
 
   group('Aberturas', () {
-    // O texto 'Aberturas' também é o título da barra: pega o do cartão.
-    Finder opcaoAberturas() => find.descendant(
-          of: find.byType(Scrollable),
-          matching: find.text('Aberturas'),
-        );
-
     Future<void> abre(WidgetTester tester) async {
       await prepara(tester, const Size(360, 640));
       await pump(tester, const AberturasHomeScreen());
     }
 
-    testWidgets('começa só com "O que você quer estudar?"', (tester) async {
-      await abre(tester);
-      expect(find.text(S.perguntaEstudarAbertura), findsOneWidget);
-      expect(find.text('Fundamentos'), findsOneWidget);
-      expect(opcaoAberturas(), findsOneWidget); // a opção (fora da barra)
-      expect(find.text(S.perguntaTipoAbertura), findsNothing);
-      expect(find.text('Brancas'), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('Fundamentos abre a página e as perguntas recomeçam',
+    testWidgets('começa direto em "Qual tipo de abertura?" (sem Fundamentos)',
         (tester) async {
       await abre(tester);
-      await tester.tap(find.text('Fundamentos'));
-      await tester.pumpAndSettle();
-      expect(find.byType(AberturasFundamentosScreen), findsOneWidget);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(find.text(S.perguntaEstudarAbertura), findsOneWidget);
-    });
-
-    testWidgets('estudar -> tipo -> abertura -> abre a lição', (tester) async {
-      await abre(tester);
-      // 1) Aberturas
-      await tester.tap(opcaoAberturas());
-      await tester.pumpAndSettle();
       expect(find.text(S.perguntaTipoAbertura), findsOneWidget);
-      expect(find.text(S.perguntaEstudarAbertura), findsNothing);
       for (final t in ['Brancas', 'Pretas vs 1.e4', 'Pretas vs 1.d4', 'Flanco']) {
         expect(find.text(t), findsOneWidget);
       }
+      expect(find.text('Fundamentos'), findsNothing);
+      expect(find.text(S.perguntaAbertura), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
 
-      // 2) tipo: o 1º tipo que tenha alguma abertura pronta
+    testWidgets('tipo -> abertura -> abre a lição', (tester) async {
+      await abre(tester);
+
+      // 1) tipo: o 1º tipo que tenha alguma abertura pronta
       final db = AberturasDb.instance;
       final cor = [
         (AberturaCor.brancas, 'Brancas'),
@@ -219,7 +195,7 @@ void main() {
       expect(find.text(S.perguntaAbertura), findsOneWidget);
       expect(find.text(S.perguntaTipoAbertura), findsNothing);
 
-      // 3) abertura pronta abre a lição
+      // 2) abertura pronta abre a lição
       final pronta = db.porCor(cor.$1).firstWhere((a) => a.steps.isNotEmpty);
       await tester.tap(find.text('${pronta.nome} (${pronta.eco})'));
       await tester.pumpAndSettle();
@@ -238,8 +214,6 @@ void main() {
       final emBreve = db.todas.where((a) => a.steps.isEmpty).toList();
       if (emBreve.isEmpty) return; // todas prontas: nada a verificar
       final a = emBreve.first;
-      await tester.tap(opcaoAberturas());
-      await tester.pumpAndSettle();
       final rotulo = switch (a.cor) {
         AberturaCor.brancas => 'Brancas',
         AberturaCor.pretasVsE4 => 'Pretas vs 1.e4',
@@ -255,20 +229,16 @@ void main() {
       expect(find.text(S.perguntaAbertura), findsOneWidget);
     });
 
-    testWidgets('voltar (seta) sobe uma pergunta por vez; na 1ª fecha',
+    testWidgets('voltar (seta) sobe uma pergunta por vez',
         (tester) async {
       await abre(tester);
-      await tester.tap(opcaoAberturas());
-      await tester.pumpAndSettle();
       await tester.tap(find.text('Brancas'));
       await tester.pumpAndSettle();
       expect(find.text(S.perguntaAbertura), findsOneWidget);
       await tester.tap(find.byIcon(Icons.arrow_back));
       await tester.pumpAndSettle();
       expect(find.text(S.perguntaTipoAbertura), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.arrow_back));
-      await tester.pumpAndSettle();
-      expect(find.text(S.perguntaEstudarAbertura), findsOneWidget);
+      expect(find.text(S.perguntaAbertura), findsNothing);
     });
   });
 

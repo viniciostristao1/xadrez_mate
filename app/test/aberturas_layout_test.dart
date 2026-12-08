@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:xadrez_mate/data/aberturas_db.dart';
 import 'package:xadrez_mate/screens/abertura_lesson_screen.dart';
-import 'package:xadrez_mate/screens/aberturas_fundamentos_screen.dart';
 import 'package:xadrez_mate/services/i18n.dart';
 import 'package:xadrez_mate/theme/app_theme.dart';
 
@@ -32,25 +31,6 @@ void main() {
 
   /// Botão Próximo/Concluído (o último ElevatedButton da tela: fica por último).
   Finder botaoAvancar() => find.byType(ElevatedButton).last;
-
-  testWidgets('Fundamentos: 6 páginas, cada uma cabe sem rolar', (tester) async {
-    await prepara(tester, const Size(360, 680));
-    await pump(tester, const AberturasFundamentosScreen());
-
-    for (var i = 0; i < 6; i++) {
-      expect(tester.takeException(), isNull, reason: 'página ${i + 1}');
-      expect(find.text('${i + 1}/6'), findsOneWidget);
-      final fundo = tester.getBottomLeft(botaoAvancar()).dy;
-      expect(fundo, lessThanOrEqualTo(680), reason: 'página ${i + 1}');
-      expect(find.byType(Scrollable), findsNothing);
-      if (i < 5) {
-        await tester.tap(botaoAvancar());
-        await tester.pumpAndSettle();
-      }
-    }
-    // na última página o botão é "Concluído ✓" (ele fecha a tela)
-    expect(find.text('Concluído ✓'), findsOneWidget);
-  });
 
   testWidgets('Aberturas com conteúdo: toda etapa cabe sem rolar (360x680)',
       (tester) async {
