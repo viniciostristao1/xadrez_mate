@@ -1,5 +1,14 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-07 — v0.32.0 (aberturas sem rolagem; Fundamentos paginado)
+
+- **Por que rolava:** a lição era um `SingleChildScrollView` com o tabuleiro em `AspectRatio` de largura total. Em "Tabiya" o Próximo ficava abaixo da dobra. Também havia etapas juntadas (`oQueE` pulava 3, `armadilhas` pulava 2): "O que é?" somava três textos e passava de 800 px em 360 px de largura.
+- **Layout sem rolagem:** o conteúdo da etapa é uma `Column` natural; o tabuleiro é o **único** filho `Expanded` (com um `LayoutBuilder` que faz `min(largura, altura)`). Só um filho flexível recebe o espaço que sobra. Com dois flexíveis (texto e tabuleiro), o `RenderFlex` divide a folga ao meio e não redistribui a parte que o texto não usou.
+- **Teste de altura:** `aberturas_layout_test.dart` anda por todas as etapas de todas as aberturas com conteúdo, em 360×680, e confere que o botão de avançar fica dentro da tela e que não há `Scrollable`. Overflow vira exceção no teste. Em 360×640 a Tabiya com opções de três linhas estoura 12 px: por isso a altura mínima suportada é 680 (o celular de referência tem ~915 dp).
+- **Troca animada:** `TrocaDePergunta(chave: stepIndex)` em volta do conteúdo (texto + tabuleiro). Os botões ficam fora da animação.
+- **Fundamentos:** `AberturasFundamentosScreen` virou `StatefulWidget` com 6 páginas, contador na barra e Voltar/Próximo. Na última página o botão é "Concluído ✓" e fecha a tela. Cuidado no teste: o toque em "Concluído ✓" fecha a rota; o último toque do laço não pode vir antes da última checagem.
+- **Removido:** a linha "Board atual: FEN" da etapa de jogar (texto de depuração).
+
 ## 2026-12-07 — v0.31.0 (cartões da home animados; voltar do Go)
 
 - **Causa do "ao contrário":** o `GoHomeScreen(aprender: true)` abre direto no passo 1 (lições). O voltar chamava `voltarPasso()`, que foi para o passo 0 (pergunta de modo, com `OpcaoGrande` e a ordem antiga). Com `_aprender`/`_contraRival` ainda preenchidos, a barra de progresso também mostrava o total errado (5 bolinhas). Conserto: `_voltaAoMenu` (`aprender != null && passo == 1`) faz `Navigator.pop` na 1ª tela; `PopScope(canPop:)` usa a mesma condição. O passo 0 continua no código, mas nenhum atalho leva a ele.

@@ -1,5 +1,11 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.32.0 (2026-12-07)
+- 📖 **Aberturas sem rolagem:** cada etapa de uma abertura agora é uma tela, e o tabuleiro ocupa o espaço que sobra. Você não precisa mais rolar para ver o botão Próximo.
+- 🧭 **Uma etapa por tela:** "O que é?" e "Armadilhas" deixam de juntar várias etapas numa tela só. São mais toques, mas cada tela cabe.
+- 🎞️ **Animação nas aberturas:** a troca de etapa tem a mesma animação das perguntas.
+- 🗂️ **Fundamentos em páginas:** os 6 fundamentos viraram páginas com Voltar/Próximo, como as lições (antes era uma lista para rolar).
+
 ## v0.31.0 (2026-12-07)
 - 🔘 **Cartões maiores e animados na home:** os botões de **Xadrez** (Jogar, Mates, Tática, Defesa, Aberturas) e de **Go** (Jogar livre, Aprender o Go) agora têm o mesmo tamanho e a mesma animação do "Aprender o Go": entram um a um ao tocar no logo e pulsam ao toque antes de abrir a tela. A fonte também ficou maior.
 - ↩️ **Voltar do Go corrigido:** ao abrir "Aprender o Go" pela tela inicial e tocar na seta, você volta para a tela inicial, e não para a pergunta de modo com os cartões antigos.
