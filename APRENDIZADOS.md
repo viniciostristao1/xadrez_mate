@@ -1,5 +1,10 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-08 — v0.33.0 (Aberturas sem Fundamentos)
+
+- **Tela de entrada com uma opção:** ao tirar Fundamentos, a pergunta "O que você quer estudar?" ficaria com um cartão só. Removida; o passo 0 agora é o tipo (`_perguntaTipo`), e `ProgressoPerguntas` tem `total: 2`. Os `irPara` das respostas caíram de 2→1 e 1→0 (conferir ao mexer no fluxo de perguntas).
+- **Testes:** o grupo "Aberturas" em `perguntas_temas_test.dart` começa direto no tipo. O `opcaoAberturas()` (que procurava o cartão "Aberturas") saiu junto. `S.perguntaEstudarAbertura` continua no `i18n.dart`, sem uso.
+
 ## 2026-12-07 — v0.32.0 (aberturas sem rolagem; Fundamentos paginado)
 
 - **Por que rolava:** a lição era um `SingleChildScrollView` com o tabuleiro em `AspectRatio` de largura total. Em "Tabiya" o Próximo ficava abaixo da dobra. Também havia etapas juntadas (`oQueE` pulava 3, `armadilhas` pulava 2): "O que é?" somava três textos e passava de 800 px em 360 px de largura.

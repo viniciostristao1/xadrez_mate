@@ -1,5 +1,8 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.33.0 (2026-12-08)
+- ✂️ **Aberturas sem Fundamentos:** saiu a opção Fundamentos (os motivos são ensinados nas escolas de xadrez). Como a pergunta "O que você quer estudar?" tinha só uma opção, ela também saiu: a tela de Aberturas começa direto em "Qual tipo de abertura?".
+
 ## v0.32.0 (2026-12-07)
 - 📖 **Aberturas sem rolagem:** cada etapa de uma abertura agora é uma tela, e o tabuleiro ocupa o espaço que sobra. Você não precisa mais rolar para ver o botão Próximo.
 - 🧭 **Uma etapa por tela:** "O que é?" e "Armadilhas" deixam de juntar várias etapas numa tela só. São mais toques, mas cada tela cabe.
