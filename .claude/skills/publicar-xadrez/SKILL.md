@@ -1,6 +1,6 @@
 ---
 name: publicar-xadrez
-description: Publica uma versão nova do Xeque-Mate / Mateflow (/root/xadrez_mate) fechando o ciclo inteiro — analyze + testes, versão no pubspec (+N maior), push, CI verde, scripts/release.sh (release com APK de nome fixo), docs (ATUALIZACOES + README + APRENDIZADOS + AGENTS §7) e entrega do link FIXO do APK. Usar ao terminar uma melhoria/bugfix aprovada ("publica", "manda o APK", "solta a versão", "pode executar") ou quando o ciclo do AGENTS §4 chegar na entrega. Não usar para mudança só de documentação/skills (commit + push, sem versão), nem para mexer no banco de problemas sem a skill banco-de-problemas, nem para compilar Android local (só CI).
+description: Publica uma versão nova do Xeque-Mate (Mateflow) fechando o ciclo: checagens, versão, CI, release.sh, docs e link fixo do APK. Usar ao terminar uma melhoria aprovada ("publica", "manda o APK") ou quando o ciclo do AGENTS §4 chegar na entrega. Não usar para mudança só de documentação ou skills, para o banco de problemas (banco-de-problemas) nem para build Android local.
 ---
 
 # Publicar versão — Xeque-Mate

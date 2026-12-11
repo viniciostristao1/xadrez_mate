@@ -1,6 +1,6 @@
 ---
 name: banco-de-problemas
-description: Mexe com segurança no banco de problemas do Xeque-Mate — tools/*.py (puzzle_gen, import_lichess/tatica/defesa, validate_db, validate_aberturas, gen_reference), app/assets/*.json e a referência do motor app/test/data/legal_moves.json — validando a árvore de cada problema, regenerando a referência do python-chess e rodando o teste do motor. Usar ao adicionar/remover/regenerar problemas, aberturas ou ao alterar o gerador. Não usar para mudança de UI ou de regras de xadrez no motor Dart (isso é código normal + analyze/test) nem para publicar (skill publicar-xadrez).
+description: Altera o banco de problemas e aberturas do Xeque-Mate (tools/*.py e app/assets/*.json), validando cada problema e regenerando a referência do motor. Usar ao adicionar, remover ou regenerar problemas ou aberturas, ou ao mudar o gerador. Não usar para telas, regras do motor Dart ou publicar (publicar-xadrez).
 ---
 
 # Banco de problemas — Xeque-Mate
