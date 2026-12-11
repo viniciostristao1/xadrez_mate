@@ -1,5 +1,13 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-11 — v0.34.0 (animações)
+
+- **Board muda no lugar:** o pai faz `_board.makeMove` no mesmo objeto, então o `ChessBoard` (agora `StatefulWidget`) guarda uma **foto** das 64 casas e compara no `didUpdateWidget`. Casas que apareceram ↔ vagaram com a mesma peça viram deslize (`lastFrom/lastTo` desempatam e cobrem promoção); peça que sumiu vira "fantasma" (captura/en passant). Mais de 6 casas mudando (problema novo) = sem animação. Desfazer anima ao contrário pelo mesmo caminho.
+- **Sem animação infinita:** `pumpAndSettle` dos testes trava com `repeat()` sem fim. O pulso do xeque usa `repeat(count: 6)`; o brilho dos cartões e o confete são de uma passada só.
+- **Efeitos:** `FeedbackService` (haptic sempre, som opcional, prefs `vibracao_ligada`/`som_ligada`); som via `audioplayers` ligado em `main.dart` (`tocarSom`), WAVs sintetizados em `assets/sons/`. Nos testes o gancho é nulo e `ChessBoard(feedback: false)` evita o canal.
+- **Rotas:** `rotaSuave` (`widgets/rota_suave.dart`) substituiu todos os `MaterialPageRoute`.
+- **Não feito (de propósito):** o "racha" (sequência) não existe no app, então não há contador para animar; as listas de problemas já entram escalonadas pelas perguntas animadas; `Hero` do logo não foi usado. Os sons não foram ouvidos num aparelho (só o CI compilou).
+
 ## 2026-12-08 — v0.33.0 (Aberturas sem Fundamentos)
 
 - **Tela de entrada com uma opção:** ao tirar Fundamentos, a pergunta "O que você quer estudar?" ficaria com um cartão só. Removida; o passo 0 agora é o tipo (`_perguntaTipo`), e `ProgressoPerguntas` tem `total: 2`. Os `irPara` das respostas caíram de 2→1 e 1→0 (conferir ao mexer no fluxo de perguntas).

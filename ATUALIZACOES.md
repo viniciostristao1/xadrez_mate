@@ -1,5 +1,9 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.34.0 (2026-12-11)
+- ✨ **Animações por todo o app:** as peças deslizam de uma casa à outra; a capturada encolhe e some; a peça selecionada sobe e os pontos de lance legal surgem em cascata; o rei em xeque pulsa e o rei em mate "cai". Ao acertar um problema ou vencer, anel verde e confete; o cartão de resultado entra com mola e o rating **conta** até o novo valor (o gráfico se desenha da esquerda para a direita). Telas trocam com fade + subida leve, os cartões ganham um brilho ao aparecer, a dica vira uma **seta desenhada** e as aberturas têm **"Ver a linha"** (a linha toca sozinha). No Go, pedras capturadas flutuam ao sumir e o território surge suavemente.
+- 📳 **Vibração e sons** nos lances (Configurações → Efeitos): vibração ligada, **sons desligados** por padrão.
+
 ## v0.33.0 (2026-12-08)
 - ✂️ **Aberturas sem Fundamentos:** saiu a opção Fundamentos (os motivos são ensinados nas escolas de xadrez). Como a pergunta "O que você quer estudar?" tinha só uma opção, ela também saiu: a tela de Aberturas começa direto em "Qual tipo de abertura?".
 
