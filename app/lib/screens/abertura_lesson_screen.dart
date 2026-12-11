@@ -27,6 +27,7 @@ class _AberturaLessonScreenState extends State<AberturaLessonScreen> {
   int planoMoves = 0;
   int doZeroIdx = 0;
   bool _opponentThinking = false;
+  bool _autoplay = false;
   int? hintFrom;
   int? hintTo;
   final List<int> wrongQuizzes = [];
@@ -65,20 +66,67 @@ class _AberturaLessonScreenState extends State<AberturaLessonScreen> {
   // Uma etapa por tela: cada uma cabe sem rolar (antes, "O que é?" e
   // "Armadilhas" juntavam etapas e não cabiam em telas baixas).
   void _next() => setState(() {
-        if (engine.isLast) return;
+        if (engine.isLast || _autoplay) return;
         engine.next();
         _syncBoardToStep();
         feedback = null;
         quizIndex = 0;
       });
   void _prev() => setState(() {
-        if (engine.stepIndex <= 0) return;
+        if (engine.stepIndex <= 0 || _autoplay) return;
         engine.prev();
         _syncBoardToStep();
         feedback = null;
       });
 
+  /// Toca a linha da etapa sozinha: seta aparece, a peça desliza, e ao fim
+  /// o tabuleiro volta à posição da etapa.
+  Future<void> _verLinha() async {
+    final s = step;
+    final fen = s.fen;
+    if (_autoplay || s.sequencia.isEmpty || fen == null) return;
+    final idx = engine.stepIndex;
+    setState(() {
+      _autoplay = true;
+      selected = null;
+      targets = {};
+      feedback = null;
+    });
+    engine.resetToFen(fen);
+    for (final lance in s.sequencia) {
+      final mv = engine.board.moveFromUci(lance.uci);
+      if (mv == null || !mounted || engine.stepIndex != idx) break;
+      setState(() {
+        hintFrom = mv.from;
+        hintTo = mv.to;
+        feedback = '${lance.san} — ${lance.porQue}';
+        feedbackOk = true;
+      });
+      await Future.delayed(const Duration(milliseconds: 650));
+      if (!mounted || engine.stepIndex != idx) break;
+      setState(() {
+        hintFrom = null;
+        hintTo = null;
+        engine.board.makeMove(mv);
+      });
+      await Future.delayed(const Duration(milliseconds: 700));
+    }
+    if (!mounted) return;
+    if (engine.stepIndex == idx) {
+      await Future.delayed(const Duration(milliseconds: 500));
+      if (!mounted || engine.stepIndex != idx) return;
+      setState(() {
+        engine.resetToFen(fen);
+        feedback = null;
+        _autoplay = false;
+      });
+    } else {
+      _autoplay = false;
+    }
+  }
+
   void _onTap(int sq, Board board) {
+    if (_autoplay) return;
     final legal = board.legalMoves();
     final piece = board.pieceAt(sq);
     final side = board.turn;
@@ -356,9 +404,19 @@ class _AberturaLessonScreenState extends State<AberturaLessonScreen> {
               icon: const Icon(Icons.lightbulb_outline, size: 18),
               label: const Text('Dica'),
               style: OutlinedButton.styleFrom(foregroundColor: AppColors.accent),
-              onPressed: () => _onHint(engine.board),
+              onPressed: _autoplay ? null : () => _onHint(engine.board),
             ),
           ),
+          if (s.fen != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                icon: const Icon(Icons.play_circle_outline, size: 18),
+                label: const Text('Ver a linha'),
+                style: TextButton.styleFrom(foregroundColor: AppColors.dim),
+                onPressed: _autoplay ? null : _verLinha,
+              ),
+            ),
         ],
         if (s.tipo == AberturaStepTipo.revisao) ...[
           const SizedBox(height: 12),

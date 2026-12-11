@@ -33,8 +33,14 @@ class RatingChart extends StatelessWidget {
     return SizedBox(
       height: altura,
       width: double.infinity,
-      child: CustomPaint(
-        painter: _ChartPainter(pontos),
+      child: TweenAnimationBuilder<double>(
+        key: ValueKey(pontos.length),
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 900),
+        curve: Curves.easeOutCubic,
+        builder: (context, t, _) => CustomPaint(
+          painter: _ChartPainter(pontos, t),
+        ),
       ),
     );
   }
@@ -42,8 +48,9 @@ class RatingChart extends StatelessWidget {
 
 class _ChartPainter extends CustomPainter {
   final List<double> pontos;
+  final double progresso;
 
-  _ChartPainter(this.pontos);
+  _ChartPainter(this.pontos, this.progresso);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -63,6 +70,9 @@ class _ChartPainter extends CustomPainter {
       ..color = AppColors.dim.withValues(alpha: 0.35)
       ..strokeWidth = 1;
     canvas.drawLine(Offset(0, baseY), Offset(size.width, baseY), basePaint);
+
+    // Revela da esquerda para a direita
+    canvas.clipRect(Rect.fromLTWH(0, -4, size.width * progresso, size.height + 8));
 
     // Área com gradiente
     final path = Path()..moveTo(0, size.height);
@@ -108,5 +118,6 @@ class _ChartPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ChartPainter old) => old.pontos != pontos;
+  bool shouldRepaint(_ChartPainter old) =>
+      old.pontos != pontos || old.progresso != progresso;
 }

@@ -2,7 +2,7 @@ name: xadrez_mate
 description: "Treinador de xeque-mate: problemas de mate em 1, 2 ou 3 lances."
 publish_to: 'none'
 
-version: 0.33.0+46
+version: 0.34.0+47
 
 environment:
   sdk: ^3.12.2
@@ -12,6 +12,7 @@ dependencies:
     sdk: flutter
   flutter_svg: ^2.3.0
   shared_preferences: ^2.3.2
+  audioplayers: ^6.1.0
 
 dev_dependencies:
   flutter_test:
@@ -31,6 +32,7 @@ flutter:
     - assets/pieces/merida/
     - assets/pieces/cburnett/
     - assets/pieces/leipzig/
+    - assets/sons/
 
 flutter_launcher_icons:
   android: true

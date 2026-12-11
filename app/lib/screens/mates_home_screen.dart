@@ -132,13 +132,18 @@ class _RatingChip extends StatelessWidget {
                 Icon(Icons.emoji_events_outlined,
                     size: 15, color: AppColors.accent),
                 const SizedBox(width: 6),
-                Text(
-                  '${r.round()}',
-                  style: TextStyle(
-                    color: AppColors.text,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 15,
-                    fontFeatures: [FontFeature.tabularFigures()],
+                TweenAnimationBuilder<double>(
+                  tween: Tween<double>(end: r.roundToDouble()),
+                  duration: const Duration(milliseconds: 800),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, v, _) => Text(
+                    '${v.round()}',
+                    style: TextStyle(
+                      color: AppColors.text,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 15,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
                 const SizedBox(width: 6),

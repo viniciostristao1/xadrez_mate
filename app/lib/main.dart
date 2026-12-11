@@ -1,4 +1,6 @@
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'widgets/rota_suave.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/aberturas_db.dart';
@@ -19,6 +21,7 @@ import 'screens/puzzle_screen.dart';
 import 'screens/tatica_home_screen.dart';
 import 'screens/tatica_screen.dart';
 import 'services/board_service.dart';
+import 'services/feedback_service.dart';
 import 'services/i18n.dart';
 import 'services/rating_service.dart';
 import 'services/theme_service.dart';
@@ -53,6 +56,12 @@ class _MateflowAppState extends State<MateflowApp> {
   }
 
   Future<void> _bootstrap() async {
+    FeedbackService.instance.tocarSom = (nome) async {
+      final p = AudioPlayer();
+      await p.setReleaseMode(ReleaseMode.release);
+      p.onPlayerComplete.listen((_) => p.dispose());
+      await p.play(AssetSource('sons/$nome.wav'), volume: 0.7);
+    };
     try {
       final prefs = await SharedPreferences.getInstance();
       final saved = prefs.getString('piece_style');
@@ -69,6 +78,7 @@ class _MateflowAppState extends State<MateflowApp> {
         () => I18n.instance.load(),
         () => ThemeService.instance.load(),
         () => BoardService.instance.load(),
+        () => FeedbackService.instance.load(),
         () => PuzzleDb.instance.load(),
         () => TaticaDb.instance.load(),
         () => DefesaDb.instance.load(),
@@ -99,7 +109,7 @@ class _MateflowAppState extends State<MateflowApp> {
   // ------------------------------------------------------------------
 
   void _abrirJogar() {
-    _navKey.currentState!.push(MaterialPageRoute(
+    _navKey.currentState!.push(rotaSuave(
       builder: (_) => JogarHomeScreen(
         onStart: _startJogo,
         onStartDoisJogadores: _startJogo2P,
@@ -112,7 +122,7 @@ class _MateflowAppState extends State<MateflowApp> {
       _navKey.currentState!.popUntil((route) => route.isFirst);
 
   void _startJogo(int level, ChessColor cor) {
-    _navKey.currentState!.push(MaterialPageRoute(
+    _navKey.currentState!.push(rotaSuave(
       builder: (_) => JogoScreen(
         pieceStyle: _pieceStyle,
         level: level,
@@ -125,7 +135,7 @@ class _MateflowAppState extends State<MateflowApp> {
   }
 
   void _startJogo2P(OrientacaoPecas orientacao, bool tabuleiroGrande) {
-    _navKey.currentState!.push(MaterialPageRoute(
+    _navKey.currentState!.push(rotaSuave(
       builder: (_) => JogoScreen(
         pieceStyle: _pieceStyle,
         level: 1,
@@ -140,7 +150,7 @@ class _MateflowAppState extends State<MateflowApp> {
   }
 
   void _abrirMates() {
-    _navKey.currentState!.push(MaterialPageRoute(
+    _navKey.currentState!.push(rotaSuave(
       builder: (_) => MatesHomeScreen(
         onDbLoaded: () async {},
         onStartPuzzle: _startPuzzle,
@@ -150,7 +160,7 @@ class _MateflowAppState extends State<MateflowApp> {
   }
 
   void _abrirTatica() {
-    _navKey.currentState!.push(MaterialPageRoute(
+    _navKey.currentState!.push(rotaSuave(
       builder: (_) => TaticaHomeScreen(
         onDbLoaded: () async {},
         onStartTatica: _startTatica,
@@ -159,7 +169,7 @@ class _MateflowAppState extends State<MateflowApp> {
   }
 
   void _abrirDefesa() {
-    _navKey.currentState!.push(MaterialPageRoute(
+    _navKey.currentState!.push(rotaSuave(
       builder: (_) => DefesaHomeScreen(
         onDbLoaded: () async {},
         onStartDefesa: _startDefesa,
@@ -168,26 +178,27 @@ class _MateflowAppState extends State<MateflowApp> {
   }
 
   void _abrirAberturas() {
-    _navKey.currentState!.push(MaterialPageRoute(builder: (_) => const AberturasHomeScreen()));
+    _navKey.currentState!.push(rotaSuave(builder: (_) => const AberturasHomeScreen()));
   }
 
   /// Atalhos do seletor Go da home: [aprender] pula para as lições ou para o
   /// jogo livre.
   void _abrirGo({required bool aprender}) {
     _navKey.currentState!.push(
-      MaterialPageRoute(builder: (_) => GoHomeScreen(aprender: aprender)),
+      rotaSuave(builder: (_) => GoHomeScreen(aprender: aprender)),
     );
   }
 
   void _abrirConfig() {
     showModalBottomSheet<void>(
       context: _navKey.currentContext!,
+      isScrollControlled: true,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -381,6 +392,43 @@ class _MateflowAppState extends State<MateflowApp> {
               ),
               const SizedBox(height: 18),
               Text(
+                S.efeitos,
+                style: TextStyle(
+                  color: AppColors.dim,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              ValueListenableBuilder<bool>(
+                valueListenable: FeedbackService.instance.vibracao,
+                builder: (context, v, _) => SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: Text(S.vibracao,
+                      style: TextStyle(
+                          color: AppColors.text,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14)),
+                  value: v,
+                  onChanged: FeedbackService.instance.setVibracao,
+                ),
+              ),
+              ValueListenableBuilder<bool>(
+                valueListenable: FeedbackService.instance.som,
+                builder: (context, v, _) => SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: Text(S.sons,
+                      style: TextStyle(
+                          color: AppColors.text,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14)),
+                  value: v,
+                  onChanged: FeedbackService.instance.setSom,
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text(
                 S.layoutPecas,
                 style: TextStyle(
                   color: AppColors.dim,
@@ -427,7 +475,7 @@ class _MateflowAppState extends State<MateflowApp> {
   }
 
   void _startFila(List<Puzzle> puzzles, {required bool surpresa}) {
-    _navKey.currentState!.push(MaterialPageRoute(
+    _navKey.currentState!.push(rotaSuave(
       builder: (_) => _FilaMates(
         puzzles: List.of(puzzles)..shuffle(),
         surpresa: surpresa,
@@ -439,7 +487,7 @@ class _MateflowAppState extends State<MateflowApp> {
   void _startTatica(String tema, int level) {
     final puzzles = TaticaDb.instance.forTemaLevel(tema, level);
     if (puzzles.isEmpty) return;
-    _navKey.currentState!.push(MaterialPageRoute(
+    _navKey.currentState!.push(rotaSuave(
       builder: (_) => _FilaTatica(
         puzzles: List.of(puzzles)..shuffle(),
         pieceStyle: _pieceStyle,
@@ -450,7 +498,7 @@ class _MateflowAppState extends State<MateflowApp> {
   void _startDefesa(String tema, int level) {
     final puzzles = DefesaDb.instance.forTemaLevel(tema, level);
     if (puzzles.isEmpty) return;
-    _navKey.currentState!.push(MaterialPageRoute(
+    _navKey.currentState!.push(rotaSuave(
       builder: (_) => _FilaTatica(
         puzzles: List.of(puzzles)..shuffle(),
         pieceStyle: _pieceStyle,

@@ -7,6 +7,7 @@ import '../engine/chess.dart';
 import '../models/tatica_puzzle.dart';
 import '../services/i18n.dart';
 import '../services/rating_service.dart';
+import '../widgets/celebracao.dart';
 import '../theme/app_colors.dart';
 import '../widgets/chess_board.dart';
 import '../widgets/piece_icon.dart';
@@ -393,6 +394,7 @@ class TaticaScreenState extends State<TaticaScreen> {
                                 onSquareTap: _onSquareTap,
                                 hintFrom: _hintFrom,
                                 hintTo: _hintTo,
+                                celebrar: _solved,
                               ),
                             );
                           },
@@ -712,7 +714,8 @@ class _SuccessCard extends StatelessWidget {
     final delta = r?.delta.round() ?? 0;
     final novo = r?.novo.round() ?? RatingService.instance.rating.round();
     final up = delta >= 0;
-    return Card(
+    return EntradaElastica(
+        child: Card(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         child: Column(
@@ -743,22 +746,30 @@ class _SuccessCard extends StatelessWidget {
               runSpacing: 6,
               children: [
                 _StatChip(icon: Icons.timer_outlined, label: _elapsedLabel),
-                _StatChip(
-                  icon: up ? Icons.trending_up : Icons.trending_down,
-                  label: '${up ? '+' : ''}$delta',
-                  color: up ? AppColors.ok : AppColors.danger,
+                ContadorAnimado(
+                  de: 0,
+                  ate: delta,
+                  builder: (_, v) => _StatChip(
+                    icon: up ? Icons.trending_up : Icons.trending_down,
+                    label: '${up ? '+' : ''}$v',
+                    color: up ? AppColors.ok : AppColors.danger,
+                  ),
                 ),
-                _StatChip(
-                  icon: Icons.emoji_events_outlined,
-                  label: '$novo',
-                  color: AppColors.accent,
+                ContadorAnimado(
+                  de: novo - delta,
+                  ate: novo,
+                  builder: (_, v) => _StatChip(
+                    icon: Icons.emoji_events_outlined,
+                    label: '$v',
+                    color: AppColors.accent,
+                  ),
                 ),
               ],
             ),
           ],
         ),
       ),
-    );
+    ));
   }
 }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/rota_suave.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/go_licoes.dart';
@@ -101,7 +102,7 @@ class _GoHomeScreenState extends State<GoHomeScreen>
 
   void _abrirLicao(LicaoGo licao) {
     Navigator.of(context)
-        .push(MaterialPageRoute(
+        .push(rotaSuave(
           builder: (_) => GoTutorialScreen(
             licao: licao,
             onConcluida: () => _marcarConcluida(licao.id),
@@ -114,7 +115,7 @@ class _GoHomeScreenState extends State<GoHomeScreen>
 
   void _abrirJogo() {
     Navigator.of(context)
-        .push(MaterialPageRoute(
+        .push(rotaSuave(
           builder: (_) => GoJogoScreen(
             tamanho: _tamanho,
             contraRival: _contraRival,

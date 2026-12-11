@@ -280,13 +280,55 @@ class CartaoOpcao extends StatelessWidget {
             color: AppColors.surfaceAlt,
             borderRadius: BorderRadius.circular(14),
             clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onTap,
-              child: Padding(padding: padding, child: child),
+            child: Stack(
+              children: [
+                InkWell(
+                  onTap: onTap,
+                  child: Padding(padding: padding, child: child),
+                ),
+                const Positioned.fill(
+                    child: IgnorePointer(child: _BrilhoUmaVez())),
+              ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Faixa de brilho que atravessa o cartão uma única vez ao aparecer.
+class _BrilhoUmaVez extends StatelessWidget {
+  const _BrilhoUmaVez();
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 1500),
+      curve: const Interval(0.4, 1, curve: Curves.easeInOut),
+      builder: (context, t, _) {
+        if (t <= 0 || t >= 1) return const SizedBox.shrink();
+        return FractionalTranslation(
+          translation: Offset(-1.2 + 2.4 * t, 0),
+          child: FractionallySizedBox(
+            widthFactor: 0.45,
+            alignment: Alignment.centerLeft,
+            child: Transform(
+              transform: Matrix4.skewX(-0.35),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: [
+                    Colors.white.withValues(alpha: 0),
+                    Colors.white.withValues(alpha: 0.13),
+                    Colors.white.withValues(alpha: 0),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

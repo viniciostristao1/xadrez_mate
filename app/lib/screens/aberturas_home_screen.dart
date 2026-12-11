@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/rota_suave.dart';
 
 import '../data/aberturas_db.dart';
 import '../models/abertura.dart';
@@ -39,7 +40,7 @@ class _AberturasHomeScreenState extends State<AberturasHomeScreen>
   static String _nAberturas(int n) => n == 1 ? '1 abertura' : '$n aberturas';
 
   void _abrir(Widget tela) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => tela));
+      Navigator.of(context).push(rotaSuave(builder: (_) => tela));
 
   @override
   Widget build(BuildContext context) {

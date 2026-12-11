@@ -73,6 +73,12 @@ class _GoTabuleiroState extends State<GoTabuleiro>
     value: 1,
   );
 
+  late final AnimationController _terr = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 600),
+    value: 1,
+  );
+
   late int _lancesVistos = widget.partida.lances.length;
 
   @override
@@ -85,6 +91,9 @@ class _GoTabuleiroState extends State<GoTabuleiro>
         widget.proibido != null) {
       _erro.forward(from: 0);
     }
+    if (widget.territorio != null && old.territorio == null) {
+      _terr.forward(from: 0);
+    }
     if (widget.pedidosDica != old.pedidosDica && widget.dica != null) {
       _pulso.forward(from: 0);
     }
@@ -95,6 +104,7 @@ class _GoTabuleiroState extends State<GoTabuleiro>
     _entrada.dispose();
     _erro.dispose();
     _pulso.dispose();
+    _terr.dispose();
     super.dispose();
   }
 
@@ -120,6 +130,7 @@ class _GoTabuleiroState extends State<GoTabuleiro>
                 _entrada,
                 _erro,
                 _pulso,
+                _terr,
               ),
             ),
           );
@@ -190,9 +201,10 @@ class _PintorGo extends CustomPainter {
   final Animation<double> entrada;
   final Animation<double> erro;
   final Animation<double> pulso;
+  final Animation<double> animTerr;
 
-  _PintorGo(this.w, this.geo, this.entrada, this.erro, this.pulso)
-      : super(repaint: Listenable.merge([entrada, erro, pulso]));
+  _PintorGo(this.w, this.geo, this.entrada, this.erro, this.pulso, this.animTerr)
+      : super(repaint: Listenable.merge([entrada, erro, pulso, animTerr]));
 
   GoPartida get p => w.partida;
   int get n => p.tamanho;
@@ -234,8 +246,11 @@ class _PintorGo extends CustomPainter {
             : AppColors.goPedraBranca;
         final c = geo.ponto(e.key.x, e.key.y);
         canvas.drawRect(
-          Rect.fromCenter(center: c, width: geo.passo * 0.36, height: geo.passo * 0.36),
-          Paint()..color = cor.withValues(alpha: 0.75),
+          Rect.fromCenter(
+              center: c,
+              width: geo.passo * 0.36 * (0.4 + 0.6 * animTerr.value),
+              height: geo.passo * 0.36 * (0.4 + 0.6 * animTerr.value)),
+          Paint()..color = cor.withValues(alpha: 0.75 * animTerr.value),
         );
       }
     }
@@ -279,7 +294,12 @@ class _PintorGo extends CustomPainter {
     if (ultimo != null && entrada.value < 1) {
       final sumindo = 1 - entrada.value;
       for (final c in ultimo.capturadas) {
-        _pedra(canvas, geo.ponto(c.x, c.y), r, ultimo.cor.oposta, sumindo);
+        _pedra(
+            canvas,
+            geo.ponto(c.x, c.y) - Offset(0, geo.passo * 0.4 * entrada.value),
+            r * (0.6 + 0.4 * sumindo),
+            ultimo.cor.oposta,
+            sumindo);
       }
     }
 

@@ -69,6 +69,21 @@ abstract final class S {
         Idioma.en: 'Piece set',
         Idioma.es: 'Estilo de piezas',
       });
+  static String get efeitos => I18n.t({
+        Idioma.pt: 'Efeitos',
+        Idioma.en: 'Effects',
+        Idioma.es: 'Efectos',
+      });
+  static String get vibracao => I18n.t({
+        Idioma.pt: 'Vibração nos lances',
+        Idioma.en: 'Vibration on moves',
+        Idioma.es: 'Vibración en jugadas',
+      });
+  static String get sons => I18n.t({
+        Idioma.pt: 'Sons dos lances',
+        Idioma.en: 'Move sounds',
+        Idioma.es: 'Sonidos de jugadas',
+      });
   static String get tema => I18n.t({Idioma.pt: 'Tema', Idioma.en: 'Theme', Idioma.es: 'Tema'});
   static String get tabuleiro => I18n.t({
         Idioma.pt: 'Tabuleiro',

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../widgets/celebracao.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../engine/ai.dart';
@@ -743,6 +744,9 @@ class JogoScreenState extends State<JogoScreen> {
                                         OrientacaoPecas.viradas,
                                 semMoldura: _isDoisJogadores &&
                                     _tabuleiroGrande,
+                                celebrar: _fim == FimDeJogo.vitoria ||
+                                    _fim == FimDeJogo.brancasVenceram ||
+                                    _fim == FimDeJogo.pretasVenceram,
                               ),
                             );
                           },
@@ -1223,7 +1227,8 @@ class _ResultCard extends StatelessWidget {
     };
     final infos = precisaoMedia;
     final is2p = modo == ModoJogo.doisJogadores;
-    return Card(
+    return EntradaElastica(
+        child: Card(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         child: Column(
@@ -1313,7 +1318,7 @@ class _ResultCard extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 
