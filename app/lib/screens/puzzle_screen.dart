@@ -389,6 +389,7 @@ class PuzzleScreenState extends State<PuzzleScreen> {
           widget.surpresa
               ? S.mateAleatorio
               : '${S.mateEm(widget.puzzle.mate)} · ${widget.puzzle.levelLabel}',
+          style: const TextStyle(fontWeight: FontWeight.w800),
         ),
         actions: [
           // Cronômetro do problema (roda até concluir; zera no próximo)
@@ -596,7 +597,7 @@ class _HeaderBar extends StatelessWidget {
           S.problemaNum(puzzle.id),
           style: TextStyle(
             color: AppColors.text,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w300,
             fontSize: 18,
           ),
         ),

@@ -310,7 +310,10 @@ class TaticaScreenState extends State<TaticaScreen> {
           icon: const Icon(Icons.arrow_back),
           onPressed: widget.onExit,
         ),
-        title: Text('${_temaLabel()} · ${widget.puzzle.levelLabel}'),
+        title: Text(
+          '${_temaLabel()} · ${widget.puzzle.levelLabel}',
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
         actions: [
           Container(
             margin: const EdgeInsets.only(right: 4),
@@ -527,7 +530,7 @@ class _HeaderBar extends StatelessWidget {
           '${S.problemaNum(puzzle.id)} · ${puzzle.levelLabel}',
           style: TextStyle(
             color: AppColors.text,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w300,
             fontSize: 18,
           ),
         ),
