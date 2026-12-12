@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../widgets/botao_ajuste.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../engine/ai.dart';
@@ -323,7 +324,7 @@ class _JogarHomeScreenState extends State<JogarHomeScreen>
           Row(
             children: [
               Expanded(
-                child: _BotaoAjuste(
+                child: BotaoAjuste(
                   rotulo: S.nivelLabel,
                   valor: S.nivelRival(_nivel),
                   cor: _corNivel(_nivel),
@@ -332,7 +333,7 @@ class _JogarHomeScreenState extends State<JogarHomeScreen>
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: _BotaoAjuste(
+                child: BotaoAjuste(
                   rotulo: S.corLabel,
                   valor: _cor == ChessColor.black ? S.pretas : S.brancas,
                   cor: AppColors.accent,
@@ -383,63 +384,6 @@ class _JogarHomeScreenState extends State<JogarHomeScreen>
           label: Text(S.comecarPartida),
         ),
       ],
-    );
-  }
-}
-
-/// Botão de ajuste: mostra o valor atual (ex.: "Nível  Amador ▾"); tocar abre
-/// a lista para trocar.
-class _BotaoAjuste extends StatelessWidget {
-  final String rotulo;
-  final String valor;
-  final Color cor;
-  final VoidCallback onTap;
-
-  const _BotaoAjuste({
-    required this.rotulo,
-    required this.valor,
-    required this.cor,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surfaceAlt,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(rotulo,
-                        style: TextStyle(color: AppColors.dim, fontSize: 11.5)),
-                    const SizedBox(height: 2),
-                    Text(valor,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            color: cor,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 16)),
-                  ],
-                ),
-              ),
-              Icon(Icons.expand_more, color: AppColors.dim),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

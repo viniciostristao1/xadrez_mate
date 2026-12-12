@@ -5,6 +5,7 @@ import 'package:xadrez_mate/data/go_licoes.dart';
 import 'package:xadrez_mate/screens/go_home_screen.dart';
 import 'package:xadrez_mate/screens/go_jogo_screen.dart';
 import 'package:xadrez_mate/screens/go_tutorial_screen.dart';
+import 'package:xadrez_mate/services/go_partida_service.dart';
 import 'package:xadrez_mate/theme/app_theme.dart';
 import 'package:xadrez_mate/widgets/go_tabuleiro.dart';
 
@@ -190,24 +191,94 @@ void main() {
     expect(find.text('Passar'), findsNothing);
   });
 
-  testWidgets('home: Jogar livre → contra o rival → nível → 9×9 → cor abre a partida',
+  testWidgets('jogar livre: Nova partida começa na hora com nível, tabuleiro e cor',
       (tester) async {
     await pumpTela(tester, const GoHomeScreen());
-
     await tester.tap(find.text('Jogar livre'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Contra o rival'));
+    expect(find.text('Retomar partida'), findsNothing);
+    expect(find.text('Nível'), findsOneWidget);
+    expect(find.text('Tabuleiro'), findsOneWidget);
+    expect(find.text('Jogar de'), findsOneWidget);
+
+    // troca o nível para Avançado e o tabuleiro para 13×13
+    await tester.tap(find.text('Nível'));
     await tester.pumpAndSettle();
-    // o nível aparece entre "Com quem" e o tabuleiro
-    expect(find.text('Qual nível do rival?'), findsOneWidget);
     await tester.tap(find.text('Avançado'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('9×9'));
+    await tester.tap(find.text('Tabuleiro'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Pretas'));
+    await tester.tap(find.text('13×13'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Contra o rival · Avançado · 13×13'), findsOneWidget);
+
+    await tester.tap(find.text('Nova partida'));
+    await tester.pumpAndSettle();
+    expect(find.text('Go 13×13'), findsOneWidget);
+    expect(find.text('Sua vez (pretas)'), findsOneWidget);
+  });
+
+  testWidgets('partida em andamento é salva e aparece como Retomar partida',
+      (tester) async {
+    await pumpTela(tester, const GoHomeScreen());
+    await tester.tap(find.text('Jogar livre'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nova partida'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(pontoNaTela(tester, 4, 4, 9));
+    await tester.pump(const Duration(seconds: 2)); // o rival responde
     await tester.pumpAndSettle();
 
+    final salva = await GoPartidaService.carregar();
+    expect(salva, isNotNull);
+    expect((salva!['lances'] as List).length, 2);
+
+    // sai da partida: o início oferece retomar
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Retomar partida'), findsOneWidget);
+    expect(find.textContaining('Iniciante · Pretas · 9×9 · 2 lances'), findsOneWidget);
+
+    await tester.tap(find.text('Retomar partida'));
+    await tester.pumpAndSettle();
     expect(find.text('Go 9×9'), findsOneWidget);
+    expect(find.text('Sua vez (pretas)'), findsOneWidget);
+    expect((await GoPartidaService.carregar())!['lances'], hasLength(2));
+  });
+
+  testWidgets('Nova partida com uma salva pede confirmação',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'go_partida_salva':
+          '{"v":1,"rival":true,"tamanho":9,"nivel":2,"cor":"preto","lances":[[4,4],[3,3]]}',
+    });
+    await pumpTela(tester, const GoHomeScreen());
+    await tester.tap(find.text('Jogar livre'));
+    await tester.pumpAndSettle();
+    expect(find.text('Retomar partida'), findsOneWidget);
+    await tester.tap(find.text('Nova partida'));
+    await tester.pumpAndSettle();
+    expect(find.text('Descartar a partida em andamento?'), findsOneWidget);
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Go 9×9'), findsNothing);
+
+    await tester.tap(find.text('Nova partida'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(
+        of: find.byType(AlertDialog), matching: find.text('Nova partida')));
+    await tester.pumpAndSettle();
+    expect(find.text('Go 9×9'), findsOneWidget);
+    expect(await GoPartidaService.carregar(), isNull);
+  });
+
+  testWidgets('partida terminada (dois passes) não fica salva', (tester) async {
+    await pumpTela(tester, GoJogoScreen(tamanho: 9));
+    await tester.tap(find.byTooltip('Passar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Passar'));
+    await tester.pumpAndSettle();
+    expect(await GoPartidaService.carregar(), isNull);
   });
 
   testWidgets('vindo da home, voltar na 1ª tela volta à home (sem a pergunta de modo)',

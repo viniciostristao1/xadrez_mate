@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../engine/go.dart';
 import '../engine/go_ia.dart';
+import '../services/go_partida_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/go_botoes.dart';
 import '../widgets/go_tabuleiro.dart';
@@ -28,6 +29,9 @@ class GoJogoScreen extends StatefulWidget {
   /// Nível do rival: 1 Iniciante, 2 Intermediário, 3 Avançado.
   final int nivelRival;
 
+  /// Partida salva (de [GoPartidaService]) para continuar de onde parou.
+  final Map<String, dynamic>? retomar;
+
   const GoJogoScreen({
     super.key,
     required this.tamanho,
@@ -35,6 +39,7 @@ class GoJogoScreen extends StatefulWidget {
     this.corHumana = CorGo.preto,
     this.sementeRival,
     this.nivelRival = 1,
+    this.retomar,
   });
 
   @override
@@ -59,6 +64,7 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
   @override
   void initState() {
     super.initState();
+    _restaurar();
     // Se o humano joga de brancas, o rival (pretas) abre a partida.
     if (_vezDoRival) _agendarRival();
   }
@@ -67,6 +73,43 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
   void dispose() {
     _timer?.cancel();
     super.dispose();
+  }
+
+  /// Refaz os lances da partida salva (inválidos são ignorados).
+  void _restaurar() {
+    final l = widget.retomar?['lances'];
+    if (l is! List) return;
+    try {
+      for (final e in l) {
+        if (_partida.encerrada) break;
+        if (e == null) {
+          _partida.passar();
+        } else {
+          _partida.jogar((e as List)[0] as int, e[1] as int);
+        }
+      }
+    } catch (_) {
+      // salva corrompida: segue com o que deu para refazer
+    }
+  }
+
+  /// Guarda a partida (só os lances). Partida vazia ou encerrada não fica salva.
+  void _persistir() {
+    if (_partida.encerrada || _partida.lances.isEmpty) {
+      GoPartidaService.apagar();
+      return;
+    }
+    GoPartidaService.salvar({
+      'v': 1,
+      'rival': widget.contraRival,
+      'tamanho': widget.tamanho,
+      'nivel': widget.nivelRival,
+      'cor': widget.corHumana.name,
+      'lances': [
+        for (final l in _partida.lances)
+          l.ponto == null ? null : [l.ponto!.x, l.ponto!.y],
+      ],
+    });
   }
 
   /// Agenda o lance do rival (sem setState: quem chama já está num setState
@@ -94,6 +137,7 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
       _avisoErro = false;
       _proibido = null;
     });
+    _persistir();
   }
 
   void _tocar(PontoGo p) {
@@ -120,6 +164,7 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
               : 'Você capturou $n pedras.';
       if (widget.contraRival) _agendarRival();
     });
+    _persistir();
   }
 
   void _passar() {
@@ -131,6 +176,7 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
       _aviso = _partida.encerrada ? null : 'Você passou.';
       if (widget.contraRival) _agendarRival();
     });
+    _persistir();
   }
 
   /// Há um lance do humano para desfazer? (contra o rival, o rival não "desfaz
@@ -158,6 +204,7 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
       _aviso = null;
       _proibido = null;
     });
+    _persistir();
   }
 
   void _novaPartida() {
@@ -169,6 +216,7 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
       _proibido = null;
       if (_vezDoRival) _agendarRival();
     });
+    GoPartidaService.apagar();
   }
 
   String get _titulo => 'Go ${widget.tamanho}×${widget.tamanho}';
