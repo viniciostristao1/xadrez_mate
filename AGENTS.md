@@ -100,7 +100,8 @@ Não se aplica (sem backend, sem contrato com outra IA/serviço). O app é offli
 
 ## 7. Estado atual (conferido em 2026-12-07)
 
-- **Versão:** `0.35.0+48` no `pubspec.yaml` = release *Latest* `v0.35.0` (2026-12-12; link fixo). Repositório PÚBLICO.
+- **Versão:** `0.35.1+49` no `pubspec.yaml` = release *Latest* `v0.35.1` (2026-12-12; link fixo). Repositório PÚBLICO.
+- **Publicado na v0.35.1:** removido o brilho que passava nos cartões de opção (pedido do dono; não reintroduzir).
 - **Publicado na v0.35.0:** botões **Refazer lance** e **lâmpada de dica** (melhor lance do Mestre, só fora do 2P) na partida; seleção de peça em azul (`select` das paletas). Testes novos em `jogo_test.dart`.
 - **Publicado na v0.34.0:** animações no app todo (`ChessBoard` stateful com deslize/captura/xeque, `widgets/celebracao.dart`, `rota_suave.dart`, `services/feedback_service.dart` com vibração e sons opcionais, `audioplayers`, `assets/sons/`). Teste novo `animacoes_tabuleiro_test.dart`. Detalhes e o que ficou de fora em `APRENDIZADOS.md`.
 - **Publicado na v0.33.0:** em **Aberturas** saiu a opção **Fundamentos** (a pergunta "O que você quer estudar?" foi junto, pois ficaria com uma opção só): a tela começa em "Qual tipo de abertura?" (`aberturas_home_screen.dart`). `aberturas_fundamentos_screen.dart` foi removido.

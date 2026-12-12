@@ -1,5 +1,8 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.35.1 (2026-12-12)
+- 🧹 **Sem o brilho nos botões de opções:** o reflexo que atravessava os cartões ao aparecer foi removido.
+
 ## v0.35.0 (2026-12-12)
 - ↪️ **Refazer lance:** novo botão ao lado do Voltar. Se você voltou e se arrependeu, ele traz de volta o que foi desfeito (some quando você joga um lance novo).
 - 💡 **Lâmpada de dica:** mostra, com uma seta, o melhor lance que o jogo conhece (nível Mestre). Não aparece no modo dois jogadores.

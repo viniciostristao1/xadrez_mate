@@ -1,5 +1,9 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-12 — v0.35.1
+
+- O brilho de uma passada (`_BrilhoUmaVez` em `CartaoOpcao`, v0.34.0) foi removido a pedido do dono. Não reintroduzir efeito de brilho/shimmer nos cartões de opção.
+
 ## 2026-12-12 — v0.35.0 (refazer, dica, seleção azul)
 
 - **Refazer:** `_voltarLance` empilha um `_Refazer` (snapshot, FEN depois, SANs e notas desfeitos, último lance, fim) antes de restaurar. `_refazerLance` reaplica; se a vez ficou do rival, chama `_rivalMove`. `_userPlay` e `_resetState` limpam a pilha.
