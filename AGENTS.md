@@ -100,7 +100,8 @@ Não se aplica (sem backend, sem contrato com outra IA/serviço). O app é offli
 
 ## 7. Estado atual (conferido em 2026-12-07)
 
-- **Versão:** `0.37.0+51` no `pubspec.yaml` = release *Latest* `v0.37.0` (2026-12-12; link fixo). Repositório PÚBLICO.
+- **Versão:** `0.37.1+52` no `pubspec.yaml` = release *Latest* `v0.37.1` (2026-12-12; link fixo). Repositório PÚBLICO.
+- **Publicado na v0.37.1:** tipografia do cabeçalho dos problemas (categoria w800, subtítulo w300).
 - **Publicado na v0.37.0:** Go com Retomar partida / Nova partida e botões de nível, tabuleiro e cor (`GoPartidaService`).
 - **Publicado na v0.36.0:** **Retomar partida** (uma partida salva em `PartidaService`) e tela Jogar com Retomar/Nova partida + botões de nível e cor que lembram o último jogo (substituiu as perguntas com quem → nível → cor). Ver `APRENDIZADOS.md`.
 - **Publicado na v0.35.1:** removido o brilho que passava nos cartões de opção (pedido do dono; não reintroduzir).

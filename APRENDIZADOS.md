@@ -1,5 +1,9 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-12 — v0.37.1 (tipografia do cabeçalho)
+
+- AppBar do problema/tática em `FontWeight.w800`; o subtítulo "Problema N · nível" em `w300`. Os 6 layouts de cabeçalho (galeria A–F) seguem em aberto: o usuário ainda não escolheu.
+
 ## 2026-12-12 — v0.37.0 (Go: retomar partida)
 
 - `services/go_partida_service.dart` guarda a partida de Go como LISTA DE LANCES (`[x,y]`/`null`=passe) em `go_partida_salva`; `GoJogoScreen(retomar:)` refaz os lances no motor. Partida vazia/encerrada apaga. Escolhas: `go_ultimo_nivel/tamanho/cor`.

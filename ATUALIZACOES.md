@@ -1,5 +1,8 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.37.1 (2026-12-12)
+- 🔤 **Cabeçalho do problema:** o título da categoria (ex.: "Sacrifício · Médio") ficou em **negrito forte**, e "Problema 226 · Médio" ficou em **fonte fina**, sem negrito.
+
 ## v0.37.0 (2026-12-12)
 - ▶️ **Go com o mesmo início do xadrez:** em **Jogar livre** aparece **Retomar partida** (se você saiu no meio de um jogo; vale para o rival e para dois jogadores) e **Nova partida**, que começa na hora com o último nível, tabuleiro e cor.
 - 🎚️ Botões **Nível**, **Jogar de** e **Tabuleiro** mostram o valor atual; tocar abre a lista para trocar (fica lembrado). Se já há partida salva, Nova partida pede confirmação antes de descartá-la.
