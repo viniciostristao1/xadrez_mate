@@ -1,5 +1,10 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.35.0 (2026-12-12)
+- ↪️ **Refazer lance:** novo botão ao lado do Voltar. Se você voltou e se arrependeu, ele traz de volta o que foi desfeito (some quando você joga um lance novo).
+- 💡 **Lâmpada de dica:** mostra, com uma seta, o melhor lance que o jogo conhece (nível Mestre). Não aparece no modo dois jogadores.
+- 🔵 **Seleção em azul:** a peça selecionada agora fica numa casa azul forte, no lugar do amarelo fraco.
+
 ## v0.34.0 (2026-12-11)
 - ✨ **Animações por todo o app:** as peças deslizam de uma casa à outra; a capturada encolhe e some; a peça selecionada sobe e os pontos de lance legal surgem em cascata; o rei em xeque pulsa e o rei em mate "cai". Ao acertar um problema ou vencer, anel verde e confete; o cartão de resultado entra com mola e o rating **conta** até o novo valor (o gráfico se desenha da esquerda para a direita). Telas trocam com fade + subida leve, os cartões ganham um brilho ao aparecer, a dica vira uma **seta desenhada** e as aberturas têm **"Ver a linha"** (a linha toca sozinha). No Go, pedras capturadas flutuam ao sumir e o território surge suavemente.
 - 📳 **Vibração e sons** nos lances (Configurações → Efeitos): vibração ligada, **sons desligados** por padrão.

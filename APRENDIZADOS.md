@@ -1,5 +1,11 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-12 — v0.35.0 (refazer, dica, seleção azul)
+
+- **Refazer:** `_voltarLance` empilha um `_Refazer` (snapshot, FEN depois, SANs e notas desfeitos, último lance, fim) antes de restaurar. `_refazerLance` reaplica; se a vez ficou do rival, chama `_rivalMove`. `_userPlay` e `_resetState` limpam a pilha.
+- **Dica:** `MiniEngine.chooseMove(level: niveisDoRival)` (Mestre, margem 0 = determinístico) alimenta `hintFrom/hintTo` do `ChessBoard` (seta + casas âmbar). Não altera a nota de precisão. Só fora do 2P.
+- **Cor:** `select` = `0xFF3D8BFF` em todas as paletas e no tabuleiro Lichess (também vale para o contorno de liberdades do Go). Cinco botões redondos (54 px) cabem em 360×640.
+
 ## 2026-12-11 — v0.34.0 (animações)
 
 - **Board muda no lugar:** o pai faz `_board.makeMove` no mesmo objeto, então o `ChessBoard` (agora `StatefulWidget`) guarda uma **foto** das 64 casas e compara no `didUpdateWidget`. Casas que apareceram ↔ vagaram com a mesma peça viram deslize (`lastFrom/lastTo` desempatam e cobrem promoção); peça que sumiu vira "fantasma" (captura/en passant). Mais de 6 casas mudando (problema novo) = sem animação. Desfazer anima ao contrário pelo mesmo caminho.
