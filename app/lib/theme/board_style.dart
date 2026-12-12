@@ -28,7 +28,7 @@ class BoardStyle {
     nome: 'Lichess (marrom)',
     lightSquare: Color(0xFFF0D9B5),
     darkSquare: Color(0xFFB58863),
-    select: Color(0xFFFFE08A),
+    select: Color(0xFF3D8BFF),
   );
 
   /// Todos os estilos disponíveis (a ordem é a ordem do seletor).

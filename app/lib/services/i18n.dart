@@ -313,6 +313,16 @@ abstract final class S {
         Idioma.en: 'Opponent thinking…',
         Idioma.es: 'Rival pensando…',
       });
+  static String get refazLance => I18n.t({
+        Idioma.pt: 'Refazer lance',
+        Idioma.en: 'Redo move',
+        Idioma.es: 'Rehacer jugada',
+      });
+  static String get dicaMelhorLance => I18n.t({
+        Idioma.pt: 'Dica: melhor lance',
+        Idioma.en: 'Hint: best move',
+        Idioma.es: 'Pista: mejor jugada',
+      });
   static String get voltaLance => I18n.t({
         Idioma.pt: 'Voltar lance',
         Idioma.en: 'Undo move',

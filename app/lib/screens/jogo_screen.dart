@@ -127,6 +127,13 @@ class JogoScreenState extends State<JogoScreen> {
   final List<({String fen, int sanCount, int? lastFrom, int? lastTo})>
       _snapshots = [];
 
+  // Estados desfeitos, para o botão "Refazer lance".
+  final List<_Refazer> _refazer = [];
+
+  // Dica ativa (melhor lance do nível Mestre).
+  int? _dicaFrom;
+  int? _dicaTo;
+
   bool _thinking = false;
   int _generation = 0;
   FimDeJogo? _fim;
@@ -254,6 +261,9 @@ class JogoScreenState extends State<JogoScreen> {
     _sanMoves.clear();
     _historico.clear();
     _snapshots.clear();
+    _refazer.clear();
+    _dicaFrom = null;
+    _dicaTo = null;
     _elapsed = 0;
     _paused = false;
     _fim = null;
@@ -455,6 +465,9 @@ class JogoScreenState extends State<JogoScreen> {
   /// Jogada do jogador: mede a precisão, aplica e chama o rival.
   /// No modo dois jogadores: jogo livre, sem análise nem rival.
   void _userPlay(Move move) {
+    _refazer.clear();
+    _dicaFrom = null;
+    _dicaTo = null;
     final snapshot = (
       fen: _board.fen,
       sanCount: _sanMoves.length,
@@ -519,7 +532,20 @@ class JogoScreenState extends State<JogoScreen> {
     if (_snapshots.isEmpty) return;
     final snapshot = _snapshots.removeLast();
     _generation++; // cancela a resposta pendente do rival
+    _refazer.add(_Refazer(
+      snapshot: snapshot,
+      fenDepois: _board.fen,
+      sans: _sanMoves.sublist(snapshot.sanCount),
+      infos: _historico.sublist(snapshot.sanCount),
+      lastFrom: _lastFrom,
+      lastTo: _lastTo,
+      fim: _fim,
+      fimMotivo: _fimMotivo,
+      ultimaInfo: _ultimaInfo,
+    ));
     setState(() {
+      _dicaFrom = null;
+      _dicaTo = null;
       _board = Board.fen(snapshot.fen);
       while (_sanMoves.length > snapshot.sanCount) {
         _sanMoves.removeLast();
@@ -535,6 +561,47 @@ class JogoScreenState extends State<JogoScreen> {
       _thinking = false; // o ponto de retorno é sempre da vez do jogador
     });
     if (!_paused) _startTimer();
+  }
+
+  /// Refaz o último estado desfeito por "Voltar lance".
+  void _refazerLance() {
+    if (_refazer.isEmpty) return;
+    final r = _refazer.removeLast();
+    _generation++;
+    setState(() {
+      _snapshots.add(r.snapshot);
+      _board = Board.fen(r.fenDepois);
+      _sanMoves.addAll(r.sans);
+      _historico.addAll(r.infos);
+      _lastFrom = r.lastFrom;
+      _lastTo = r.lastTo;
+      _fim = r.fim;
+      _fimMotivo = r.fimMotivo;
+      _ultimaInfo = r.ultimaInfo;
+      _selected = null;
+      _targets = {};
+      _dicaFrom = null;
+      _dicaTo = null;
+      _thinking = false;
+    });
+    if (_fim != null) _timer?.cancel();
+    // Se o estado refeito era o do meio da resposta do rival, ele responde.
+    if (_fim == null && !_isDoisJogadores && _board.turn != widget.userColor) {
+      _rivalMove();
+    }
+  }
+
+  /// Lâmpada: mostra o melhor lance que o motor conhece (nível Mestre).
+  void _dica() {
+    if (!_minhaVez || _fim != null || _isDoisJogadores) return;
+    final m = MiniEngine.chooseMove(_board, level: MiniEngine.niveisDoRival);
+    if (m == null) return;
+    setState(() {
+      _selected = null;
+      _targets = {};
+      _dicaFrom = m.from;
+      _dicaTo = m.to;
+    });
   }
 
   void _applyMove(Move m, [_LanceInfo? info]) {
@@ -739,6 +806,8 @@ class JogoScreenState extends State<JogoScreen> {
                                 lastTo: _lastTo,
                                 pieceStyle: widget.pieceStyle,
                                 onSquareTap: _onSquareTap,
+                                hintFrom: _dicaFrom,
+                                hintTo: _dicaTo,
                                 virarPretas: _isDoisJogadores &&
                                     _orientacao ==
                                         OrientacaoPecas.viradas,
@@ -771,14 +840,35 @@ class JogoScreenState extends State<JogoScreen> {
                       enabled: _snapshots.isNotEmpty,
                       onTap: _voltarLance,
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 10),
+                    _RoundIconButton(
+                      icon: Icons.redo,
+                      tooltip: S.refazLance,
+                      color:
+                          _refazer.isEmpty ? AppColors.faint : AppColors.text,
+                      enabled: _refazer.isNotEmpty,
+                      onTap: _refazerLance,
+                    ),
+                    if (!_isDoisJogadores) ...[
+                      const SizedBox(width: 10),
+                      _RoundIconButton(
+                        icon: Icons.lightbulb_outline,
+                        tooltip: S.dicaMelhorLance,
+                        color: _minhaVez && _fim == null
+                            ? AppColors.accent
+                            : AppColors.faint,
+                        enabled: _minhaVez && _fim == null,
+                        onTap: _dica,
+                      ),
+                    ],
+                    const SizedBox(width: 10),
                     _RoundIconButton(
                       icon: _paused ? Icons.play_arrow : Icons.pause,
                       tooltip: _paused ? S.retomar : S.pausar,
                       color: _paused ? AppColors.dim : AppColors.text,
                       onTap: _togglePause,
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 10),
                     _RoundIconButton(
                       icon: Icons.refresh,
                       tooltip: S.novaPartida,
@@ -1363,6 +1453,30 @@ class _StatChip extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Estado guardado ao desfazer, para o "Refazer lance".
+class _Refazer {
+  final ({String fen, int sanCount, int? lastFrom, int? lastTo}) snapshot;
+  final String fenDepois;
+  final List<String> sans;
+  final List<_LanceInfo?> infos;
+  final int? lastFrom;
+  final int? lastTo;
+  final FimDeJogo? fim;
+  final String? fimMotivo;
+  final _LanceInfo? ultimaInfo;
+  const _Refazer({
+    required this.snapshot,
+    required this.fenDepois,
+    required this.sans,
+    required this.infos,
+    required this.lastFrom,
+    required this.lastTo,
+    required this.fim,
+    required this.fimMotivo,
+    required this.ultimaInfo,
+  });
 }
 
 class _RoundIconButton extends StatelessWidget {

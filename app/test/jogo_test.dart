@@ -137,6 +137,62 @@ void main() {
     expect(screen.testBoard.turn, ChessColor.white);
   });
 
+  testWidgets('refazer lance restaura o que "voltar" desfez', (tester) async {
+    await pumpJogo(tester);
+    final screen = screenOf(tester);
+    await tapSq(tester, 'e2', ChessColor.white);
+    await tester.pump();
+    await tapSq(tester, 'e4', ChessColor.white);
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pumpAndSettle();
+    final fenDepois = screen.testBoard.fen;
+    final sans = List<String>.from(screen.testSanMoves);
+    expect(sans.length, 2);
+
+    // Refazer começa desligado.
+    await tester.tap(find.byTooltip(S.refazLance));
+    await tester.pumpAndSettle();
+    expect(screen.testSanMoves.length, 2);
+
+    await tester.tap(find.byTooltip(S.voltaLance));
+    await tester.pumpAndSettle();
+    expect(screen.testSanMoves, isEmpty);
+
+    await tester.tap(find.byTooltip(S.refazLance));
+    await tester.pumpAndSettle();
+    expect(screen.testBoard.fen, fenDepois);
+    expect(screen.testSanMoves, sans);
+    expect(screen.testSnapshots, 1);
+
+    // Um lance novo depois de voltar apaga o "refazer".
+    await tester.tap(find.byTooltip(S.voltaLance));
+    await tester.pumpAndSettle();
+    await tapSq(tester, 'd2', ChessColor.white);
+    await tester.pump();
+    await tapSq(tester, 'd4', ChessColor.white);
+    await tester.pumpAndSettle();
+    final antes = screen.testSanMoves.length;
+    await tester.tap(find.byTooltip(S.refazLance));
+    await tester.pumpAndSettle();
+    expect(screen.testSanMoves.length, antes);
+  });
+
+  testWidgets('lâmpada mostra o melhor lance (seta) e some ao jogar',
+      (tester) async {
+    await pumpJogo(tester);
+    await tester.tap(find.byTooltip(S.dicaMelhorLance));
+    await tester.pump();
+    final board = tester.widget<ChessBoard>(find.byType(ChessBoard));
+    expect(board.hintFrom, isNotNull);
+    expect(board.hintTo, isNotNull);
+    await tapSq(tester, 'e2', ChessColor.white);
+    await tester.pump();
+    await tapSq(tester, 'e4', ChessColor.white);
+    await tester.pumpAndSettle();
+    final depois = tester.widget<ChessBoard>(find.byType(ChessBoard));
+    expect(depois.hintFrom, isNull);
+  });
+
   testWidgets('pausar e retomar o cronômetro', (tester) async {
     await pumpJogo(tester);
     final screen = screenOf(tester);
