@@ -113,6 +113,7 @@ class _MateflowAppState extends State<MateflowApp> {
       builder: (_) => JogarHomeScreen(
         onStart: _startJogo,
         onStartDoisJogadores: _startJogo2P,
+        onRetomar: _retomarJogo,
       ),
     ));
   }
@@ -121,8 +122,30 @@ class _MateflowAppState extends State<MateflowApp> {
   void _irParaInicio() =>
       _navKey.currentState!.popUntil((route) => route.isFirst);
 
-  void _startJogo(int level, ChessColor cor) {
-    _navKey.currentState!.push(rotaSuave(
+  /// Retoma a partida salva (contra o rival ou dois jogadores).
+  Future<void> _retomarJogo(Map<String, dynamic> m) {
+    final doisJog = m['modo'] == ModoJogo.doisJogadores.name;
+    return _navKey.currentState!.push(rotaSuave(
+      builder: (_) => JogoScreen(
+        pieceStyle: _pieceStyle,
+        level: (m['level'] as num?)?.toInt() ?? 1,
+        userColor:
+            m['cor'] == 'black' ? ChessColor.black : ChessColor.white,
+        modo: doisJog ? ModoJogo.doisJogadores : ModoJogo.contraRival,
+        orientacao: m['orientacao'] == OrientacaoPecas.viradas.name
+            ? OrientacaoPecas.viradas
+            : OrientacaoPecas.comoEsta,
+        tabuleiroGrande: m['grande'] == true,
+        retomar: m,
+        onExit: () => _navKey.currentState!.pop(),
+        onHome: _irParaInicio,
+        onConfig: doisJog ? null : _abrirConfig,
+      ),
+    ));
+  }
+
+  Future<void> _startJogo(int level, ChessColor cor) {
+    return _navKey.currentState!.push(rotaSuave(
       builder: (_) => JogoScreen(
         pieceStyle: _pieceStyle,
         level: level,
@@ -134,8 +157,8 @@ class _MateflowAppState extends State<MateflowApp> {
     ));
   }
 
-  void _startJogo2P(OrientacaoPecas orientacao, bool tabuleiroGrande) {
-    _navKey.currentState!.push(rotaSuave(
+  Future<void> _startJogo2P(OrientacaoPecas orientacao, bool tabuleiroGrande) {
+    return _navKey.currentState!.push(rotaSuave(
       builder: (_) => JogoScreen(
         pieceStyle: _pieceStyle,
         level: 1,

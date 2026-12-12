@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:xadrez_mate/engine/chess.dart';
 import 'package:xadrez_mate/services/i18n.dart';
+import 'package:xadrez_mate/services/partida_service.dart';
 import 'package:xadrez_mate/screens/jogar_home_screen.dart';
 import 'package:xadrez_mate/screens/jogo_screen.dart';
 import 'package:xadrez_mate/theme/app_theme.dart';
@@ -59,7 +60,7 @@ void main() {
   JogoScreenState screenOf(WidgetTester tester) =>
       tester.state<JogoScreenState>(find.byType(JogoScreen));
 
-  testWidgets('tela Jogar: escolhe rival, nível e cor (nessa ordem) e inicia',
+  testWidgets('tela Jogar: botão de nível + Nova partida inicia com a escolha',
       (tester) async {
     tester.view.physicalSize = const Size(800, 1400);
     tester.view.devicePixelRatio = 1.0;
@@ -78,17 +79,74 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    // uma pergunta por vez: com quem -> nível -> cor (a cor inicia a partida)
-    await tester.tap(find.text('Contra o rival'));
+    await tester.tap(find.text(S.nivelLabel));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mestre'));
     await tester.pumpAndSettle();
-    expect(nivel, isNull, reason: 'só inicia depois da cor');
-    await tester.tap(find.text('Pretas'));
+    await tester.tap(find.text(S.corLabel));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pretas').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.novaPartida));
     await tester.pumpAndSettle();
 
     expect(nivel, 5);
     expect(cor, ChessColor.black);
+  });
+
+  testWidgets('partida é salva a cada lance e a retomada restaura tudo',
+      (tester) async {
+    await pumpJogo(tester);
+    final screen = screenOf(tester);
+    await tapSq(tester, 'e2', ChessColor.white);
+    await tester.pump();
+    await tapSq(tester, 'e4', ChessColor.white);
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pumpAndSettle();
+    expect(screen.testSanMoves.length, 2);
+
+    final salva = await PartidaService.carregar();
+    expect(salva, isNotNull);
+    expect((salva!['sans'] as List).length, 2);
+    expect(salva['fen'], screen.testBoard.fen);
+    final fen = screen.testBoard.fen;
+    final sans = List<String>.from(screen.testSanMoves);
+
+    // Nova tela (como ao reabrir o app) com a partida salva.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.dark,
+      home: JogoScreen(
+        pieceStyle: PieceStyle.leipzig,
+        level: 5,
+        userColor: ChessColor.white,
+        onExit: () {},
+        analysisDepth: 1,
+        rivalDelay: const Duration(milliseconds: 10),
+        retomar: salva,
+      ),
+    ));
+    await tester.pumpAndSettle();
+    final nova = screenOf(tester);
+    expect(nova.testBoard.fen, fen);
+    expect(nova.testSanMoves, sans);
+    expect(nova.testSnapshots, 1);
+    // voltar lance ainda funciona na partida retomada
+    await tester.tap(find.byTooltip(S.voltaLance));
+    await tester.pumpAndSettle();
+    expect(nova.testBoard.fen, Board.fenInicial);
+  });
+
+  testWidgets('nova partida apaga a salva', (tester) async {
+    await pumpJogo(tester);
+    await tapSq(tester, 'e2', ChessColor.white);
+    await tester.pump();
+    await tapSq(tester, 'e4', ChessColor.white);
+    await tester.pumpAndSettle();
+    expect(await PartidaService.carregar(), isNotNull);
+    await tester.tap(find.byTooltip(S.novaPartida));
+    await tester.pumpAndSettle();
+    expect(await PartidaService.carregar(), isNull);
   });
 
   testWidgets('com brancas: nota de precisão e resposta do rival',

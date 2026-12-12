@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../engine/ai.dart';
 import '../engine/chess.dart';
 import '../services/i18n.dart';
+import '../services/partida_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/chess_board.dart';
 import '../widgets/opcoes_2p.dart';
@@ -81,6 +82,9 @@ class JogoScreen extends StatefulWidget {
   /// "Tempo de pensar" do rival antes de responder.
   final Duration rivalDelay;
 
+  /// Partida salva a retomar (mapa de `PartidaService`); null = partida nova.
+  final Map<String, dynamic>? retomar;
+
   const JogoScreen({
     super.key,
     required this.pieceStyle,
@@ -94,6 +98,7 @@ class JogoScreen extends StatefulWidget {
     this.tabuleiroGrande = false,
     this.fenInicial = Board.fenInicial,
     this.analysisDepth = 3,
+    this.retomar,
     this.rivalDelay = const Duration(milliseconds: 450),
   });
 
@@ -218,6 +223,7 @@ class JogoScreenState extends State<JogoScreen> {
     _orientacao = widget.orientacao;
     _tabuleiroGrande = widget.tabuleiroGrande;
     _resetState();
+    if (widget.retomar != null) _restaurar(widget.retomar!);
     _startTimer();
     // Posição inicial já terminal (testes/posições): encerra na hora.
     final resultado = _verificarFim();
@@ -248,7 +254,84 @@ class JogoScreenState extends State<JogoScreen> {
   void dispose() {
     _timer?.cancel();
     _generation++;
+    _persistir(); // guarda também o cronômetro
     super.dispose();
+  }
+
+  // ------------------------------------------------------------------
+  // Partida em andamento (retomar)
+  // ------------------------------------------------------------------
+
+  /// Guarda a partida se há lances e ela não acabou; senão apaga a salva.
+  /// Só a partida padrão é guardada (não as posições de teste).
+  void _persistir() {
+    if (widget.fenInicial != Board.fenInicial) return;
+    if (_fim != null || _sanMoves.isEmpty) {
+      PartidaService.apagar();
+      return;
+    }
+    PartidaService.salvar({
+      'v': 1,
+      'modo': widget.modo.name,
+      'level': widget.level,
+      'cor': widget.userColor.name,
+      'orientacao': _orientacao.name,
+      'grande': _tabuleiroGrande,
+      'fen': _board.fen,
+      'sans': _sanMoves,
+      'infos': [
+        for (final i in _historico)
+          i == null
+              ? null
+              : {'q': i.quality.name, 'a': i.accuracy, 'b': i.bestSan},
+      ],
+      'snaps': [
+        for (final p in _snapshots)
+          {'fen': p.fen, 'n': p.sanCount, 'lf': p.lastFrom, 'lt': p.lastTo},
+      ],
+      'lf': _lastFrom,
+      'lt': _lastTo,
+      'elapsed': _elapsed,
+    });
+  }
+
+  /// Recarrega o estado salvo por [_persistir] (depois de [_resetState]).
+  void _restaurar(Map<String, dynamic> m) {
+    try {
+      _board = Board.fen(m['fen'] as String);
+      _sanMoves
+        ..clear()
+        ..addAll((m['sans'] as List).cast<String>());
+      _historico
+        ..clear()
+        ..addAll([
+          for (final i in (m['infos'] as List))
+            i == null
+                ? null
+                : _LanceInfo(
+                    quality: MoveQuality.values.byName(i['q'] as String),
+                    accuracy: (i['a'] as num).toDouble(),
+                    bestSan: i['b'] as String?,
+                  ),
+        ]);
+      _snapshots
+        ..clear()
+        ..addAll([
+          for (final p in (m['snaps'] as List))
+            (
+              fen: p['fen'] as String,
+              sanCount: p['n'] as int,
+              lastFrom: p['lf'] as int?,
+              lastTo: p['lt'] as int?,
+            ),
+        ]);
+      _lastFrom = m['lf'] as int?;
+      _lastTo = m['lt'] as int?;
+      _elapsed = (m['elapsed'] as num?)?.toInt() ?? 0;
+      _thinking = !_isDoisJogadores && _board.turn != widget.userColor;
+    } catch (_) {
+      _resetState(); // salva corrompida: começa do zero
+    }
   }
 
   void _resetState() {
@@ -274,6 +357,7 @@ class JogoScreenState extends State<JogoScreen> {
 
   void _reset() {
     setState(_resetState);
+    PartidaService.apagar();
     _startTimer();
     _checkEnd();
     if (_fim == null && _thinking) _rivalMove();
@@ -294,6 +378,7 @@ class JogoScreenState extends State<JogoScreen> {
   void _togglePause() {
     if (_fim != null) return;
     setState(() => _paused = !_paused);
+    _persistir();
     if (_paused) {
       _timer?.cancel();
     } else {
@@ -560,6 +645,7 @@ class JogoScreenState extends State<JogoScreen> {
       _targets = {};
       _thinking = false; // o ponto de retorno é sempre da vez do jogador
     });
+    _persistir();
     if (!_paused) _startTimer();
   }
 
@@ -585,6 +671,7 @@ class JogoScreenState extends State<JogoScreen> {
       _thinking = false;
     });
     if (_fim != null) _timer?.cancel();
+    _persistir();
     // Se o estado refeito era o do meio da resposta do rival, ele responde.
     if (_fim == null && !_isDoisJogadores && _board.turn != widget.userColor) {
       _rivalMove();
@@ -644,12 +731,16 @@ class JogoScreenState extends State<JogoScreen> {
 
   void _checkEnd() {
     final resultado = _verificarFim();
-    if (resultado == null) return;
+    if (resultado == null) {
+      _persistir();
+      return;
+    }
     _timer?.cancel();
     setState(() {
       _fim = resultado.fim;
       _fimMotivo = resultado.motivo;
     });
+    _persistir(); // partida acabada: apaga a salva
   }
 
   // ------------------------------------------------------------------

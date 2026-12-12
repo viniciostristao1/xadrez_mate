@@ -247,6 +247,37 @@ abstract final class S {
         Idioma.en: 'Who do you want to play with?',
         Idioma.es: '¿Con quién quieres jugar?',
       });
+  static String get perguntaHub => I18n.t({
+        Idioma.pt: 'O que vamos jogar?',
+        Idioma.en: 'What shall we play?',
+        Idioma.es: '¿Qué vamos a jugar?',
+      });
+  static String get retomarPartida => I18n.t({
+        Idioma.pt: 'Retomar partida',
+        Idioma.en: 'Resume game',
+        Idioma.es: 'Reanudar partida',
+      });
+  static String get nivelLabel =>
+      I18n.t({Idioma.pt: 'Nível', Idioma.en: 'Level', Idioma.es: 'Nivel'});
+  static String get corLabel =>
+      I18n.t({Idioma.pt: 'Jogar de', Idioma.en: 'Play as', Idioma.es: 'Jugar con'});
+  static String nLances(int n) => I18n.t({
+        Idioma.pt: n == 1 ? '1 lance' : '$n lances',
+        Idioma.en: n == 1 ? '1 move' : '$n moves',
+        Idioma.es: n == 1 ? '1 jugada' : '$n jugadas',
+      });
+  static String get descartarTitulo => I18n.t({
+        Idioma.pt: 'Começar uma nova partida?',
+        Idioma.en: 'Start a new game?',
+        Idioma.es: '¿Empezar una nueva partida?',
+      });
+  static String get descartarTexto => I18n.t({
+        Idioma.pt: 'A partida em andamento será descartada.',
+        Idioma.en: 'The game in progress will be discarded.',
+        Idioma.es: 'La partida en curso se descartará.',
+      });
+  static String get cancelar =>
+      I18n.t({Idioma.pt: 'Cancelar', Idioma.en: 'Cancel', Idioma.es: 'Cancelar'});
   static String get perguntaNivel => I18n.t({
         Idioma.pt: 'Qual o nível do rival?',
         Idioma.en: 'How strong should your opponent be?',

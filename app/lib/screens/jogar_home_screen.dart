@@ -1,35 +1,43 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../engine/ai.dart';
 import '../engine/chess.dart';
 import '../services/i18n.dart';
+import '../services/partida_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/opcoes_2p.dart';
 import '../widgets/perguntas_animadas.dart';
 import 'jogo_screen.dart';
 
-/// Página JOGAR em formato de **perguntas, uma por vez**, com animação:
+/// Página JOGAR.
 ///
-///   1. Com quem jogar? → Contra o rival | Dois jogadores
-///   2. (rival) Qual o nível? → Monkey | Amador | Iniciante | Intermediário | Mestre
-///      (dois jogadores) Como será a partida? → opções + Começar partida
-///   3. (rival) Com qual cor? → Brancas | Pretas — **escolher a cor inicia**.
+/// Passo 0 (início): **Retomar partida** (se há uma em andamento) e **Nova
+/// partida** (começa na hora com o último nível e a última cor), mais os
+/// botões de **Nível** e **Jogar de** (mostram o valor atual; tocar abre a
+/// lista para trocar) e **Dois jogadores**.
+/// Passo 1 (só dois jogadores): opções da partida + Começar partida.
 ///
-/// Cada resposta faz um "pulso" na opção escolhida (as outras esmaecem) e só
-/// então a próxima pergunta entra; as opções de cada pergunta aparecem uma a
-/// uma (escalonadas). O botão voltar (seta ou gesto) volta uma pergunta.
+/// O botão voltar (seta ou gesto) sai da tela no passo 0 e volta ao início
+/// no passo 1.
 class JogarHomeScreen extends StatefulWidget {
-  final void Function(int level, ChessColor userColor) onStart;
+  final FutureOr<void> Function(int level, ChessColor userColor) onStart;
 
   /// Chamado no modo dois jogadores (orientação + tabuleiro grande).
-  final void Function(OrientacaoPecas orientacao, bool tabuleiroGrande)?
+  final FutureOr<void> Function(
+          OrientacaoPecas orientacao, bool tabuleiroGrande)?
       onStartDoisJogadores;
+
+  /// Retoma a partida salva (mapa de `PartidaService`).
+  final FutureOr<void> Function(Map<String, dynamic> partida)? onRetomar;
 
   const JogarHomeScreen({
     super.key,
     required this.onStart,
     this.onStartDoisJogadores,
+    this.onRetomar,
   });
 
   @override
@@ -38,17 +46,15 @@ class JogarHomeScreen extends StatefulWidget {
 
 class _JogarHomeScreenState extends State<JogarHomeScreen>
     with SingleTickerProviderStateMixin, PerguntasComPulso<JogarHomeScreen> {
-  ModoJogo _modo = ModoJogo.contraRival;
-  int _nivel = 1;
+  int _nivel = 3;
+  ChessColor _cor = ChessColor.white;
+  Map<String, dynamic>? _salva;
 
   OrientacaoPecas _orientacao = OrientacaoPecas.comoEsta;
   bool _tabuleiroGrande = false;
 
   static const _kOrientacaoKey = kJogo2pOrientacaoKey;
   static const _kTabuleiroKey = kJogo2pTabuleiroKey;
-
-  /// Quantas perguntas o caminho atual tem (rival = 3, dois jogadores = 2).
-  int get _total => _modo == ModoJogo.contraRival ? 3 : 2;
 
   @override
   void initState() {
@@ -60,13 +66,24 @@ class _JogarHomeScreenState extends State<JogarHomeScreen>
     final prefs = await SharedPreferences.getInstance();
     final o = prefs.getString(_kOrientacaoKey);
     final g = prefs.getBool(_kTabuleiroKey);
+    final esc = await PartidaService.ultimasEscolhas();
+    final salva = await PartidaService.carregar();
     if (!mounted) return;
     setState(() {
       _orientacao = o == OrientacaoPecas.viradas.name
           ? OrientacaoPecas.viradas
           : OrientacaoPecas.comoEsta;
       _tabuleiroGrande = g ?? false;
+      _nivel = esc.nivel;
+      _cor = esc.cor == 'black' ? ChessColor.black : ChessColor.white;
+      _salva = salva;
     });
+  }
+
+  Future<void> _recarregarSalva() async {
+    final salva = await PartidaService.carregar();
+    if (!mounted) return;
+    setState(() => _salva = salva);
   }
 
   Future<void> _save() async {
@@ -75,10 +92,136 @@ class _JogarHomeScreenState extends State<JogarHomeScreen>
     await prefs.setBool(_kTabuleiroKey, _tabuleiroGrande);
   }
 
-  void _comecarRival(ChessColor cor) {
-    widget.onStart(_nivel, cor);
-    // Ao voltar da partida, recomeça as perguntas do zero.
+  Future<void> _iniciarRival() async {
+    await PartidaService.apagar();
+    await widget.onStart(_nivel, _cor);
+    // Ao voltar da partida, o início mostra a partida em andamento (se houver).
+    await _recarregarSalva();
     irPara(0);
+  }
+
+  Future<void> _retomar() async {
+    final salva = _salva;
+    if (salva != null) await widget.onRetomar?.call(salva);
+    await _recarregarSalva();
+    irPara(0);
+  }
+
+  Future<void> _novaPartida() async {
+    if (_salva != null) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: AppColors.surface,
+          title: Text(S.descartarTitulo,
+              style: TextStyle(color: AppColors.text, fontSize: 18)),
+          content: Text(S.descartarTexto,
+              style: TextStyle(color: AppColors.dim)),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(S.cancelar)),
+            FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(S.novaPartida)),
+          ],
+        ),
+      );
+      if (ok != true) return;
+    }
+    escolher(_salva != null ? 1 : 0, _iniciarRival);
+  }
+
+  Future<void> _escolherNivel() async {
+    final n = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(S.perguntaNivel,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      color: AppColors.text,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800)),
+              const SizedBox(height: 12),
+              for (var i = 0; i < MiniEngine.niveisDoRival; i++) ...[
+                OpcaoNivel(
+                  icone: _iconeNivel(i + 1),
+                  emoji: i == 0 ? '🐵' : null,
+                  titulo: S.nivelRival(i + 1),
+                  subtitulo: S.rivalSub(i + 1),
+                  cor: _corNivel(i + 1),
+                  pulsando: _nivel == i + 1,
+                  esmaecida: false,
+                  onTap: () => Navigator.pop(ctx, i + 1),
+                ),
+                const SizedBox(height: 8),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+    if (n == null || !mounted) return;
+    setState(() => _nivel = n);
+    PartidaService.salvarEscolhas(nivel: n);
+  }
+
+  Future<void> _escolherCor() async {
+    final c = await showModalBottomSheet<ChessColor>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(S.perguntaCor,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      color: AppColors.text,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800)),
+              const SizedBox(height: 12),
+              _OpcaoCor(
+                titulo: S.brancas,
+                cor: Colors.white,
+                pulsando: _cor == ChessColor.white,
+                esmaecida: false,
+                onTap: () => Navigator.pop(ctx, ChessColor.white),
+              ),
+              const SizedBox(height: 8),
+              _OpcaoCor(
+                titulo: S.pretas,
+                cor: Colors.black,
+                pulsando: _cor == ChessColor.black,
+                esmaecida: false,
+                onTap: () => Navigator.pop(ctx, ChessColor.black),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (c == null || !mounted) return;
+    setState(() => _cor = c);
+    PartidaService.salvarEscolhas(
+        cor: c == ChessColor.black ? 'black' : 'white');
   }
 
   @override
@@ -102,11 +245,13 @@ class _JogarHomeScreenState extends State<JogarHomeScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ProgressoPerguntas(passo: passo, total: _total),
-                const SizedBox(height: 10),
-                FichasResumo(fichas: _fichas()),
+                if (passo > 0) ...[
+                  ProgressoPerguntas(passo: passo - 1, total: 1),
+                  const SizedBox(height: 10),
+                  FichasResumo(fichas: [S.doisJogadores]),
+                ],
                 TrocaDePergunta(
-                  chave: '$passo-${_modo.name}',
+                  chave: passo,
                   child: _perguntaAtual(),
                 ),
               ],
@@ -136,118 +281,165 @@ class _JogarHomeScreenState extends State<JogarHomeScreen>
         _ => AppColors.danger,
       };
 
-  /// Respostas já dadas, em fichas no topo (ex.: "Contra o rival", "Amador").
-  List<String> _fichas() => [
-        if (passo >= 1)
-          _modo == ModoJogo.contraRival ? S.contraRival : S.doisJogadores,
-        if (passo >= 2 && _modo == ModoJogo.contraRival)
-          S.nivelRival(_nivel),
-      ];
+  String _resumoSalva(Map<String, dynamic> m) {
+    final lances = (m['sans'] as List?)?.length ?? 0;
+    final seg = (m['elapsed'] as num?)?.toInt() ?? 0;
+    final tempo =
+        '${(seg ~/ 60).toString().padLeft(2, '0')}:${(seg % 60).toString().padLeft(2, '0')}';
+    final quem = m['modo'] == ModoJogo.doisJogadores.name
+        ? S.doisJogadores
+        : '${S.nivelRival((m['level'] as num?)?.toInt() ?? 1)} · '
+            '${m['cor'] == 'black' ? S.pretas : S.brancas}';
+    return '$quem · ${S.nLances(lances)} · $tempo';
+  }
 
   Widget _perguntaAtual() {
     if (passo == 0) {
+      final b = _salva != null ? 1 : 0; // deslocamento dos índices de pulso
       return PerguntaAnimada(
         icone: Icons.sports_esports_outlined,
-        titulo: S.perguntaComQuem,
+        titulo: S.perguntaHub,
         filhos: [
+          if (_salva != null)
+            OpcaoGrande(
+              icone: Icons.play_circle_outline,
+              titulo: S.retomarPartida,
+              subtitulo: _resumoSalva(_salva!),
+              cor: AppColors.ok,
+              pulsando: escolhido == 0,
+              esmaecida: escolhido != null && escolhido != 0,
+              onTap: () => escolher(0, _retomar),
+            ),
           OpcaoGrande(
             icone: Icons.smart_toy_outlined,
-            titulo: S.contraRival,
+            titulo: S.novaPartida,
+            subtitulo: '${S.contraRival} · ${S.nivelRival(_nivel)} · '
+                '${_cor == ChessColor.black ? S.pretas : S.brancas}',
             cor: AppColors.accent,
-            pulsando: escolhido == 0,
-            esmaecida: escolhido != null && escolhido != 0,
-            onTap: () => escolher(0, () {
-              _modo = ModoJogo.contraRival;
-              irPara(1);
-            }),
+            pulsando: escolhido == b,
+            esmaecida: escolhido != null && escolhido != b,
+            onTap: _novaPartida,
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: _BotaoAjuste(
+                  rotulo: S.nivelLabel,
+                  valor: S.nivelRival(_nivel),
+                  cor: _corNivel(_nivel),
+                  onTap: _escolherNivel,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _BotaoAjuste(
+                  rotulo: S.corLabel,
+                  valor: _cor == ChessColor.black ? S.pretas : S.brancas,
+                  cor: AppColors.accent,
+                  onTap: _escolherCor,
+                ),
+              ),
+            ],
           ),
           OpcaoGrande(
             icone: Icons.group_outlined,
             titulo: S.doisJogadores,
             subtitulo: S.doisJogadoresSub,
             cor: AppColors.accent,
-            pulsando: escolhido == 1,
-            esmaecida: escolhido != null && escolhido != 1,
-            onTap: () => escolher(1, () {
-              _modo = ModoJogo.doisJogadores;
-              irPara(1);
-            }),
+            pulsando: escolhido == b + 1,
+            esmaecida: escolhido != null && escolhido != b + 1,
+            onTap: () => escolher(b + 1, () => irPara(1)),
           ),
-        ],
-      );
-    }
-    if (_modo == ModoJogo.doisJogadores) {
-      return PerguntaAnimada(
-        icone: Icons.tune,
-        titulo: S.perguntaPartida2p,
-        filhos: [
-          OpcoesDoisJogadores(
-            orientacao: _orientacao,
-            tabuleiroGrande: _tabuleiroGrande,
-            onOrientacao: (o) {
-              setState(() => _orientacao = o);
-              _save();
-            },
-            onTabuleiro: (g) {
-              setState(() => _tabuleiroGrande = g);
-              _save();
-            },
-          ),
-          FilledButton.icon(
-            onPressed: () => widget.onStartDoisJogadores?.call(
-              _orientacao,
-              _tabuleiroGrande,
-            ),
-            icon: const Icon(Icons.play_arrow),
-            label: Text(S.comecarPartida),
-          ),
-        ],
-      );
-    }
-    if (passo == 1) {
-      // 5 níveis do rival: 1 Monkey (nunca captura) … 5 Mestre.
-      return PerguntaAnimada(
-        icone: Icons.bolt,
-        titulo: S.perguntaNivel,
-        filhos: [
-          for (var i = 0; i < MiniEngine.niveisDoRival; i++)
-            OpcaoNivel(
-              icone: _iconeNivel(i + 1),
-              emoji: i == 0 ? '🐵' : null,
-              titulo: S.nivelRival(i + 1),
-              subtitulo: S.rivalSub(i + 1),
-              cor: _corNivel(i + 1),
-              pulsando: escolhido == i,
-              esmaecida: escolhido != null && escolhido != i,
-              onTap: () => escolher(i, () {
-                _nivel = i + 1;
-                irPara(2);
-              }),
-            ),
         ],
       );
     }
     return PerguntaAnimada(
-      icone: Icons.contrast,
-      titulo: S.perguntaCor,
+      icone: Icons.tune,
+      titulo: S.perguntaPartida2p,
       filhos: [
-        _OpcaoCor(
-          titulo: S.brancas,
-          cor: Colors.white,
-          pulsando: escolhido == 0,
-          esmaecida: escolhido != null && escolhido != 0,
-          onTap: () =>
-              escolher(0, () => _comecarRival(ChessColor.white)),
+        OpcoesDoisJogadores(
+          orientacao: _orientacao,
+          tabuleiroGrande: _tabuleiroGrande,
+          onOrientacao: (o) {
+            setState(() => _orientacao = o);
+            _save();
+          },
+          onTabuleiro: (g) {
+            setState(() => _tabuleiroGrande = g);
+            _save();
+          },
         ),
-        _OpcaoCor(
-          titulo: S.pretas,
-          cor: Colors.black,
-          pulsando: escolhido == 1,
-          esmaecida: escolhido != null && escolhido != 1,
-          onTap: () =>
-              escolher(1, () => _comecarRival(ChessColor.black)),
+        FilledButton.icon(
+          onPressed: () async {
+            await PartidaService.apagar();
+            await widget.onStartDoisJogadores?.call(
+              _orientacao,
+              _tabuleiroGrande,
+            );
+            await _recarregarSalva();
+            irPara(0);
+          },
+          icon: const Icon(Icons.play_arrow),
+          label: Text(S.comecarPartida),
         ),
       ],
+    );
+  }
+}
+
+/// Botão de ajuste: mostra o valor atual (ex.: "Nível  Amador ▾"); tocar abre
+/// a lista para trocar.
+class _BotaoAjuste extends StatelessWidget {
+  final String rotulo;
+  final String valor;
+  final Color cor;
+  final VoidCallback onTap;
+
+  const _BotaoAjuste({
+    required this.rotulo,
+    required this.valor,
+    required this.cor,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surfaceAlt,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(rotulo,
+                        style: TextStyle(color: AppColors.dim, fontSize: 11.5)),
+                    const SizedBox(height: 2),
+                    Text(valor,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            color: cor,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 16)),
+                  ],
+                ),
+              ),
+              Icon(Icons.expand_more, color: AppColors.dim),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
