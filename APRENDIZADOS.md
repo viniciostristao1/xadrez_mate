@@ -1,5 +1,10 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-12 — v0.37.0 (Go: retomar partida)
+
+- `services/go_partida_service.dart` guarda a partida de Go como LISTA DE LANCES (`[x,y]`/`null`=passe) em `go_partida_salva`; `GoJogoScreen(retomar:)` refaz os lances no motor. Partida vazia/encerrada apaga. Escolhas: `go_ultimo_nivel/tamanho/cor`.
+- `GoHomeScreen`: jogar livre passo 1 = início (Retomar/Nova/botões/2P), passo 2 = tabuleiro do 2P. Caixa de confirmação vem ANTES do `escolher(...)` (senão o cartão fica travado após Cancelar). `BotaoAjuste` virou widget compartilhado (`widgets/botao_ajuste.dart`).
+
 ## 2026-12-12 — v0.36.0 (retomar partida)
 
 - **Persistência:** `services/partida_service.dart` guarda UMA partida em `shared_preferences` (JSON em `jogo_partida_salva`) e as últimas escolhas (`jogo_ultimo_nivel`, `jogo_ultima_cor`). Toda falha é engolida. `JogoScreenState._persistir()` salva (ou apaga, se acabou/sem lances) em `_checkEnd`, voltar/refazer, pausa e `dispose` (cronômetro); só vale para a posição inicial padrão (testes com FEN própria não gravam). `_restaurar` recarrega FEN, SANs, notas, snapshots, último lance e tempo; se for a vez do rival, ele responde.

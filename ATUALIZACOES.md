@@ -1,5 +1,9 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.37.0 (2026-12-12)
+- ▶️ **Go com o mesmo início do xadrez:** em **Jogar livre** aparece **Retomar partida** (se você saiu no meio de um jogo; vale para o rival e para dois jogadores) e **Nova partida**, que começa na hora com o último nível, tabuleiro e cor.
+- 🎚️ Botões **Nível**, **Jogar de** e **Tabuleiro** mostram o valor atual; tocar abre a lista para trocar (fica lembrado). Se já há partida salva, Nova partida pede confirmação antes de descartá-la.
+
 ## v0.36.0 (2026-12-12)
 - ▶️ **Retomar partida:** se você sai no meio de um jogo, ao voltar em Jogar aparece **Retomar partida** (com nível, cor, número de lances e tempo) e **Nova partida**. A partida guarda tudo: lances, notas de precisão, voltar lance e cronômetro. Partida terminada não fica salva.
 - 🎚️ **Nível e cor lembrados:** **Nova partida** começa na hora com o nível e a cor do último jogo. Dois botões mostram o valor atual (ex.: "Nível · Amador", "Jogar de · Brancas") e, ao tocar, abrem a lista para trocar. Quem já tem uma partida em andamento e toca em Nova partida precisa confirmar.
