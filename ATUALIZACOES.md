@@ -1,5 +1,10 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.36.0 (2026-12-12)
+- ▶️ **Retomar partida:** se você sai no meio de um jogo, ao voltar em Jogar aparece **Retomar partida** (com nível, cor, número de lances e tempo) e **Nova partida**. A partida guarda tudo: lances, notas de precisão, voltar lance e cronômetro. Partida terminada não fica salva.
+- 🎚️ **Nível e cor lembrados:** **Nova partida** começa na hora com o nível e a cor do último jogo. Dois botões mostram o valor atual (ex.: "Nível · Amador", "Jogar de · Brancas") e, ao tocar, abrem a lista para trocar. Quem já tem uma partida em andamento e toca em Nova partida precisa confirmar.
+- As perguntas em sequência (com quem → nível → cor) saíram; "Dois jogadores" continua com suas opções.
+
 ## v0.35.1 (2026-12-12)
 - 🧹 **Sem o brilho nos botões de opções:** o reflexo que atravessava os cartões ao aparecer foi removido.
 

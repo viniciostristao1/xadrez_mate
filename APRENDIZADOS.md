@@ -1,5 +1,12 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-12 — v0.36.0 (retomar partida)
+
+- **Persistência:** `services/partida_service.dart` guarda UMA partida em `shared_preferences` (JSON em `jogo_partida_salva`) e as últimas escolhas (`jogo_ultimo_nivel`, `jogo_ultima_cor`). Toda falha é engolida. `JogoScreenState._persistir()` salva (ou apaga, se acabou/sem lances) em `_checkEnd`, voltar/refazer, pausa e `dispose` (cronômetro); só vale para a posição inicial padrão (testes com FEN própria não gravam). `_restaurar` recarrega FEN, SANs, notas, snapshots, último lance e tempo; se for a vez do rival, ele responde.
+- **Não persiste:** a pilha do "Refazer lance" e a dica ativa.
+- **Tela Jogar:** o passo 0 virou o início (Retomar / Nova / botões Nível e Jogar de / Dois jogadores); o passo 1 só existe no 2P. Os callbacks `onStart*` agora são `FutureOr` e a tela espera a partida fechar para reler a salva (`main.dart` devolve o `Future` do `push`).
+- **Testes:** `jogar_perguntas_test.dart` foi reescrito; em `jogo_test.dart` entraram salvar/retomar/apagar.
+
 ## 2026-12-12 — v0.35.1
 
 - O brilho de uma passada (`_BrilhoUmaVez` em `CartaoOpcao`, v0.34.0) foi removido a pedido do dono. Não reintroduzir efeito de brilho/shimmer nos cartões de opção.
