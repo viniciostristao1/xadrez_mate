@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../widgets/cartao_turno.dart';
 
 import '../engine/chess.dart';
 import '../models/puzzle.dart';
@@ -590,124 +591,17 @@ class _HeaderBar extends StatelessWidget {
         ? S.brancasJogam
         : S.pretasJogam;
     final done = solved ? puzzle.mate : min(userMovesPlayed, puzzle.mate);
-    final isWhite = puzzle.sideToMove == ChessColor.white;
-    return Column(
-      children: [
-        Text(
-          S.problemaNum(puzzle.id),
-          style: TextStyle(
-            color: AppColors.text,
-            fontWeight: FontWeight.w300,
-            fontSize: 18,
-          ),
-        ),
-        const SizedBox(height: 6),
-        if (surpresa)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-            decoration: BoxDecoration(
-              color: AppColors.accent.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.accent, width: 1.6),
-            ),
-            child: Text(
-              S.surpresaTitulo,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.text,
-                fontWeight: FontWeight.w800,
-                fontSize: 15,
-              ),
-            ),
-          )
-        else if (solved)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-            decoration: BoxDecoration(
-              color: AppColors.ok.withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.ok, width: 1.6),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.check_circle, size: 18, color: AppColors.ok),
-                const SizedBox(width: 7),
-                Text(
-                  S.resolvido,
-                  style: TextStyle(
-                    color: AppColors.ok,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16,
-                  ),
-                ),
-              ],
-            ),
-          )
-        else
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-            decoration: BoxDecoration(
-              color: AppColors.accent.withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.accent, width: 1.6),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 20,
-                  height: 20,
-                  decoration: BoxDecoration(
-                    color: isWhite ? Colors.white : Colors.black,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isWhite ? Color(0xFF9AA3AE) : Colors.white,
-                      width: 1.2,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    '$side  •  ${S.lanceDe(done, puzzle.mate)}',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: AppColors.text,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 16,
-                      letterSpacing: 0.2,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        const SizedBox(height: 8),
-        if (!surpresa)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (var i = 0; i < puzzle.mate; i++)
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 350),
-                  curve: Curves.easeOut,
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: 34,
-                  height: i == done - 1 ? 8 : 6,
-                  decoration: BoxDecoration(
-                    color: i < done
-                        ? (solved ? AppColors.ok : AppColors.accent)
-                        : AppColors.border,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-            ],
-          ),
-      ],
+    return CartaoTurno(
+      legenda: S.problemaNum(puzzle.id),
+      titulo: surpresa
+          ? S.surpresaTitulo
+          : (solved ? S.resolvido : side),
+      lance: S.lanceDe(done, puzzle.mate),
+      brancasJogam: puzzle.sideToMove == ChessColor.white,
+      total: surpresa ? 0 : puzzle.mate,
+      feitos: done,
+      resolvido: solved && !surpresa,
+      surpresa: surpresa,
     );
   }
 }
