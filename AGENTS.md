@@ -100,7 +100,8 @@ Não se aplica (sem backend, sem contrato com outra IA/serviço). O app é offli
 
 ## 7. Estado atual (conferido em 2026-12-07)
 
-- **Versão:** `0.38.0+53` no `pubspec.yaml` = release *Latest* `v0.38.0` (2026-12-12; link fixo). Repositório PÚBLICO.
+- **Versão:** `0.38.1+54` no `pubspec.yaml` = release *Latest* `v0.38.1` (2026-12-12; link fixo). Repositório PÚBLICO.
+- **Publicado na v0.38.1:** `CartaoTurno` com legenda em cima e lance embaixo, fora da caixa.
 - **Publicado na v0.38.0:** cabeçalho dos problemas em cartão único (`CartaoTurno`).
 - **Publicado na v0.37.1:** tipografia do cabeçalho dos problemas (categoria w800, subtítulo w300).
 - **Publicado na v0.37.0:** Go com Retomar partida / Nova partida e botões de nível, tabuleiro e cor (`GoPartidaService`).

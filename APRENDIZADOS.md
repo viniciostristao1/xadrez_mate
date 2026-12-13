@@ -1,5 +1,9 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-13 — v0.38.1
+
+- `CartaoTurno` virou Column: legenda (fina) → caixa (título + peça) → barrinhas + "lance N de M". Só a caixa tem borda/fundo.
+
 ## 2026-12-13 — v0.38.0 (cabeçalho em cartão único)
 
 - `widgets/cartao_turno.dart` (`CartaoTurno`) substitui os `_HeaderBar` de `puzzle_screen` e `tatica_screen`. A legenda "Problema N" NÃO é maiúscula de propósito: `app_bootstrap_test` procura o texto `Problema `. Opção A escolhida na galeria (B–F descartadas).

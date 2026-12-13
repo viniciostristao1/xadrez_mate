@@ -1,5 +1,8 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.38.1 (2026-12-13)
+- 🎴 **Cabeçalho do problema:** dentro da caixa ficam só "Pretas jogam" e a bolinha da cor. "Problema 352" ficou em cima da caixa e as barrinhas com "lance 0 de 2" ficaram embaixo, ambos fora dela.
+
 ## v0.38.0 (2026-12-13)
 - 🎴 **Novo cabeçalho dos problemas (Tática e Mates):** um cartão único com "Problema 226 · Médio" em fonte fina, "Brancas jogam" em destaque, as barrinhas do lance com "lance 1 de 2" e a peça da cor que joga à direita. Ao resolver, o cartão vira verde com "Resolvido".
 
