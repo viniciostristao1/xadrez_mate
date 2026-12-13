@@ -1,5 +1,8 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.38.2 (2026-12-13)
+- 🎴 **Caixa do cabeçalho mais compacta:** menos espaço em cima e embaixo de "Brancas jogam", com fonte (18) e bolinha (28) menores.
+
 ## v0.38.1 (2026-12-13)
 - 🎴 **Cabeçalho do problema:** dentro da caixa ficam só "Pretas jogam" e a bolinha da cor. "Problema 352" ficou em cima da caixa e as barrinhas com "lance 0 de 2" ficaram embaixo, ambos fora dela.
 

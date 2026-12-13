@@ -1,5 +1,9 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-13 — v0.38.2
+
+- `CartaoTurno`: padding vertical 7, fonte 18, bolinha 28 (a caixa estava alta demais).
+
 ## 2026-12-13 — v0.38.1
 
 - `CartaoTurno` virou Column: legenda (fina) → caixa (título + peça) → barrinhas + "lance N de M". Só a caixa tem borda/fundo.
