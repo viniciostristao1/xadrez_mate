@@ -1,5 +1,8 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.38.0 (2026-12-13)
+- 🎴 **Novo cabeçalho dos problemas (Tática e Mates):** um cartão único com "Problema 226 · Médio" em fonte fina, "Brancas jogam" em destaque, as barrinhas do lance com "lance 1 de 2" e a peça da cor que joga à direita. Ao resolver, o cartão vira verde com "Resolvido".
+
 ## v0.37.1 (2026-12-12)
 - 🔤 **Cabeçalho do problema:** o título da categoria (ex.: "Sacrifício · Médio") ficou em **negrito forte**, e "Problema 226 · Médio" ficou em **fonte fina**, sem negrito.
 
