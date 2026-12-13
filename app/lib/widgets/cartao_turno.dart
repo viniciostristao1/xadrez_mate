@@ -61,7 +61,7 @@ class CartaoTurno extends StatelessWidget {
         AnimatedContainer(
           duration: const Duration(milliseconds: 250),
           width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+          padding: const EdgeInsets.fromLTRB(14, 7, 12, 7),
           decoration: BoxDecoration(
             color: cor.withValues(alpha: 0.14),
             borderRadius: BorderRadius.circular(18),
@@ -70,7 +70,7 @@ class CartaoTurno extends StatelessWidget {
           child: Row(
             children: [
               if (resolvido) ...[
-                Icon(Icons.check_circle, size: 22, color: AppColors.ok),
+                Icon(Icons.check_circle, size: 20, color: AppColors.ok),
                 const SizedBox(width: 7),
               ],
               Expanded(
@@ -81,7 +81,7 @@ class CartaoTurno extends StatelessWidget {
                   style: TextStyle(
                     color: resolvido ? AppColors.ok : AppColors.text,
                     fontWeight: FontWeight.w800,
-                    fontSize: 22,
+                    fontSize: 18,
                   ),
                 ),
               ),
@@ -90,8 +90,8 @@ class CartaoTurno extends StatelessWidget {
                 Semantics(
                   label: brancasJogam ? S.brancasJogam : S.pretasJogam,
                   child: Container(
-                    width: 38,
-                    height: 38,
+                    width: 28,
+                    height: 28,
                     decoration: BoxDecoration(
                       color: brancasJogam ? Colors.white : Colors.black,
                       shape: BoxShape.circle,
@@ -99,7 +99,7 @@ class CartaoTurno extends StatelessWidget {
                         color: brancasJogam
                             ? const Color(0xFF9AA3AE)
                             : Colors.white,
-                        width: 2,
+                        width: 1.6,
                       ),
                     ),
                   ),
