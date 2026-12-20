@@ -38,7 +38,8 @@ const passosMao = <PassoMao>[
       'Antes da 1ª mão: quem começa',
       'Cada um tira um número. Você tirou 8 e o rival, 5: o maior começa, então '
           'é você. Essas duas cartas saem do jogo. O sorteio é só uma vez; nas '
-          'mãos seguintes a vez de começar alterna.',
+          'mãos seguintes a vez de começar alterna. (Sorteio e alternância são '
+          'regras deste app, não da série.)',
       voce: ['o8'], rival: ['p5']),
   PassoMao(
       '1. A entrada',

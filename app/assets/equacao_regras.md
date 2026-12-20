@@ -1,5 +1,7 @@
 # Equation HL — regras
 
+As regras abaixo seguem a série. O que foi criado para este app está no fim, em "Adaptações deste app".
+
 ## Objetivo
 Montar contas com as suas cartas e chegar o mais perto possível de 1 (Baixo) ou de 20 (Alto). Quem vence leva as fichas do pote.
 
@@ -7,11 +9,7 @@ Montar contas com as suas cartas e chegar o mais perto possível de 1 (Baixo) ou
 - 52 cartas: números de 0 a 10 em quatro cores (44), 4 cartas × e 4 cartas √.
 - Cores, da mais forte para a mais fraca: Ouro, Prata, Bronze, Preto. A cor não muda o valor do número; só desempata.
 - Cada jogador tem três operadores próprios: +, − e ÷.
-- Fichas: cada um começa com 20.
-
-## Antes da primeira mão
-- Cada um tira um número; o maior (número, depois cor) começa. Essas duas cartas ficam fora da primeira mão.
-- O sorteio acontece uma vez só. Nas mãos seguintes, quem começa alterna.
+- Fichas para apostar.
 
 ## Uma mão, na ordem
 - 1. Entrada: cada um coloca 1 ficha no pote.
@@ -48,18 +46,20 @@ Montar contas com as suas cartas e chegar o mais perto possível de 1 (Baixo) ou
 - Lados diferentes (um Baixo, outro Alto): cada um leva metade do pote.
 - Mesmo lado: o mais perto do alvo leva o pote inteiro.
 - Os dois: usa a conta do 1 e a do 20 e precisa vencer os dois lados. Falhou em um, não leva nada e o outro fica com o pote.
-- Lado que ninguém mais escolheu conta como vencido.
-- Com dois jogadores o pote é sempre par: não sobra ficha na divisão.
 
 ## Empate na distância
 - No Alto vence quem tem o maior número na mão; se igual, a cor mais forte (Ouro).
 - No Baixo vence quem tem o menor número; se igual, a cor mais fraca (Preto).
 
 ## Fim da partida
-- Quem ficar sem fichas perde.
+- Quem fica sem fichas está fora.
 
-## Como este app difere da série
-- Aqui são dois jogadores (você e o rival). Na série há mais gente na mesa, o jogo acaba quando restam três e as fichas voltam a virar peças.
-- Na série, as fichas iniciais vêm das peças de cada um (1 peça = 5 fichas). Aqui são 20 para cada.
+## Adaptações deste app
+Não são regras da série. Valem porque aqui são só você e o rival, ou porque o programa não esclarece o caso.
+- Dois jogadores. Na série há mais gente na mesa.
+- 20 fichas para cada. Na série, as fichas vêm das peças de cada um (1 peça = 5 fichas).
+- Quem começa: antes da primeira mão cada um tira um número e o maior (número, depois cor) começa; essas duas cartas ficam fora dessa mão. Nas mãos seguintes, alterna.
+- Os dois contra um lado só: no lado que o adversário não escolheu não há disputa, e ele conta como vencido. Quem foi de Os dois precisa vencer o outro lado.
+- Os dois contra Os dois: cada lado é comparado separadamente. Se cada um vencer um, o pote é dividido.
+- A partida acaba quando um fica sem fichas. Na série, quando restam três jogadores.
 - Fácil e Difícil mudam só a esperteza do rival.
-- Se os dois escolhem "Os dois" e cada um vence um lado, o pote é dividido. É uma regra deste app: o programa não mostra esse caso.
