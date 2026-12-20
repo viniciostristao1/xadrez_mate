@@ -1,5 +1,13 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-20 — v0.39.0 Equation HL
+
+- Regras só em `engine/equacao.dart` (cartas, conta, pote) e `engine/equacao_partida.dart` (fichas, apostas, rival). O rival não lê a fechada do jogador.
+- Fontes: série *The Devil's Plan* (Wikipedia e Dexerto, regras parciais) e math-poker.com/rules; fotos do dono confirmam 0–10 e a precedência. Escolhas nossas: 20 fichas, entrada 1, aumentos 1/3/5/tudo, baralho novo a cada rodada, sem relógio.
+- Não há partida salva: sair da mesa perde as fichas.
+- Três logos em 360 px: espaço de 18 (28 estourava 4 px).
+- Prévia das telas: `flutter test test/equacao_telas_test.dart --dart-define=PREVIA=<pasta> --dart-define=FONTES=/root/flutter/bin/cache/artifacts/material_fonts`.
+
 ## 2026-12-13 — v0.38.2
 
 - `CartaoTurno`: padding vertical 7, fonte 18, bolinha 28 (a caixa estava alta demais).
