@@ -1,6 +1,8 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
-- **v0.39.0** (2026-12-20): novo jogo **Equation HL** (3º logo): pôquer de contas, perto de 1 ou de 20, contra o rival (Fácil/Difícil) e 9 lições com exercícios.
+## v0.39.0 (2026-12-20)
+- 🃏 **Novo jogo Equation HL** (3º logo): pôquer de contas, perto de 1 ou de 20, contra o rival (Fácil/Difícil) e 9 lições com exercícios.
+
 ## v0.38.2 (2026-12-13)
 - 🎴 **Caixa do cabeçalho mais compacta:** menos espaço em cima e embaixo de "Brancas jogam", com fonte (18) e bolinha (28) menores.
 
