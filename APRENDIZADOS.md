@@ -1,5 +1,10 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-20 — v0.41.0 Equation HL: revisão do dono
+
+- O dono quer o mais parecido possível com a série e revisa as regras com o ChatGPT. Aplicada a 2ª revisão dele.
+- A alternância de quem começa vem desse documento; não foi confirmada em outra fonte (namu.wiki responde 403).
+
 ## 2026-12-20 — v0.40.0 Equation HL com as regras do programa
 
 - Regulamento único em `app/assets/equacao_regras.md` (o app mostra esse arquivo). Mudou regra → mudar lá, no motor, nas lições e no tutorial `equacao_mao_screen.dart` (há teste dos números do tutorial).
