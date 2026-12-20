@@ -1,5 +1,9 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-20 — v0.44.1 Lados diferentes não são "empate"
+
+- Baixo e Alto não se comparam: saldo 0 por pote dividido é "cada um ganhou o seu lado", nunca "empatada". O dono estranhou.
+
 ## 2026-12-20 — v0.44.0 Equation HL: feedback do resultado
 
 - "Rodada" = uma mão inteira (6 etapas). Resultado = fichas: `saldoDaRodada` e `historico` na `Partida`; `vencedorDoLado` guarda quem venceu Baixo/Alto. O dono não percebia quem ganhou: resultado precisa de aviso grande, não linha de texto.

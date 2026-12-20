@@ -1,5 +1,8 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.44.1 (2026-12-20)
+- 🏆 **Equation HL:** quando um vai de Baixo e o outro de Alto, o aviso diz "Cada um ganhou o seu lado" e explica o pote dividido (antes dizia "empatada").
+
 ## v0.44.0 (2026-12-20)
 - 🏆 **Equation HL:** aviso grande de quem ganhou cada rodada (+/− fichas), ✓ no lado vencido e histórico das rodadas.
 
