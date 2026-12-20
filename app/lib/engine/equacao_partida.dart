@@ -4,6 +4,9 @@ import 'equacao.dart';
 
 enum Fase { aposta1, contas, aposta2, escolha, fim }
 
+/// "1 ficha", "2 fichas".
+String fichasTxt(int n) => n == 1 ? '1 ficha' : '$n fichas';
+
 const jogador = 0;
 const rival = 1;
 
@@ -35,6 +38,23 @@ class Partida {
 
   String avisoRival = '';
   String resultado = '';
+
+  /// Fichas de cada um antes da entrada desta mão.
+  var inicioDaRodada = [20, 20];
+
+  /// Quanto o jogador ganhou (+) ou perdeu (−) em cada mão já jogada.
+  final historico = <int>[];
+
+  /// Quem venceu cada lado na revelação (só os lados jogados).
+  final vencedorDoLado = <Alvo, int>{};
+
+  /// Ganho (+) ou perda (−) do jogador na mão atual.
+  int get saldoDaRodada => fichas[jogador] - inicioDaRodada[jogador];
+
+  void _fechar() {
+    fase = Fase.fim;
+    historico.add(saldoDaRodada);
+  }
   Declaracao? declaracaoRival;
   Declaracao? minhaDeclaracao;
 
@@ -68,6 +88,8 @@ class Partida {
       quemComeca = 1 - quemComeca;
     }
     pote = 0;
+    inicioDaRodada = [fichas[0], fichas[1]];
+    vencedorDoLado.clear();
     resultado = '';
     avisoRival = '';
     declaracaoRival = null;
@@ -163,9 +185,9 @@ class Partida {
     assert(fase == Fase.contas && !vezesPendente);
     if (contas.baixo == null && contas.alto == null) {
       fichas[rival] += pote;
-      resultado = 'O tempo acabou sem conta. O rival levou $pote fichas.';
+      resultado = 'O tempo acabou sem conta. O rival levou ${fichasTxt(pote)}.';
       pote = 0;
-      fase = Fase.fim;
+      _fechar();
       return;
     }
     minhasContas = contas;
@@ -197,10 +219,10 @@ class Partida {
     final ganhador = 1 - vez;
     fichas[ganhador] += pote;
     resultado = ganhador == jogador
-        ? 'O rival desistiu. Você levou $pote fichas.'
-        : 'Você desistiu. O rival levou $pote fichas.';
+        ? 'O rival desistiu. Você levou ${fichasTxt(pote)}.'
+        : 'Você desistiu. O rival levou ${fichasTxt(pote)}.';
     pote = 0;
-    fase = Fase.fim;
+    _fechar();
   }
 
   void _colocar(int v) {
@@ -298,12 +320,24 @@ class Partida {
     fichas[0] += partes[0];
     fichas[1] += partes[1];
     resultado = partes[0] > partes[1]
-        ? 'Você venceu a rodada e levou ${partes[0]} fichas.'
+        ? 'Você levou ${fichasTxt(partes[0])} do pote.'
         : partes[0] < partes[1]
-            ? 'O rival venceu a rodada e levou ${partes[1]} fichas.'
-            : 'Pote dividido: ${partes[0]} fichas para cada um.';
+            ? 'O rival levou ${fichasTxt(partes[1])} do pote.'
+            : 'O pote foi dividido: ${fichasTxt(partes[0])} para cada um.';
+    for (final a in Alvo.values) {
+      if (!minha.joga(a) && !dele.joga(a)) continue;
+      vencedorDoLado[a] = !dele.joga(a)
+          ? jogador
+          : !minha.joga(a)
+              ? rival
+              : comparar(a, distancia(minha.conta(a), a), maos[jogador],
+                          distancia(dele.conta(a), a), maos[rival]) >
+                      0
+                  ? jogador
+                  : rival;
+    }
     pote = 0;
     mostrouCartas = true;
-    fase = Fase.fim;
+    _fechar();
   }
 }

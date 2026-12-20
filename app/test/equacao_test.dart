@@ -78,6 +78,10 @@ void main() {
         expect(p.fichas[0], greaterThanOrEqualTo(0));
         expect(p.fichas[1], greaterThanOrEqualTo(0));
       }
+      // o histórico de rodadas fecha com as fichas do jogador
+      if (p.fase == Fase.fim) {
+        expect(p.historico.fold<int>(0, (a, b) => a + b), p.fichas[0] - 20);
+      }
     }
   });
 

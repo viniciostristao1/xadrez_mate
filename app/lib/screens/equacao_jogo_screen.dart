@@ -126,7 +126,9 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
                 child: Column(
                   children: [
                     _etapas(),
+                    _historico(),
                     const SizedBox(height: 8),
+                    if (p.fase == Fase.fim) _veredito(),
                     MesaDeFeltro(children: [
                       _lugar('Rival · ${p.rivalForte ? 'Difícil' : 'Fácil'}',
                           rival),
@@ -179,17 +181,126 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
     );
   }
 
-  /// Na revelação, a distância de cada um em cada lado disputado.
+  /// Na revelação, a distância de cada um em cada lado, com ✓ em quem venceu.
   List<String> _explicacao() {
     final eu = p.minhaDeclaracao, dele = p.declaracaoRival;
     if (p.fase != Fase.fim || eu == null || dele == null) return const [];
-    String d(Declaracao x, Alvo a) =>
-        x.joga(a) ? 'a ${formatar(distancia(x.conta(a), a))}' : 'não foi';
+    String d(Declaracao x, Alvo a, int quem) => x.joga(a)
+        ? 'a ${formatar(distancia(x.conta(a), a))}'
+            '${p.vencedorDoLado[a] == quem ? ' ✓' : ''}'
+        : 'não foi';
     return [
       for (final a in Alvo.values)
         if (eu.joga(a) || dele.joga(a))
-          '${a.nome} (${formatar(a.valor)}): você ${d(eu, a)} · rival ${d(dele, a)}',
+          '${a.nome} (${formatar(a.valor)}): você ${d(eu, a, jogador)}'
+              ' · rival ${d(dele, a, rival)}',
     ];
+  }
+
+  /// Aviso grande de quem ganhou a rodada e quanto.
+  Widget _veredito() {
+    final s = p.saldoDaRodada;
+    final cor = s > 0
+        ? const Color(0xFF2E9E5B)
+        : s < 0
+            ? const Color(0xFFC94452)
+            : const Color(0xFFC9971B);
+    final titulo = s > 0
+        ? 'Você ganhou a rodada ${p.rodada}!'
+        : s < 0
+            ? 'O rival ganhou a rodada ${p.rodada}'
+            : 'Rodada ${p.rodada} empatada';
+    final saldo = s > 0
+        ? '+${fichasTxt(s)} para você'
+        : s < 0
+            ? '−${fichasTxt(-s)} para você'
+            : 'ninguém ganhou nem perdeu fichas';
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: cor.withValues(alpha: 0.22),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: cor, width: 2),
+      ),
+      child: Column(
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                    s > 0
+                        ? Icons.emoji_events
+                        : s < 0
+                            ? Icons.close_rounded
+                            : Icons.balance,
+                    color: cor,
+                    size: 28),
+                const SizedBox(width: 8),
+                Text(titulo,
+                    style: TextStyle(
+                        color: AppColors.text,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(saldo,
+              style: TextStyle(
+                  color: cor, fontSize: 17, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 2),
+          Text(p.resultado,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.dim, fontSize: 13)),
+        ],
+      ),
+    );
+  }
+
+  /// Fichas ganhas (+) ou perdidas (−) em cada rodada já jogada.
+  Widget _historico() {
+    final h = p.historico;
+    if (h.isEmpty) return const SizedBox.shrink();
+    final ultimas = h.length > 8 ? h.sublist(h.length - 8) : h;
+    final primeira = h.length - ultimas.length + 1;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Rodadas  ',
+                style: TextStyle(color: AppColors.dim, fontSize: 12.5)),
+            for (var i = 0; i < ultimas.length; i++)
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 2),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                decoration: BoxDecoration(
+                  color: (ultimas[i] > 0
+                          ? const Color(0xFF2E9E5B)
+                          : ultimas[i] < 0
+                              ? const Color(0xFFC94452)
+                              : const Color(0xFF8A8F9C))
+                      .withValues(alpha: 0.3),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                    '${primeira + i}: ${ultimas[i] > 0 ? '+' : ultimas[i] < 0 ? '−' : ''}${ultimas[i].abs()}',
+                    style: TextStyle(
+                        color: AppColors.text,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800)),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _lugar(String nome, int quem) {
@@ -245,7 +356,7 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
       );
 
   Widget _mesa() {
-    final texto = p.fase == Fase.fim ? p.resultado : p.avisoRival;
+    final texto = p.fase == Fase.fim ? '' : p.avisoRival;
     return PoteMesa(
       pote: p.pote,
       avisos: [
