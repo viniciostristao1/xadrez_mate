@@ -12,6 +12,8 @@ import 'models/puzzle.dart';
 import 'models/tatica_puzzle.dart';
 import 'screens/aberturas_home_screen.dart';
 import 'screens/defesa_home_screen.dart';
+import 'screens/equacao_aprender_screen.dart';
+import 'screens/equacao_jogo_screen.dart';
 import 'screens/go_home_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/jogar_home_screen.dart';
@@ -555,6 +557,10 @@ class _MateflowAppState extends State<MateflowApp> {
                   onAberturas: _abrirAberturas,
                   onGoAprender: () => _abrirGo(aprender: true),
                   onGoJogar: () => _abrirGo(aprender: false),
+                  onEqAprender: () => _navKey.currentState!.push(rotaSuave(
+                      builder: (_) => const EquacaoAprenderScreen())),
+                  onEqJogar: () => _navKey.currentState!.push(rotaSuave(
+                      builder: (_) => const EquacaoJogoScreen())),
                   onConfig: _abrirConfig,
                 )
               : const Scaffold(

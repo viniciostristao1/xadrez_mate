@@ -7,9 +7,8 @@ import '../widgets/perguntas_animadas.dart';
 /// Página principal: escolher entre JOGAR, MATES e TÁTICA + configurações
 /// (engrenagem: idioma e layout das peças).
 ///
-/// No topo há dois logos clicáveis, lado a lado: o do Mateflow (xadrez) e o do
-/// Go. Tocar num escolhe o modo: Xadrez mostra os cartões de xadrez; Go mostra
-/// os dois atalhos do jogo chinês (aprender ou jogar livre).
+/// No topo há três logos clicáveis, lado a lado: Xadrez, Go e Equation HL.
+/// Tocar num escolhe o modo e troca os cartões abaixo.
 class HomeScreen extends StatefulWidget {
   final VoidCallback onJogar;
   final VoidCallback onMates;
@@ -18,6 +17,8 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback onAberturas;
   final VoidCallback onGoAprender;
   final VoidCallback onGoJogar;
+  final VoidCallback onEqAprender;
+  final VoidCallback onEqJogar;
   final VoidCallback onConfig;
 
   const HomeScreen({
@@ -29,10 +30,14 @@ class HomeScreen extends StatefulWidget {
     VoidCallback? onAberturas,
     VoidCallback? onGoAprender,
     VoidCallback? onGoJogar,
+    VoidCallback? onEqAprender,
+    VoidCallback? onEqJogar,
     required this.onConfig,
   })  : onAberturas = onAberturas ?? _noop,
         onGoAprender = onGoAprender ?? _noop,
-        onGoJogar = onGoJogar ?? _noop;
+        onGoJogar = onGoJogar ?? _noop,
+        onEqAprender = onEqAprender ?? _noop,
+        onEqJogar = onEqJogar ?? _noop;
 
   static void _noop() {}
 
@@ -42,8 +47,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen>
     with SingleTickerProviderStateMixin, PerguntasComPulso<HomeScreen> {
-  /// false = cartões de xadrez; true = cartões do Go.
-  bool _go = false;
+  /// Qual logo está escolhido: 0 = Xadrez, 1 = Go, 2 = Equation HL.
+  int _modo = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -77,25 +82,36 @@ class _HomeScreenState extends State<HomeScreen>
                   _ModoLogo(
                     asset: 'assets/icon/app_icon.png',
                     legenda: 'Xadrez',
-                    selecionado: !_go,
-                    onTap: () => setState(() => _go = false),
+                    selecionado: _modo == 0,
+                    onTap: () => setState(() => _modo = 0),
                   ),
-                  const SizedBox(width: 28),
+                  const SizedBox(width: 18),
                   _ModoLogo(
                     asset: 'assets/icon/go_logo.jpg',
                     legenda: 'Go',
-                    selecionado: _go,
-                    onTap: () => setState(() => _go = true),
+                    selecionado: _modo == 1,
+                    onTap: () => setState(() => _modo = 1),
+                  ),
+                  const SizedBox(width: 18),
+                  _ModoLogo(
+                    asset: 'assets/icon/equacao_logo.png',
+                    legenda: 'Equation HL',
+                    selecionado: _modo == 2,
+                    onTap: () => setState(() => _modo = 2),
                   ),
                 ],
               ),
               const SizedBox(height: 10),
               // a chave muda com o modo: trocar de logo refaz a entrada animada
               KeyedSubtree(
-                key: ValueKey(_go),
+                key: ValueKey(_modo),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: _go ? _cartoesGo() : _cartoesXadrez(),
+                  children: switch (_modo) {
+                    1 => _cartoesGo(),
+                    2 => _cartoesEquacao(),
+                    _ => _cartoesXadrez(),
+                  },
                 ),
               ),
             ],
@@ -150,6 +166,21 @@ class _HomeScreenState extends State<HomeScreen>
           titulo: 'Aprender o Go',
           subtitulo: 'Tutorial animado, com balões de dica',
           onTap: widget.onGoAprender,
+        ),
+      ]);
+
+  List<Widget> _cartoesEquacao() => _cartoes([
+        _Cartao(
+          icone: Icons.sports_esports_outlined,
+          titulo: 'Jogar',
+          subtitulo: 'Contra o rival, valendo fichas',
+          onTap: widget.onEqJogar,
+        ),
+        _Cartao(
+          icone: Icons.school_outlined,
+          titulo: 'Aprender o Equation HL',
+          subtitulo: 'Lições curtas, com exercícios',
+          onTap: widget.onEqAprender,
         ),
       ]);
 
