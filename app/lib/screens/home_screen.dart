@@ -184,7 +184,7 @@ class _HomeScreenState extends State<HomeScreen>
         ),
         _Cartao(
           icone: Icons.play_lesson_outlined,
-          titulo: 'Uma mão completa',
+          titulo: 'Tutorial',
           subtitulo: 'Passo a passo, do começo ao fim',
           onTap: widget.onEqMao,
         ),

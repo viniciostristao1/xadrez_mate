@@ -5,7 +5,7 @@ import '../theme/app_colors.dart';
 import '../widgets/equacao_cartas.dart';
 import '../widgets/perguntas_animadas.dart';
 
-/// Tutorial "Uma mão completa": uma rodada de exemplo, um passo por vez.
+/// Tutorial: uma rodada de exemplo, um passo por vez.
 class PassoMao {
   final String titulo;
   final String texto;
@@ -155,7 +155,7 @@ class _EquacaoMaoScreenState extends State<EquacaoMaoScreen> {
     final p = passosMao[_i];
     final ultimo = _i == passosMao.length - 1;
     return Scaffold(
-      appBar: AppBar(title: const Text('Uma mão completa')),
+      appBar: AppBar(title: const Text('Tutorial')),
       body: SafeArea(
         child: Column(
           children: [
@@ -171,13 +171,13 @@ class _EquacaoMaoScreenState extends State<EquacaoMaoScreen> {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                               color: AppColors.accent,
-                              fontSize: 19,
+                              fontSize: 23,
                               fontWeight: FontWeight.w900)),
                       const SizedBox(height: 8),
                       Text(p.texto,
                           style: TextStyle(
                               color: AppColors.text,
-                              fontSize: 14.5,
+                              fontSize: 18,
                               height: 1.4)),
                       const SizedBox(height: 14),
                       _lugar('Rival', p.fichasRival, p.rival, p.opsRival),
@@ -186,12 +186,12 @@ class _EquacaoMaoScreenState extends State<EquacaoMaoScreen> {
                           style: TextStyle(
                               color: AppColors.ok,
                               fontWeight: FontWeight.w900,
-                              fontSize: 16)),
+                              fontSize: 19)),
                       const SizedBox(height: 8),
                       if (p.monta)
                         Text('Você  ·  ${p.fichasVoce} fichas',
                             style: TextStyle(
-                                color: AppColors.dim, fontSize: 12.5))
+                                color: AppColors.dim, fontSize: 15.5))
                       else
                         _lugar('Você', p.fichasVoce, p.voce, p.opsVoce),
                       if (p.monta)
@@ -242,27 +242,19 @@ class _EquacaoMaoScreenState extends State<EquacaoMaoScreen> {
       Column(
         children: [
           Text('$nome  ·  $fichas fichas',
-              style: TextStyle(color: AppColors.dim, fontSize: 12.5)),
+              style: TextStyle(color: AppColors.dim, fontSize: 15.5)),
           const SizedBox(height: 4),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              children: [
-                for (final s in cartas)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 4),
-                    child: s == '?'
-                        ? const CartaEq.verso(largura: 36)
-                        : CartaEq.numero(cartaDoPasso(s)!, largura: 36),
-                  ),
-                const SizedBox(width: 10),
-                for (final o in ops.split(''))
-                  Padding(
-                    padding: const EdgeInsets.only(right: 3),
-                    child: CartaEq.operador(o, largura: 28),
-                  ),
-              ],
-            ),
+          CartasNaMesa(
+            numeros: [
+              for (final s in cartas)
+                s == '?'
+                    ? const CartaEq.verso(largura: larguraNumero)
+                    : CartaEq.numero(cartaDoPasso(s)!, largura: larguraNumero),
+            ],
+            operadores: [
+              for (final o in ops.split(''))
+                CartaEq.operador(o, largura: larguraOperador),
+            ],
           ),
         ],
       );

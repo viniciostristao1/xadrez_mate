@@ -114,6 +114,40 @@ class CartaEq extends StatelessWidget {
   }
 }
 
+/// Tamanhos das cartas na mesa.
+const larguraNumero = 56.0;
+const larguraOperador = 44.0;
+
+/// Cartas de um jogador: números e operadores, em duas linhas se não couberem.
+class CartasNaMesa extends StatelessWidget {
+  final List<Widget> numeros, operadores;
+  const CartasNaMesa(
+      {super.key, required this.numeros, required this.operadores});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget grupo(List<Widget> cartas) => FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final c in cartas)
+                Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2.5),
+                    child: c),
+            ],
+          ),
+        );
+    return Wrap(
+      spacing: 12,
+      runSpacing: 6,
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [grupo(numeros), grupo(operadores)],
+    );
+  }
+}
+
 /// Monta a conta tocando nas cartas. Avisa [onMudou] com a conta completa
 /// (todas as cartas usadas) ou null. Trocar a [mao] exige trocar a key.
 class MontadorConta extends StatefulWidget {
@@ -208,28 +242,28 @@ class MontadorContaState extends State<MontadorConta> {
           child: Column(
             children: [
               SizedBox(
-                height: 48,
+                height: 66,
                 child: _termos.isEmpty && _raizesArmadas == 0
                     ? Center(
                         child: Text('Toque nas cartas para montar a conta',
                             style: TextStyle(
-                                color: AppColors.dim, fontSize: 13)))
+                                color: AppColors.dim, fontSize: 15)))
                     : FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Row(
                           children: [
                             for (var i = 0; i < _termos.length; i++) ...[
                               CartaEq.numero(_termos[i].numero,
-                                  raizes: _termos[i].raizes, largura: 34),
+                                  raizes: _termos[i].raizes, largura: 46),
                               const SizedBox(width: 3),
                               if (i < _ops.length) ...[
-                                CartaEq.operador(_ops[i].simbolo, largura: 34),
+                                CartaEq.operador(_ops[i].simbolo, largura: 46),
                                 const SizedBox(width: 3),
                               ],
                             ],
                             if (_raizesArmadas > 0)
                               CartaEq.operador('√' * _raizesArmadas,
-                                  largura: 34),
+                                  largura: 46),
                           ],
                         ),
                       ),
@@ -241,7 +275,7 @@ class MontadorContaState extends State<MontadorConta> {
                     : 'parcial: ${formatar(parcial)}',
                 style: TextStyle(
                   color: completa != null ? AppColors.accent : AppColors.faint,
-                  fontSize: completa != null ? 22 : 13,
+                  fontSize: completa != null ? 24 : 15,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -251,7 +285,7 @@ class MontadorContaState extends State<MontadorConta> {
                       ? 'Não dá para dividir por zero'
                       : 'falta ${formatar(distancia(completa, Alvo.baixo))} p/ o 1  ·  '
                           '${formatar(distancia(completa, Alvo.alto))} p/ o 20',
-                  style: TextStyle(color: AppColors.dim, fontSize: 12),
+                  style: TextStyle(color: AppColors.dim, fontSize: 14),
                 ),
             ],
           ),
@@ -266,6 +300,7 @@ class MontadorContaState extends State<MontadorConta> {
               CartaEq.numero(
                 mao.numeros[i],
                 key: ValueKey('num$i'),
+                largura: 62,
                 apagada: numUsados.contains(mao.numeros[i].forca) || !_querNumero,
                 onTap: numUsados.contains(mao.numeros[i].forca) || !_querNumero
                     ? null
@@ -290,6 +325,7 @@ class MontadorContaState extends State<MontadorConta> {
                 return CartaEq.operador(
                   op.simbolo,
                   key: ValueKey('op$i'),
+                  largura: 58,
                   apagada: !livre,
                   onTap: livre ? () => _mudar(() => _ops.add(op)) : null,
                 );
@@ -298,6 +334,7 @@ class MontadorContaState extends State<MontadorConta> {
               CartaEq.operador(
                 '√',
                 key: ValueKey('raiz$i'),
+                largura: 58,
                 apagada:
                     i >= _raizesLivres || !_querNumero || _raizesArmadas > 0,
                 onTap: i < _raizesLivres && _querNumero && _raizesArmadas == 0

@@ -141,7 +141,7 @@ void main() {
     }
   });
 
-  test('os números do tutorial "Uma mão completa" batem com o motor', () {
+  test('os números do tutorial batem com o motor', () {
     Mao mao(List<String> c, {List<Op>? ops, int raizes = 0}) => Mao(
         numeros: [for (final s in c) cartaDoPasso(s)!],
         ops: ops,

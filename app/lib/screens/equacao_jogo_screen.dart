@@ -192,30 +192,19 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
         // suas cartas aparecem no montador na hora da conta
         if (!(quem == jogador && p.fase == Fase.contas)) ...[
           const SizedBox(height: 4),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              children: [
-                for (var i = 0; i < m.numeros.length; i++)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 4),
-                    child: i == 0 && esconde
-                        ? const CartaEq.verso(largura: 36)
-                        : CartaEq.numero(m.numeros[i], largura: 36),
-                  ),
-                const SizedBox(width: 10),
-                for (final op in m.ops)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 3),
-                    child: CartaEq.operador(op.simbolo, largura: 28),
-                  ),
-                for (var i = 0; i < m.raizes; i++)
-                  const Padding(
-                    padding: EdgeInsets.only(right: 3),
-                    child: CartaEq.operador('√', largura: 28),
-                  ),
-              ],
-            ),
+          CartasNaMesa(
+            numeros: [
+              for (var i = 0; i < m.numeros.length; i++)
+                i == 0 && esconde
+                    ? const CartaEq.verso(largura: larguraNumero)
+                    : CartaEq.numero(m.numeros[i], largura: larguraNumero),
+            ],
+            operadores: [
+              for (final op in m.ops)
+                CartaEq.operador(op.simbolo, largura: larguraOperador),
+              for (var i = 0; i < m.raizes; i++)
+                const CartaEq.operador('√', largura: larguraOperador),
+            ],
           ),
           if (quem == jogador && p.fase != Fase.fim)
             Text('a 1ª carta é fechada: o rival não vê',
