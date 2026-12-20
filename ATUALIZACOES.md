@@ -1,5 +1,8 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.44.0 (2026-12-20)
+- 🏆 **Equation HL:** aviso grande de quem ganhou cada rodada (+/− fichas), ✓ no lado vencido e histórico das rodadas.
+
 ## v0.43.1 (2026-12-20)
 - 🎲 **Equation HL:** a mesa cabe na tela sem rolar (cartas e operadores numa linha, Passar/Apostar/Máx. juntos).
 

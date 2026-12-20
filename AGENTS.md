@@ -100,7 +100,7 @@ Não se aplica (sem backend, sem contrato com outra IA/serviço). O app é offli
 
 ## 7. Estado atual (conferido em 2026-12-20)
 
-- **Versão:** `0.43.1+62` no `pubspec.yaml` = release *Latest* `v0.43.1` (2026-12-20; link fixo). Repositório PÚBLICO.
+- **Versão:** `0.44.0+63` no `pubspec.yaml` = release *Latest* `v0.44.0` (2026-12-20; link fixo). Repositório PÚBLICO.
 - **Publicado na v0.41.0:** Equation HL mais fiel à série (sorteio só na 1ª mão, 90 s sempre). 1612 testes verdes.
 - **Publicado na v0.40.0:** Equation HL conforme o programa (regulamento em `app/assets/equacao_regras.md`), tutorial "Uma mão completa", tela Regras, etapas da mão. 1610 testes verdes.
 - **Publicado na v0.39.0:** jogo **Equation HL** (`engine/equacao*.dart`, `screens/equacao_*`, `widgets/equacao_cartas.dart`), textos só em pt-BR. **Pendências:** partida salva, dois jogadores, relógio, i18n. 1603 testes verdes.

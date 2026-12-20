@@ -1,5 +1,9 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-20 — v0.44.0 Equation HL: feedback do resultado
+
+- "Rodada" = uma mão inteira (6 etapas). Resultado = fichas: `saldoDaRodada` e `historico` na `Partida`; `vencedorDoLado` guarda quem venceu Baixo/Alto. O dono não percebia quem ganhou: resultado precisa de aviso grande, não linha de texto.
+
 ## 2026-12-20 — v0.43.1 Equation HL sem rolagem
 
 - `CartasNaMesa` põe números e operadores numa linha com FittedBox (encolhe só se faltar largura). Meta do dono: a mão toda visível sem rolar.
