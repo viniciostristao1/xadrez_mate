@@ -19,6 +19,8 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback onGoJogar;
   final VoidCallback onEqAprender;
   final VoidCallback onEqJogar;
+  final VoidCallback onEqMao;
+  final VoidCallback onEqRegras;
   final VoidCallback onConfig;
 
   const HomeScreen({
@@ -32,12 +34,16 @@ class HomeScreen extends StatefulWidget {
     VoidCallback? onGoJogar,
     VoidCallback? onEqAprender,
     VoidCallback? onEqJogar,
+    VoidCallback? onEqMao,
+    VoidCallback? onEqRegras,
     required this.onConfig,
   })  : onAberturas = onAberturas ?? _noop,
         onGoAprender = onGoAprender ?? _noop,
         onGoJogar = onGoJogar ?? _noop,
         onEqAprender = onEqAprender ?? _noop,
-        onEqJogar = onEqJogar ?? _noop;
+        onEqJogar = onEqJogar ?? _noop,
+        onEqMao = onEqMao ?? _noop,
+        onEqRegras = onEqRegras ?? _noop;
 
   static void _noop() {}
 
@@ -177,10 +183,22 @@ class _HomeScreenState extends State<HomeScreen>
           onTap: widget.onEqJogar,
         ),
         _Cartao(
+          icone: Icons.play_lesson_outlined,
+          titulo: 'Uma mão completa',
+          subtitulo: 'Passo a passo, do começo ao fim',
+          onTap: widget.onEqMao,
+        ),
+        _Cartao(
           icone: Icons.school_outlined,
           titulo: 'Aprender o Equation HL',
           subtitulo: 'Lições curtas, com exercícios',
           onTap: widget.onEqAprender,
+        ),
+        _Cartao(
+          icone: Icons.menu_book_outlined,
+          titulo: 'Regras',
+          subtitulo: 'O regulamento completo',
+          onTap: widget.onEqRegras,
         ),
       ]);
 

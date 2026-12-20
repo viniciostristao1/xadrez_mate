@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'equacao.dart';
 
-enum Fase { aposta1, aposta2, contas, fim }
+enum Fase { aposta1, contas, aposta2, escolha, fim }
 
 const jogador = 0;
 const rival = 1;
@@ -27,10 +27,18 @@ class Partida {
   bool vezesPendente = false;
   int _numerosMeta = 0;
 
+  /// Sorteio de quem começa a mão: [seu número, o do rival].
+  var ordem = <Numero>[];
+  int get quemComeca =>
+      ordem[jogador].forca > ordem[rival].forca ? jogador : rival;
+
   String avisoRival = '';
   String resultado = '';
   Declaracao? declaracaoRival;
   Declaracao? minhaDeclaracao;
+
+  /// Contas que o jogador escreveu antes da aposta final.
+  Declaracao? minhasContas;
 
   /// true quando o confronto chegou às contas (mostra a fechada do rival).
   bool mostrouCartas = false;
@@ -49,12 +57,17 @@ class Partida {
   void novaRodada() {
     assert(fase == Fase.fim && !acabou);
     rodada++;
+    ordem = [
+      for (final c in baralhoNovo(random).where((c) => c.numero != null).take(2))
+        c.numero!,
+    ];
     baralho = baralhoNovo(random);
     pote = 0;
     resultado = '';
     avisoRival = '';
     declaracaoRival = null;
     minhaDeclaracao = null;
+    minhasContas = null;
     mostrouCartas = false;
     for (var i = 0; i < 2; i++) {
       maos[i] = Mao();
@@ -95,7 +108,7 @@ class Partida {
         maos[i].numeros.add(_tirarNumero());
       }
     }
-    _abrirApostas();
+    if (fase == Fase.aposta1) _abrirApostas();
   }
 
   /// Troca o + (ou o −) pelo ×, que alcança o 20 com mais facilidade.
@@ -112,23 +125,39 @@ class Partida {
   void _abrirApostas() {
     _naRodada.fillRange(0, 2, 0);
     _jaFalou.fillRange(0, 2, false);
-    // quem abre alterna a cada rodada
-    vez = rodada.isOdd ? jogador : rival;
+    vez = quemComeca;
     if (fichas[0] == 0 || fichas[1] == 0) _proximaFase();
   }
 
   void _proximaFase() {
     if (fase == Fase.aposta1) {
-      fase = Fase.aposta2;
+      // 4º número e, em seguida, a escrita das contas
+      fase = Fase.contas;
       _numerosMeta = 4;
       _distribuir();
     } else {
-      fase = Fase.contas;
+      fase = Fase.escolha;
     }
   }
 
   bool get apostando =>
       (fase == Fase.aposta1 || fase == Fase.aposta2) && !vezesPendente;
+
+  /// Guarda as contas escritas e abre a aposta final. Sem nenhuma conta
+  /// (tempo esgotado), a mão está perdida.
+  void guardarContas(Declaracao contas) {
+    assert(fase == Fase.contas && !vezesPendente);
+    if (contas.baixo == null && contas.alto == null) {
+      fichas[rival] += pote;
+      resultado = 'O tempo acabou sem conta. O rival levou $pote fichas.';
+      pote = 0;
+      fase = Fase.fim;
+      return;
+    }
+    minhasContas = contas;
+    fase = Fase.aposta2;
+    _abrirApostas();
+  }
 
   /// Passar (se não há o que pagar) ou pagar.
   void pagar() {
@@ -247,7 +276,7 @@ class Partida {
 
   /// Confronto final. O rival declara antes de ver a declaração do jogador.
   void revelar(Declaracao minha) {
-    assert(fase == Fase.contas);
+    assert(fase == Fase.escolha);
     final dele = declaracaoRival = declararRival();
     minhaDeclaracao = minha;
     final partes =

@@ -1,0 +1,267 @@
+import 'package:flutter/material.dart';
+
+import '../engine/equacao.dart';
+import '../theme/app_colors.dart';
+import '../widgets/equacao_cartas.dart';
+import '../widgets/perguntas_animadas.dart';
+
+/// Tutorial "Uma mão completa": uma rodada de exemplo, um passo por vez.
+class PassoMao {
+  final String titulo;
+  final String texto;
+  final int pote, fichasVoce, fichasRival;
+
+  /// Cartas na mesa: "o8" = 8 Ouro (o, p, b, k = preto); "?" = fechada.
+  final List<String> voce, rival;
+  final String opsVoce, opsRival;
+
+  /// Neste passo o aluno monta a conta.
+  final bool monta;
+
+  const PassoMao(this.titulo, this.texto,
+      {this.pote = 0,
+      this.fichasVoce = 20,
+      this.fichasRival = 20,
+      this.voce = const [],
+      this.rival = const [],
+      this.opsVoce = '+−÷',
+      this.opsRival = '+−÷',
+      this.monta = false});
+}
+
+const passosMao = <PassoMao>[
+  PassoMao(
+      'Antes de começar',
+      'Vocês são dois, com 20 fichas cada. Cada um tem três operadores: +, − e '
+          '÷. O objetivo é fazer uma conta que dê perto de 1 ou perto de 20.'),
+  PassoMao(
+      '1. A entrada',
+      'Para participar da mão, cada um coloca 1 ficha no pote. O pote é o '
+          'prêmio.',
+      pote: 2, fichasVoce: 19, fichasRival: 19),
+  PassoMao(
+      '2. Quem começa',
+      'Cada um tira um número. Você tirou 8 e o rival, 5: o maior começa, então '
+          'é você. Essas duas cartas saem do jogo.',
+      pote: 2, fichasVoce: 19, fichasRival: 19, voce: ['o8'], rival: ['p5']),
+  PassoMao(
+      '3. A carta fechada',
+      'Cada um recebe um número que só o dono vê. O seu é 4. Você não sabe o '
+          'do rival (a carta de costas).',
+      pote: 2, fichasVoce: 19, fichasRival: 19, voce: ['b4'], rival: ['?']),
+  PassoMao(
+      '4. Duas cartas abertas',
+      'Agora duas cartas para cada um, à vista. Primeiro você recebe um 9 e o '
+          'rival um 7.',
+      pote: 2, fichasVoce: 19, fichasRival: 19,
+      voce: ['b4', 'p9'], rival: ['?', 'o7']),
+  PassoMao(
+      '5. Saiu uma √',
+      'A sua segunda carta é uma √. Ela fica com você e vem um número a mais no '
+          'lugar: um 2.',
+      pote: 2, fichasVoce: 19, fichasRival: 19,
+      voce: ['b4', 'p9', 'k2'], rival: ['?', 'o7'], opsVoce: '+−÷√'),
+  PassoMao(
+      '6. O rival tira um ×',
+      'A segunda carta dele é um ×. Ele é obrigado a ficar com ele e tirar o + '
+          'ou o −. Tirou o −. Depois recebe um número: 5.',
+      pote: 2, fichasVoce: 19, fichasRival: 19,
+      voce: ['b4', 'p9', 'k2'], rival: ['?', 'o7', 'b5'],
+      opsVoce: '+−÷√', opsRival: '+×÷'),
+  PassoMao(
+      '7. Primeira aposta',
+      'Você começa. Pode passar ou apostar. Você aposta 2 e o rival paga 2 '
+          '(se desistisse, você levaria o pote).',
+      pote: 6, fichasVoce: 17, fichasRival: 17,
+      voce: ['b4', 'p9', 'k2'], rival: ['?', 'o7', 'b5'],
+      opsVoce: '+−÷√', opsRival: '+×÷'),
+  PassoMao(
+      '8. O quarto número',
+      'Cada um recebe mais um número aberto: você um 10, o rival um 1. Agora '
+          'todos têm quatro números.',
+      pote: 6, fichasVoce: 17, fichasRival: 17,
+      voce: ['b4', 'p9', 'k2', 'o10'], rival: ['?', 'o7', 'b5', 'k1'],
+      opsVoce: '+−÷√', opsRival: '+×÷'),
+  PassoMao(
+      '9. Fazer a conta',
+      'Use os 4 números, os 3 operadores e a √. Toque nas cartas e tente chegar '
+          'perto de 1; a lâmpada mostra a melhor. Na partida você pode escrever '
+          'também a conta do 20.',
+      pote: 6, fichasVoce: 17, fichasRival: 17,
+      rival: ['?', 'o7', 'b5', 'k1'], opsRival: '+×÷', monta: true),
+  PassoMao(
+      '10. Suas duas opções',
+      'Para o 1: 4 + 2 ÷ 9 − √10 = 1,06 (faltou 0,06).\n'
+          'Para o 20: 9 − √2 ÷ 4 + 10 = 18,65 (faltou 1,35).\n'
+          'A do 1 está muito melhor.',
+      pote: 6, fichasVoce: 17, fichasRival: 17,
+      voce: ['b4', 'p9', 'k2', 'o10'], rival: ['?', 'o7', 'b5', 'k1'],
+      opsVoce: '+−÷√', opsRival: '+×÷'),
+  PassoMao(
+      '11. Aposta final',
+      'Com as contas prontas, mais uma volta de apostas. Sua conta do 1 é '
+          'ótima: você aposta 3 e o rival paga.',
+      pote: 12, fichasVoce: 14, fichasRival: 14,
+      voce: ['b4', 'p9', 'k2', 'o10'], rival: ['?', 'o7', 'b5', 'k1'],
+      opsVoce: '+−÷√', opsRival: '+×÷'),
+  PassoMao(
+      '12. Escolher o lado',
+      'Cada um escolhe em segredo: Baixo (1), Alto (20) ou Os dois. Você escolhe '
+          'Baixo. "Os dois" seria arriscado: teria de vencer os dois lados.',
+      pote: 12, fichasVoce: 14, fichasRival: 14,
+      voce: ['b4', 'p9', 'k2', 'o10'], rival: ['?', 'o7', 'b5', 'k1'],
+      opsVoce: '+−÷√', opsRival: '+×÷'),
+  PassoMao(
+      '13. Revelação',
+      'A fechada do rival era um 3. Ele foi de Alto: 3 × 7 + 1 ÷ 5 = 21,2. '
+          'Lados diferentes: o pote de 12 é dividido, 6 para cada um.\n\n'
+          'Se ele também fosse de Baixo, o melhor dele seria 3,14 e você levaria '
+          'as 12 fichas.',
+      fichasVoce: 20, fichasRival: 20,
+      voce: ['b4', 'p9', 'k2', 'o10'], rival: ['p3', 'o7', 'b5', 'k1'],
+      opsVoce: '+−÷√', opsRival: '+×÷'),
+  PassoMao(
+      'Pronto!',
+      'Começa outra mão, do passo 1, com baralho novo. Quem ficar sem fichas '
+          'perde a partida. Agora jogue no Fácil, sem relógio.'),
+];
+
+/// Cartas "o8", "p5"… (ver [PassoMao.voce]); null para "?".
+Numero? cartaDoPasso(String s) => s == '?'
+    ? null
+    : Numero(
+        int.parse(s.substring(1)),
+        const {
+          'o': CorCarta.ouro,
+          'p': CorCarta.prata,
+          'b': CorCarta.bronze,
+          'k': CorCarta.preto,
+        }[s[0]]!);
+
+class EquacaoMaoScreen extends StatefulWidget {
+  const EquacaoMaoScreen({super.key});
+
+  @override
+  State<EquacaoMaoScreen> createState() => _EquacaoMaoScreenState();
+}
+
+class _EquacaoMaoScreenState extends State<EquacaoMaoScreen> {
+  int _i = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = passosMao[_i];
+    final ultimo = _i == passosMao.length - 1;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Uma mão completa')),
+      body: SafeArea(
+        child: Column(
+          children: [
+            LinearProgressIndicator(value: (_i + 1) / passosMao.length),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: TrocaDePergunta(
+                  chave: '$_i',
+                  child: Column(
+                    children: [
+                      Text(p.titulo,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              color: AppColors.accent,
+                              fontSize: 19,
+                              fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 8),
+                      Text(p.texto,
+                          style: TextStyle(
+                              color: AppColors.text,
+                              fontSize: 14.5,
+                              height: 1.4)),
+                      const SizedBox(height: 14),
+                      _lugar('Rival', p.fichasRival, p.rival, p.opsRival),
+                      const SizedBox(height: 8),
+                      Text('Pote: ${p.pote}',
+                          style: TextStyle(
+                              color: AppColors.ok,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 16)),
+                      const SizedBox(height: 8),
+                      if (p.monta)
+                        Text('Você  ·  ${p.fichasVoce} fichas',
+                            style: TextStyle(
+                                color: AppColors.dim, fontSize: 12.5))
+                      else
+                        _lugar('Você', p.fichasVoce, p.voce, p.opsVoce),
+                      if (p.monta)
+                        MontadorConta(
+                          mao: Mao(
+                            numeros: [
+                              for (final s in ['b4', 'p9', 'k2', 'o10'])
+                                cartaDoPasso(s)!,
+                            ],
+                            raizes: 1,
+                          ),
+                          alvoDica: Alvo.baixo,
+                          onMudou: (_) {},
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Row(
+                children: [
+                  if (_i > 0) ...[
+                    OutlinedButton(
+                        onPressed: () => setState(() => _i--),
+                        child: const Text('Anterior')),
+                    const SizedBox(width: 10),
+                  ],
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: ultimo
+                          ? () => Navigator.of(context).pop()
+                          : () => setState(() => _i++),
+                      child: Text(ultimo ? 'Concluir' : 'Próximo'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _lugar(String nome, int fichas, List<String> cartas, String ops) =>
+      Column(
+        children: [
+          Text('$nome  ·  $fichas fichas',
+              style: TextStyle(color: AppColors.dim, fontSize: 12.5)),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              children: [
+                for (final s in cartas)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: s == '?'
+                        ? const CartaEq.verso(largura: 36)
+                        : CartaEq.numero(cartaDoPasso(s)!, largura: 36),
+                  ),
+                const SizedBox(width: 10),
+                for (final o in ops.split(''))
+                  Padding(
+                    padding: const EdgeInsets.only(right: 3),
+                    child: CartaEq.operador(o, largura: 28),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      );
+}

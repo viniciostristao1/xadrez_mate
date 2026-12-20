@@ -6,9 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:xadrez_mate/engine/equacao.dart';
 import 'package:xadrez_mate/engine/equacao_partida.dart';
 import 'package:xadrez_mate/screens/equacao_aprender_screen.dart';
 import 'package:xadrez_mate/screens/equacao_jogo_screen.dart';
+import 'package:xadrez_mate/screens/equacao_mao_screen.dart';
+import 'package:xadrez_mate/screens/equacao_regras_screen.dart';
 import 'package:xadrez_mate/screens/home_screen.dart';
 import 'package:xadrez_mate/theme/app_theme.dart';
 
@@ -94,28 +97,73 @@ void main() {
     expect(find.text('Concluir'), findsOneWidget);
   });
 
+  testWidgets('mão completa: todos os passos cabem em 360x680', (t) async {
+    await montar(t, const EquacaoMaoScreen());
+    for (var i = 0; i < passosMao.length; i++) {
+      if (passosMao[i].monta || i == 6 || i == passosMao.length - 2) {
+        await foto(t, 'mao$i');
+      }
+      if (i < passosMao.length - 1) {
+        await t.tap(find.text('Próximo'));
+        await t.pumpAndSettle();
+      }
+    }
+    expect(find.text('Concluir'), findsOneWidget);
+  });
+
+  testWidgets('regras carregam do arquivo', (t) async {
+    await montar(t, const EquacaoRegrasScreen());
+    await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await t.pumpAndSettle();
+    await foto(t, 'regras');
+    await t.scrollUntilVisible(find.text('Cartas especiais'), 200);
+    expect(find.text('Cartas especiais'), findsOneWidget);
+  });
+
+  testWidgets('no Difícil, acabar o tempo sem conta perde a mão', (t) async {
+    final p = Partida(random: Random(5))..novaRodada();
+    if (p.vezesPendente) p.escolherDescarte(p.maos[0].descartesDeVezes.first);
+    while (p.fase == Fase.aposta1) {
+      p.pagar();
+    }
+    if (p.vezesPendente) p.escolherDescarte(p.maos[0].descartesDeVezes.first);
+    await montar(t, EquacaoJogoScreen(partida: p));
+    expect(find.text('⏱ 90 s'), findsOneWidget);
+    for (var i = 0; i < segundosDaConta; i++) {
+      await t.pump(const Duration(seconds: 1));
+    }
+    expect(p.fase, Fase.fim);
+    expect(p.fichas[jogador], 19);
+  });
+
   testWidgets('uma rodada inteira na tela, da aposta ao resultado', (t) async {
     final p = Partida(random: Random(5), rivalForte: false)..novaRodada();
     await montar(t, EquacaoJogoScreen(partida: p));
     await foto(t, 'aposta');
-    for (var i = 0; i < 30 && p.fase != Fase.contas && p.fase != Fase.fim; i++) {
-      if (p.vezesPendente) {
-        await t.tap(find.text('Recusar o ×'));
-      } else if (p.vez == jogador) {
-        final alvo = p.paraPagar > 0 ? 'Pagar ${p.paraPagar}' : 'Passar';
-        await t.ensureVisible(find.text(alvo));
-        await t.tap(find.text(alvo));
-      }
-      await t.pump(const Duration(seconds: 1));
+    Future<void> tocar(Finder f) async {
+      await t.ensureVisible(f);
+      await t.tap(f);
       await t.pumpAndSettle();
     }
-    if (p.fase == Fase.contas) {
-      await t.ensureVisible(find.byIcon(Icons.lightbulb_outline));
-      await t.tap(find.byIcon(Icons.lightbulb_outline));
-      await t.pumpAndSettle();
-      await foto(t, 'conta');
-      await t.ensureVisible(find.text('Mostrar as cartas'));
-      await t.tap(find.text('Mostrar as cartas'));
+
+    for (var i = 0; i < 40 && p.fase != Fase.fim; i++) {
+      if (p.vezesPendente) {
+        final op = p.maos[jogador].descartesDeVezes.first!;
+        await tocar(find.text('Trocar o ${op.simbolo}'));
+      } else if (p.fase == Fase.contas) {
+        await tocar(find.byIcon(Icons.lightbulb_outline));
+        await foto(t, 'conta');
+        await tocar(find.text('Ir para a aposta final'));
+      } else if (p.fase == Fase.escolha) {
+        await foto(t, 'escolha');
+        await tocar(find.text('Baixo (1)'));
+      } else if (p.vez == jogador) {
+        await foto(t, p.fase == Fase.aposta2 ? 'aposta2' : 'aposta');
+        await tocar(
+            find.text(p.paraPagar > 0 ? 'Pagar ${p.paraPagar}' : 'Passar'));
+      }
+      await t.pump(const Duration(seconds: 1));
       await t.pumpAndSettle();
     }
     expect(p.fase, Fase.fim);

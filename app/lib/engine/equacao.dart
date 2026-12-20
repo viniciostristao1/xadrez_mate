@@ -4,8 +4,8 @@ import 'dart:math';
 ///
 /// Baralho: números de 0 a 10 em 4 cores (44) + 4 cartas × + 4 cartas √.
 /// Cada jogador começa com + − ÷, recebe 1 número fechado e 2 abertos, aposta,
-/// recebe o 4º número, aposta de novo, monta a conta com TODAS as cartas e
-/// escolhe: Baixo (perto de 1), Alto (perto de 20) ou Os dois.
+/// recebe o 4º número, monta as contas com TODAS as cartas, faz a aposta final e
+/// só então escolhe: Baixo (perto de 1), Alto (perto de 20) ou Os dois.
 
 /// Operadores entre dois números.
 enum Op { mais, menos, vezes, dividir }
@@ -15,10 +15,10 @@ extension OpTexto on Op {
 }
 
 /// Cores das cartas, da mais fraca para a mais forte (desempate).
-enum CorCarta { terra, bronze, prata, ouro }
+enum CorCarta { preto, bronze, prata, ouro }
 
 extension CorTexto on CorCarta {
-  String get nome => const ['Terra', 'Bronze', 'Prata', 'Ouro'][index];
+  String get nome => const ['Preto', 'Bronze', 'Prata', 'Ouro'][index];
 }
 
 class Numero {
@@ -70,12 +70,12 @@ class Mao {
   Mao copia() =>
       Mao(numeros: [...numeros], ops: [...ops], raizes: raizes);
 
-  /// O que dá para descartar ao receber um × (null = o próprio × novo).
-  /// O ÷ nunca sai.
+  /// O que dá para descartar ao receber um ×: + ou −, ou um × que já tenha
+  /// (null: fica igual). Não dá para recusar o ×; o ÷ nunca sai.
   List<Op?> get descartesDeVezes => [
         if (ops.contains(Op.mais)) Op.mais,
         if (ops.contains(Op.menos)) Op.menos,
-        null,
+        if (ops.contains(Op.vezes)) null,
       ];
 
   void receberVezes(Op? descartar) {
@@ -166,12 +166,13 @@ List<List<T>> _permutacoes<T>(List<T> l) {
 Conta? melhorConta(Mao mao, Alvo alvo) {
   final n = mao.numeros.length;
   if (n != mao.ops.length + 1) return null;
-  // todas as formas de repartir as raízes entre os números
+  // todas as formas de repartir as raízes (no máximo uma por número)
   var distribuicoes = <List<int>>[List.filled(n, 0)];
   for (var r = 0; r < mao.raizes; r++) {
     distribuicoes = [
       for (final d in distribuicoes)
-        for (var i = 0; i < n; i++) [...d]..[i] += 1,
+        for (var i = 0; i < n; i++)
+          if (d[i] == 0) [...d]..[i] = 1,
     ];
   }
   final ordensOps = _permutacoes(mao.ops);

@@ -1,5 +1,10 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-20 — v0.40.0 Equation HL com as regras do programa
+
+- Regulamento único em `app/assets/equacao_regras.md` (o app mostra esse arquivo). Mudou regra → mudar lá, no motor, nas lições e no tutorial `equacao_mao_screen.dart` (há teste dos números do tutorial).
+- A v0.39.0 errou a ordem (aposta final antes das contas), deixava recusar o × e pôr duas √ no mesmo número. Conferido com transcrição do episódio e devilstable.app.
+
 ## 2026-12-20 — v0.39.0 Equation HL
 
 - Regras só em `engine/equacao.dart` (cartas, conta, pote) e `engine/equacao_partida.dart` (fichas, apostas, rival). O rival não lê a fechada do jogador.

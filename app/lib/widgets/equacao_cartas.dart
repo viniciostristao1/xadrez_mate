@@ -12,7 +12,7 @@ const _coresCarta = <CorCarta, Color>{
   CorCarta.ouro: Color(0xFFC9971B),
   CorCarta.prata: Color(0xFF8C97A6),
   CorCarta.bronze: Color(0xFFA4602A),
-  CorCarta.terra: Color(0xFF4E3B2C),
+  CorCarta.preto: Color(0xFF111114),
 };
 
 /// "1,5", "20", "0,33"…
@@ -298,8 +298,9 @@ class MontadorContaState extends State<MontadorConta> {
               CartaEq.operador(
                 '√',
                 key: ValueKey('raiz$i'),
-                apagada: i >= _raizesLivres || !_querNumero,
-                onTap: i < _raizesLivres && _querNumero
+                apagada:
+                    i >= _raizesLivres || !_querNumero || _raizesArmadas > 0,
+                onTap: i < _raizesLivres && _querNumero && _raizesArmadas == 0
                     ? () => _mudar(() => _raizesArmadas++)
                     : null,
               ),

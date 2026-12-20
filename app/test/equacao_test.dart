@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xadrez_mate/engine/equacao.dart';
 import 'package:xadrez_mate/engine/equacao_partida.dart';
+import 'package:xadrez_mate/screens/equacao_mao_screen.dart';
+import 'package:xadrez_mate/widgets/equacao_cartas.dart';
 
 Numero n(int v, [CorCarta c = CorCarta.prata]) => Numero(v, c);
 
@@ -61,8 +63,10 @@ void main() {
             expect(m.numeros.length, 4);
             expect(m.ops.length, 3);
           }
-          p.revelar(Declaracao(
+          p.guardarContas(Declaracao(
               baixo: melhorConta(p.maos[jogador], Alvo.baixo)));
+        } else if (p.fase == Fase.escolha) {
+          p.revelar(p.minhasContas!);
         } else if (p.vez == rival) {
           p.jogarRival();
         } else if (p.maxAumento > 0 && r.nextInt(3) == 0) {
@@ -77,9 +81,55 @@ void main() {
     }
   });
 
+  test('× não pode ser recusado e cada número leva no máximo uma √', () {
+    expect(Mao().descartesDeVezes, [Op.mais, Op.menos]);
+    final m = Mao(numeros: [n(9), n(4), n(8), n(8)], raizes: 2);
+    for (final a in Alvo.values) {
+      expect(melhorConta(m, a)!.termos.every((t) => t.raizes <= 1), isTrue);
+    }
+  });
+
+  test('a aposta final vem depois das contas; sem conta perde a mão', () {
+    final p = Partida(random: Random(5), rivalForte: false)..novaRodada();
+    if (p.vezesPendente) p.escolherDescarte(p.maos[0].descartesDeVezes.first);
+    while (p.fase == Fase.aposta1) {
+      p.pagar();
+    }
+    if (p.vezesPendente) p.escolherDescarte(p.maos[0].descartesDeVezes.first);
+    expect(p.fase, Fase.contas);
+    p.guardarContas(const Declaracao());
+    expect(p.fase, Fase.fim);
+    expect(p.fichas, [19, 21]);
+  });
+
+  test('o sorteio decide quem começa', () {
+    for (var s = 0; s < 20; s++) {
+      final p = Partida(random: Random(s), rivalForte: false)..novaRodada();
+      if (p.vezesPendente) p.escolherDescarte(p.maos[0].descartesDeVezes.first);
+      final maior =
+          p.ordem[jogador].forca > p.ordem[rival].forca ? jogador : rival;
+      expect(p.vez, maior);
+    }
+  });
+
+  test('os números do tutorial "Uma mão completa" batem com o motor', () {
+    Mao mao(List<String> c, {List<Op>? ops, int raizes = 0}) => Mao(
+        numeros: [for (final s in c) cartaDoPasso(s)!],
+        ops: ops,
+        raizes: raizes);
+    final eu = mao(['b4', 'p9', 'k2', 'o10'], raizes: 1);
+    final dele = mao(['p3', 'o7', 'b5', 'k1'],
+        ops: [Op.mais, Op.vezes, Op.dividir]);
+    String r(Mao m, Alvo a) => formatar(melhorConta(m, a)!.resultado);
+    expect(r(eu, Alvo.baixo), '1,06');
+    expect(r(eu, Alvo.alto), '18,65');
+    expect(r(dele, Alvo.alto), '21,2');
+    expect(r(dele, Alvo.baixo), '3,14');
+  });
+
   test('o rival forte joga sem travar', () {
     final p = Partida(random: Random(3))..novaRodada();
-    if (p.vezesPendente) p.escolherDescarte(null);
+    if (p.vezesPendente) p.escolherDescarte(p.maos[0].descartesDeVezes.first);
     final c = p.chancesDoRival(amostras: 10);
     expect(c.every((x) => x >= 0 && x <= 1), isTrue);
   });

@@ -1,5 +1,9 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.40.0 (2026-12-20)
+- 📖 **Equation HL:** tutorial **Uma mão completa** (passo a passo) e tela **Regras**.
+- 🃏 Regras conforme o programa: contas antes da aposta final, × obrigatório, uma √ por número, 90 s no Difícil, aposta de qualquer valor, sorteio de quem começa, barra de etapas e explicação de quem venceu.
+
 ## v0.39.0 (2026-12-20)
 - 🃏 **Novo jogo Equation HL** (3º logo): pôquer de contas, perto de 1 ou de 20, contra o rival (Fácil/Difícil) e 9 lições com exercícios.
 

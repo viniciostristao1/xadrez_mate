@@ -14,6 +14,8 @@ import 'screens/aberturas_home_screen.dart';
 import 'screens/defesa_home_screen.dart';
 import 'screens/equacao_aprender_screen.dart';
 import 'screens/equacao_jogo_screen.dart';
+import 'screens/equacao_mao_screen.dart';
+import 'screens/equacao_regras_screen.dart';
 import 'screens/go_home_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/jogar_home_screen.dart';
@@ -561,6 +563,10 @@ class _MateflowAppState extends State<MateflowApp> {
                       builder: (_) => const EquacaoAprenderScreen())),
                   onEqJogar: () => _navKey.currentState!.push(rotaSuave(
                       builder: (_) => const EquacaoJogoScreen())),
+                  onEqMao: () => _navKey.currentState!.push(rotaSuave(
+                      builder: (_) => const EquacaoMaoScreen())),
+                  onEqRegras: () => _navKey.currentState!.push(rotaSuave(
+                      builder: (_) => const EquacaoRegrasScreen())),
                   onConfig: _abrirConfig,
                 )
               : const Scaffold(

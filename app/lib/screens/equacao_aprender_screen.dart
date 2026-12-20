@@ -54,16 +54,16 @@ final licoesEquacao = <LicaoEq>[
   LicaoEq(
     'A carta √',
     'Se vier uma √, você fica com ela e ainda recebe um número. Ela vale para '
-        'um número só (√9 = 3) e é obrigatório usar. Toque na √ e depois no '
-        'número.',
+        'um número só (√9 = 3), cada número aceita uma só, e é obrigatório '
+        'usar. Toque na √ e depois no número.',
     mao: () => Mao(numeros: [_n(9), _n(4), _n(8), _n(8)], raizes: 1),
     alvo: Alvo.baixo,
   ),
   LicaoEq(
     'A carta ×',
-    'Se vier um ×, você escolhe: troca o + ou o − por ele (ou recusa). O ÷ '
-        'nunca sai. Depois vem mais um número. Aqui o − foi trocado: monte '
-        'perto de 20.',
+    'Se vier um ×, ele é obrigatório: troca o + ou o − por ele (ou um × que '
+        'você já tenha). O ÷ nunca sai. Depois vem mais um número. Aqui o − '
+        'saiu: monte perto de 20.',
     mao: () => Mao(
         numeros: [_n(4), _n(8), _n(7), _n(2)],
         ops: [Op.mais, Op.dividir, Op.vezes]),
@@ -71,23 +71,24 @@ final licoesEquacao = <LicaoEq>[
   ),
   const LicaoEq(
     'As apostas',
-    'Cada rodada custa 1 ficha de entrada. Há duas voltas de apostas: antes e '
-        'depois do 4º número. Você pode passar, apostar, pagar, aumentar ou '
-        'desistir (perde o que já colocou). Cada um começa com 20 fichas; quem '
-        'zerar perde a partida.',
+    'Cada mão custa 1 ficha de entrada. Há uma volta de apostas antes do 4º '
+        'número e outra depois de escritas as contas. Você pode passar, '
+        'apostar, pagar, aumentar ou desistir. Ninguém aposta mais do que o '
+        'outro tem. No Difícil há 90 segundos para escrever as contas; sem '
+        'nenhuma, a mão está perdida.',
   ),
   const LicaoEq(
     'Baixo, Alto ou Os dois',
-    'No fim você monta a conta e escolhe o lado sem saber o do rival. Lados '
+    'Depois da aposta final você escolhe o lado sem saber o do rival. Lados '
         'diferentes: o pote é dividido. Mesmo lado: o mais perto leva tudo. '
-        '"Os dois" usa duas contas (uma para o 1, outra para o 20) e precisa '
-        'ganhar tudo o que for disputado, senão perde o pote.',
+        '"Os dois" usa as duas contas e precisa vencer os dois lados, senão '
+        'perde o pote.',
   ),
   const LicaoEq(
     'Empate',
     'Se as distâncias forem iguais: no Alto ganha quem tem o número mais alto; '
         'no Baixo, quem tem o número mais baixo. Se os números também forem '
-        'iguais, decide a cor: Ouro > Prata > Bronze > Terra (no Baixo vale o '
+        'iguais, decide a cor: Ouro > Prata > Bronze > Preto (no Baixo vale o '
         'contrário). A cor é o tracinho embaixo do número.',
   ),
 ];

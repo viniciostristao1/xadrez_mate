@@ -100,7 +100,8 @@ Não se aplica (sem backend, sem contrato com outra IA/serviço). O app é offli
 
 ## 7. Estado atual (conferido em 2026-12-20)
 
-- **Versão:** `0.39.0+56` no `pubspec.yaml` = release *Latest* `v0.39.0` (2026-12-20; link fixo). Repositório PÚBLICO.
+- **Versão:** `0.40.0+57` no `pubspec.yaml` = release *Latest* `v0.40.0` (2026-12-20; link fixo). Repositório PÚBLICO.
+- **Publicado na v0.40.0:** Equation HL conforme o programa (regulamento em `app/assets/equacao_regras.md`), tutorial "Uma mão completa", tela Regras, etapas da mão. 1610 testes verdes.
 - **Publicado na v0.39.0:** jogo **Equation HL** (`engine/equacao*.dart`, `screens/equacao_*`, `widgets/equacao_cartas.dart`), textos só em pt-BR. **Pendências:** partida salva, dois jogadores, relógio, i18n. 1603 testes verdes.
 - **Publicado na v0.38.2:** caixa do `CartaoTurno` mais compacta.
 - **Publicado na v0.38.1:** `CartaoTurno` com legenda em cima e lance embaixo, fora da caixa.
