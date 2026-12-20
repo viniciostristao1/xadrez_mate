@@ -6,6 +6,7 @@ import '../engine/equacao.dart';
 import '../engine/equacao_partida.dart';
 import '../theme/app_colors.dart';
 import '../widgets/equacao_cartas.dart';
+import '../widgets/equacao_mesa.dart';
 import '../widgets/perguntas_animadas.dart';
 
 /// Mesa do Equation HL: você contra o rival.
@@ -117,25 +118,40 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
         ],
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(14, 6, 14, 16),
-          child: Column(
-            children: [
-              _etapas(),
-              const SizedBox(height: 8),
-              _lugar('Rival · ${p.rivalForte ? 'Difícil' : 'Fácil'}', rival),
-              const SizedBox(height: 8),
-              _mesa(),
-              const SizedBox(height: 8),
-              _lugar('Você', jogador),
-              const SizedBox(height: 10),
-              ..._acoes(),
-            ],
-          ),
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
+                child: Column(
+                  children: [
+                    _etapas(),
+                    const SizedBox(height: 8),
+                    MesaDeFeltro(children: [
+                      _lugar('Rival · ${p.rivalForte ? 'Difícil' : 'Fácil'}',
+                          rival),
+                      _mesa(),
+                      _lugar('Você', jogador),
+                    ]),
+                    // o montador de contas é alto: rola junto com a mesa
+                    if (_montando) ...[const SizedBox(height: 10), ..._acoes()],
+                  ],
+                ),
+              ),
+            ),
+            // apostas e escolha ficam sempre à vista
+            if (!_montando)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
+                child: Column(children: _acoes()),
+              ),
+          ],
         ),
       ),
     );
   }
+
+  bool get _montando => p.fase == Fase.contas && !p.vezesPendente;
 
   static const _nomesEtapas = [
     'Cartas',
@@ -184,14 +200,10 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
         : (quem == rival ? p.declaracaoRival : p.minhaDeclaracao);
     return Column(
       children: [
-        Text('$nome  ·  ${p.fichas[quem]} fichas',
-            style: TextStyle(
-                color: AppColors.text,
-                fontWeight: FontWeight.w800,
-                fontSize: 13)),
+        PlacaJogador(nome: nome, fichas: p.fichas[quem], rival: quem == rival),
         // suas cartas aparecem no montador na hora da conta
         if (!(quem == jogador && p.fase == Fase.contas)) ...[
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           CartasNaMesa(
             numeros: [
               for (var i = 0; i < m.numeros.length; i++)
@@ -208,7 +220,7 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
           ),
           if (quem == jogador && p.fase != Fase.fim)
             Text('a 1ª carta é fechada: o rival não vê',
-                style: TextStyle(color: AppColors.faint, fontSize: 11)),
+                style: const TextStyle(color: Colors.white60, fontSize: 12)),
         ],
         if (quem == jogador &&
             (p.fase == Fase.aposta2 || p.fase == Fase.escolha))
@@ -227,33 +239,28 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
         padding: const EdgeInsets.only(top: 4),
         child: Text(
           '$rotulo: $c = ${formatar(c.resultado)}',
-          style: TextStyle(color: AppColors.dim, fontSize: 13),
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: Colors.white, fontSize: 14),
         ),
       );
 
   Widget _mesa() {
     final texto = p.fase == Fase.fim ? p.resultado : p.avisoRival;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFF0F5C55),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        children: [
-          Text('Rodada ${p.rodada}  ·  Pote: ${p.pote}',
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 15)),
+    return PoteMesa(
+      pote: p.pote,
+      avisos: [
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text('Rodada ${p.rodada}',
+              style: const TextStyle(color: Colors.white60, fontSize: 12)),
+        ),
           if (p.fase == Fase.aposta1)
             Text(
                 '${p.rodada == 1 ? 'Sorteio: você ${p.ordem[jogador].valor} ${p.ordem[jogador].cor.nome}'
-                    ' × rival ${p.ordem[rival].valor} ${p.ordem[rival].cor.nome}. ' : ''}'
+                    ' × rival ${p.ordem[rival].valor} ${p.ordem[rival].cor.nome}.\n' : ''}'
                 '${p.quemComeca == jogador ? 'Você começa.' : 'O rival começa.'}',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                style: const TextStyle(color: Colors.white70, fontSize: 13)),
           for (final l in _explicacao())
             Text(l,
                 textAlign: TextAlign.center,
@@ -262,8 +269,7 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
             Text(texto,
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white70, fontSize: 13)),
-        ],
-      ),
+      ],
     );
   }
 

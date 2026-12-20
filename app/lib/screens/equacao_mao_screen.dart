@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../engine/equacao.dart';
 import '../theme/app_colors.dart';
 import '../widgets/equacao_cartas.dart';
+import '../widgets/equacao_mesa.dart';
 import '../widgets/perguntas_animadas.dart';
 
 /// Tutorial: uma rodada de exemplo, um passo por vez.
@@ -93,8 +94,8 @@ const passosMao = <PassoMao>[
       rival: ['?', 'o7', 'b5', 'k1'], opsRival: '+×÷', monta: true),
   PassoMao(
       '8. Suas duas opções',
-      'Para o 1: 4 + 2 ÷ 9 − √10 = 1,06 (faltou 0,06).\n'
-          'Para o 20: 9 − √2 ÷ 4 + 10 = 18,65 (faltou 1,35).\n'
+      '• Para o 1: 4 + 2 ÷ 9 − √10 = 1,06 (faltou 0,06).\n'
+          '• Para o 20: 9 − √2 ÷ 4 + 10 = 18,65 (faltou 1,35).\n'
           'A do 1 está muito melhor.',
       pote: 6, fichasVoce: 17, fichasRival: 17,
       voce: ['b4', 'p9', 'k2', 'o10'], rival: ['?', 'o7', 'b5', 'k1'],
@@ -115,9 +116,9 @@ const passosMao = <PassoMao>[
       opsVoce: '+−÷√', opsRival: '+×÷'),
   PassoMao(
       '11. Revelação',
-      'A fechada do rival era um 3. Ele foi de Alto: 3 × 7 + 1 ÷ 5 = 21,2. '
+      '• A fechada do rival era um 3. Ele foi de Alto: 3 × 7 + 1 ÷ 5 = 21,2. '
           'Lados diferentes: o pote de 12 é dividido, 6 para cada um.\n\n'
-          'Se ele também fosse de Baixo, o melhor dele seria 3,14 e você levaria '
+          '• Se ele também fosse de Baixo, o melhor dele seria 3,14 e você levaria '
           'as 12 fichas.',
       fichasVoce: 20, fichasRival: 20,
       voce: ['b4', 'p9', 'k2', 'o10'], rival: ['p3', 'o7', 'b5', 'k1'],
@@ -174,26 +175,19 @@ class _EquacaoMaoScreenState extends State<EquacaoMaoScreen> {
                               fontSize: 23,
                               fontWeight: FontWeight.w900)),
                       const SizedBox(height: 8),
-                      Text(p.texto,
-                          style: TextStyle(
-                              color: AppColors.text,
-                              fontSize: 18,
-                              height: 1.4)),
+                      for (final linha in p.texto.split('\n'))
+                        if (linha.isNotEmpty) _linha(linha),
                       const SizedBox(height: 14),
-                      _lugar('Rival', p.fichasRival, p.rival, p.opsRival),
-                      const SizedBox(height: 8),
-                      Text('Pote: ${p.pote}',
-                          style: TextStyle(
-                              color: AppColors.ok,
-                              fontWeight: FontWeight.w900,
-                              fontSize: 19)),
-                      const SizedBox(height: 8),
-                      if (p.monta)
-                        Text('Você  ·  ${p.fichasVoce} fichas',
-                            style: TextStyle(
-                                color: AppColors.dim, fontSize: 15.5))
-                      else
-                        _lugar('Você', p.fichasVoce, p.voce, p.opsVoce),
+                      MesaDeFeltro(children: [
+                        ..._lugar('Rival', p.fichasRival, p.rival, p.opsRival,
+                            rival: true),
+                        PoteMesa(pote: p.pote),
+                        if (p.monta)
+                          PlacaJogador(nome: 'Você', fichas: p.fichasVoce)
+                        else
+                          ..._lugar('Você', p.fichasVoce, p.voce, p.opsVoce),
+                      ]),
+                      if (p.monta) const SizedBox(height: 10),
                       if (p.monta)
                         MontadorConta(
                           mao: Mao(
@@ -238,24 +232,46 @@ class _EquacaoMaoScreenState extends State<EquacaoMaoScreen> {
     );
   }
 
-  Widget _lugar(String nome, int fichas, List<String> cartas, String ops) =>
-      Column(
-        children: [
-          Text('$nome  ·  $fichas fichas',
-              style: TextStyle(color: AppColors.dim, fontSize: 15.5)),
-          const SizedBox(height: 4),
-          CartasNaMesa(
-            numeros: [
-              for (final s in cartas)
-                s == '?'
-                    ? const CartaEq.verso(largura: larguraNumero)
-                    : CartaEq.numero(cartaDoPasso(s)!, largura: larguraNumero),
-            ],
-            operadores: [
-              for (final o in ops.split(''))
-                CartaEq.operador(o, largura: larguraOperador),
-            ],
-          ),
-        ],
+  /// Frase centralizada; com "• " vira um item separado, com marcador.
+  Widget _linha(String linha) {
+    final item = linha.startsWith('• ');
+    final estilo = TextStyle(color: AppColors.text, fontSize: 18, height: 1.4);
+    if (!item) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Text(linha, textAlign: TextAlign.center, style: estilo),
       );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('•  ',
+              style: estilo.copyWith(
+                  color: AppColors.accent, fontWeight: FontWeight.w900)),
+          Expanded(child: Text(linha.substring(2), style: estilo)),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _lugar(String nome, int fichas, List<String> cartas, String ops,
+          {bool rival = false}) =>
+      [
+        PlacaJogador(nome: nome, fichas: fichas, rival: rival),
+        if (cartas.isNotEmpty || ops.isNotEmpty) const SizedBox(height: 8),
+        CartasNaMesa(
+          numeros: [
+            for (final s in cartas)
+              s == '?'
+                  ? const CartaEq.verso(largura: larguraNumero)
+                  : CartaEq.numero(cartaDoPasso(s)!, largura: larguraNumero),
+          ],
+          operadores: [
+            for (final o in ops.split(''))
+              CartaEq.operador(o, largura: larguraOperador),
+          ],
+        ),
+      ];
 }
