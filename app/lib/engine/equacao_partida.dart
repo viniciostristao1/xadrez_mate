@@ -27,10 +27,11 @@ class Partida {
   bool vezesPendente = false;
   int _numerosMeta = 0;
 
-  /// Sorteio de quem começa a mão: [seu número, o do rival].
+  /// Sorteio antes da 1ª mão: [seu número, o do rival].
   var ordem = <Numero>[];
-  int get quemComeca =>
-      ordem[jogador].forca > ordem[rival].forca ? jogador : rival;
+
+  /// Quem começa a mão: o maior do sorteio na 1ª, depois alterna.
+  var quemComeca = jogador;
 
   String avisoRival = '';
   String resultado = '';
@@ -57,11 +58,15 @@ class Partida {
   void novaRodada() {
     assert(fase == Fase.fim && !acabou);
     rodada++;
-    ordem = [
-      for (final c in baralhoNovo(random).where((c) => c.numero != null).take(2))
-        c.numero!,
-    ];
     baralho = baralhoNovo(random);
+    if (rodada == 1) {
+      // as cartas do sorteio ficam fora do baralho da 1ª mão
+      ordem = [_tirarNumero(), _tirarNumero()];
+      quemComeca =
+          ordem[jogador].forca > ordem[rival].forca ? jogador : rival;
+    } else {
+      quemComeca = 1 - quemComeca;
+    }
     pote = 0;
     resultado = '';
     avisoRival = '';
@@ -73,18 +78,27 @@ class Partida {
       maos[i] = Mao();
       fichas[i] -= 1;
       pote += 1;
-      // a fechada é sempre um número
-      final k = baralho.indexWhere((c) => c.numero != null);
-      maos[i].numeros.add(baralho.removeAt(k).numero!);
+      maos[i].numeros.add(_tirarFechada());
     }
     _numerosMeta = 3;
     fase = Fase.aposta1;
     _distribuir();
   }
 
-  Numero _tirarNumero() {
+  /// A fechada é sempre um número: × ou √ voltam para o baralho.
+  Numero _tirarFechada() {
     final k = baralho.indexWhere((c) => c.numero != null);
-    return baralho.removeAt(k).numero!;
+    final n = baralho.removeAt(k).numero!;
+    if (k > 0) baralho.shuffle(random);
+    return n;
+  }
+
+  /// Número a mais (ou do sorteio): × ou √ que saírem são descartados.
+  Numero _tirarNumero() {
+    while (baralho.first.numero == null) {
+      baralho.removeAt(0);
+    }
+    return baralho.removeAt(0).numero!;
   }
 
   /// Completa as mãos até [_numerosMeta] números. Uma carta especial vale uma

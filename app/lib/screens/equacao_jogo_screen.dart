@@ -19,7 +19,7 @@ class EquacaoJogoScreen extends StatefulWidget {
   State<EquacaoJogoScreen> createState() => _EquacaoJogoScreenState();
 }
 
-/// Tempo para escrever as contas (só no Difícil).
+/// Tempo para escrever as contas, como no programa.
 const segundosDaConta = 90;
 
 class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
@@ -51,7 +51,7 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
   }
 
   void _acertarRelogio() {
-    final corre = p.rivalForte && p.fase == Fase.contas && !p.vezesPendente;
+    final corre = p.fase == Fase.contas && !p.vezesPendente;
     if (!corre) {
       _relogio?.cancel();
       _relogio = null;
@@ -138,7 +138,7 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
   }
 
   static const _nomesEtapas = [
-    'Cartas e sorteio',
+    'Cartas',
     'Primeira aposta',
     'Quarto número e contas',
     'Aposta final',
@@ -260,8 +260,8 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
                   fontSize: 15)),
           if (p.fase == Fase.aposta1)
             Text(
-                'Sorteio: você ${p.ordem[jogador].valor} ${p.ordem[jogador].cor.nome}'
-                ' × rival ${p.ordem[rival].valor} ${p.ordem[rival].cor.nome}. '
+                '${p.rodada == 1 ? 'Sorteio: você ${p.ordem[jogador].valor} ${p.ordem[jogador].cor.nome}'
+                    ' × rival ${p.ordem[rival].valor} ${p.ordem[rival].cor.nome}. ' : ''}'
                 '${p.quemComeca == jogador ? 'Você começa.' : 'O rival começa.'}',
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white70, fontSize: 12)),

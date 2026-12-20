@@ -121,8 +121,11 @@ void main() {
     expect(find.text('Cartas especiais'), findsOneWidget);
   });
 
-  testWidgets('no Difícil, acabar o tempo sem conta perde a mão', (t) async {
-    final p = Partida(random: Random(5))..novaRodada();
+  testWidgets('acabar o tempo sem conta perde a mão, também no Fácil', (t) async {
+    final p = Partida(random: Random(5), rivalForte: false)..novaRodada();
+    while (p.vez == rival && !p.vezesPendente && p.fase == Fase.aposta1) {
+      p.pagar();
+    }
     if (p.vezesPendente) p.escolherDescarte(p.maos[0].descartesDeVezes.first);
     while (p.fase == Fase.aposta1) {
       p.pagar();

@@ -102,6 +102,35 @@ void main() {
     expect(p.fichas, [19, 21]);
   });
 
+  test('depois da 1ª mão, quem começa alterna', () {
+    final p = Partida(random: Random(2), rivalForte: false)..novaRodada();
+    final primeiro = p.quemComeca;
+    for (var mao = 1; mao < 4; mao++) {
+      if (p.vezesPendente) {
+        p.escolherDescarte(p.maos[0].descartesDeVezes.first);
+      }
+      p.desistir();
+      p.novaRodada();
+      expect(p.quemComeca, mao.isOdd ? 1 - primeiro : primeiro);
+    }
+  });
+
+  test('a fechada é número e a carta especial extra sai do baralho', () {
+    for (var s = 0; s < 200; s++) {
+      final p = Partida(random: Random(s), rivalForte: false)..novaRodada();
+      while (p.vezesPendente) {
+        p.escolherDescarte(p.maos[0].descartesDeVezes.first);
+      }
+      final especiais = p.baralho.where((c) => c.numero == null).length;
+      final naMao = p.maos.fold<int>(
+          0,
+          (t, m) => t + m.raizes + m.ops.where((o) => o == Op.vezes).length);
+      // 8 especiais: no baralho, na mão ou descartadas; nunca a mais
+      expect(especiais + naMao, lessThanOrEqualTo(8));
+      expect(p.maos.every((m) => m.numeros.length == 3), isTrue);
+    }
+  });
+
   test('o sorteio decide quem começa', () {
     for (var s = 0; s < 20; s++) {
       final p = Partida(random: Random(s), rivalForte: false)..novaRodada();

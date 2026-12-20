@@ -35,62 +35,63 @@ const passosMao = <PassoMao>[
       'Vocês são dois, com 20 fichas cada. Cada um tem três operadores: +, − e '
           '÷. O objetivo é fazer uma conta que dê perto de 1 ou perto de 20.'),
   PassoMao(
+      'Antes da 1ª mão: quem começa',
+      'Cada um tira um número. Você tirou 8 e o rival, 5: o maior começa, então '
+          'é você. Essas duas cartas saem do jogo. O sorteio é só uma vez; nas '
+          'mãos seguintes a vez de começar alterna.',
+      voce: ['o8'], rival: ['p5']),
+  PassoMao(
       '1. A entrada',
       'Para participar da mão, cada um coloca 1 ficha no pote. O pote é o '
           'prêmio.',
       pote: 2, fichasVoce: 19, fichasRival: 19),
   PassoMao(
-      '2. Quem começa',
-      'Cada um tira um número. Você tirou 8 e o rival, 5: o maior começa, então '
-          'é você. Essas duas cartas saem do jogo.',
-      pote: 2, fichasVoce: 19, fichasRival: 19, voce: ['o8'], rival: ['p5']),
-  PassoMao(
-      '3. A carta fechada',
+      '2. A carta fechada',
       'Cada um recebe um número que só o dono vê. O seu é 4. Você não sabe o '
-          'do rival (a carta de costas).',
+          'do rival (a carta de costas). Se saísse × ou √, voltaria para o '
+          'baralho até vir um número.',
       pote: 2, fichasVoce: 19, fichasRival: 19, voce: ['b4'], rival: ['?']),
   PassoMao(
-      '4. Duas cartas abertas',
-      'Agora duas cartas para cada um, à vista. Primeiro você recebe um 9 e o '
-          'rival um 7.',
+      '3. Primeira carta aberta',
+      'Agora uma carta à vista para cada um: você recebe um 9 e o rival um 7.',
       pote: 2, fichasVoce: 19, fichasRival: 19,
       voce: ['b4', 'p9'], rival: ['?', 'o7']),
   PassoMao(
-      '5. Saiu uma √',
-      'A sua segunda carta é uma √. Ela fica com você e vem um número a mais no '
-          'lugar: um 2.',
+      '4. Saiu uma √',
+      'A sua segunda carta aberta é uma √. Ela fica com você e vem um número a '
+          'mais: um 2.',
       pote: 2, fichasVoce: 19, fichasRival: 19,
       voce: ['b4', 'p9', 'k2'], rival: ['?', 'o7'], opsVoce: '+−÷√'),
   PassoMao(
-      '6. O rival tira um ×',
-      'A segunda carta dele é um ×. Ele é obrigado a ficar com ele e tirar o + '
-          'ou o −. Tirou o −. Depois recebe um número: 5.',
+      '5. O rival tira um ×',
+      'A segunda carta aberta dele é um ×. Ele é obrigado a ficar com ele e '
+          'tirar o + ou o −. Tirou o −. Depois recebe um número: 5.',
       pote: 2, fichasVoce: 19, fichasRival: 19,
       voce: ['b4', 'p9', 'k2'], rival: ['?', 'o7', 'b5'],
       opsVoce: '+−÷√', opsRival: '+×÷'),
   PassoMao(
-      '7. Primeira aposta',
+      '6. Primeira aposta',
       'Você começa. Pode passar ou apostar. Você aposta 2 e o rival paga 2 '
           '(se desistisse, você levaria o pote).',
       pote: 6, fichasVoce: 17, fichasRival: 17,
       voce: ['b4', 'p9', 'k2'], rival: ['?', 'o7', 'b5'],
       opsVoce: '+−÷√', opsRival: '+×÷'),
   PassoMao(
-      '8. O quarto número',
+      '7. O quarto número',
       'Cada um recebe mais um número aberto: você um 10, o rival um 1. Agora '
           'todos têm quatro números.',
       pote: 6, fichasVoce: 17, fichasRival: 17,
       voce: ['b4', 'p9', 'k2', 'o10'], rival: ['?', 'o7', 'b5', 'k1'],
       opsVoce: '+−÷√', opsRival: '+×÷'),
   PassoMao(
-      '9. Fazer a conta',
-      'Use os 4 números, os 3 operadores e a √. Toque nas cartas e tente chegar '
+      '8. Fazer a conta',
+      'Você tem 90 segundos. Use os 4 números, os 3 operadores e a √. Toque nas cartas e tente chegar '
           'perto de 1; a lâmpada mostra a melhor. Na partida você pode escrever '
           'também a conta do 20.',
       pote: 6, fichasVoce: 17, fichasRival: 17,
       rival: ['?', 'o7', 'b5', 'k1'], opsRival: '+×÷', monta: true),
   PassoMao(
-      '10. Suas duas opções',
+      '8. Suas duas opções',
       'Para o 1: 4 + 2 ÷ 9 − √10 = 1,06 (faltou 0,06).\n'
           'Para o 20: 9 − √2 ÷ 4 + 10 = 18,65 (faltou 1,35).\n'
           'A do 1 está muito melhor.',
@@ -98,21 +99,21 @@ const passosMao = <PassoMao>[
       voce: ['b4', 'p9', 'k2', 'o10'], rival: ['?', 'o7', 'b5', 'k1'],
       opsVoce: '+−÷√', opsRival: '+×÷'),
   PassoMao(
-      '11. Aposta final',
+      '9. Aposta final',
       'Com as contas prontas, mais uma volta de apostas. Sua conta do 1 é '
           'ótima: você aposta 3 e o rival paga.',
       pote: 12, fichasVoce: 14, fichasRival: 14,
       voce: ['b4', 'p9', 'k2', 'o10'], rival: ['?', 'o7', 'b5', 'k1'],
       opsVoce: '+−÷√', opsRival: '+×÷'),
   PassoMao(
-      '12. Escolher o lado',
+      '10. Escolher o lado',
       'Cada um escolhe em segredo: Baixo (1), Alto (20) ou Os dois. Você escolhe '
           'Baixo. "Os dois" seria arriscado: teria de vencer os dois lados.',
       pote: 12, fichasVoce: 14, fichasRival: 14,
       voce: ['b4', 'p9', 'k2', 'o10'], rival: ['?', 'o7', 'b5', 'k1'],
       opsVoce: '+−÷√', opsRival: '+×÷'),
   PassoMao(
-      '13. Revelação',
+      '11. Revelação',
       'A fechada do rival era um 3. Ele foi de Alto: 3 × 7 + 1 ÷ 5 = 21,2. '
           'Lados diferentes: o pote de 12 é dividido, 6 para cada um.\n\n'
           'Se ele também fosse de Baixo, o melhor dele seria 3,14 e você levaria '
@@ -123,7 +124,7 @@ const passosMao = <PassoMao>[
   PassoMao(
       'Pronto!',
       'Começa outra mão, do passo 1, com baralho novo. Quem ficar sem fichas '
-          'perde a partida. Agora jogue no Fácil, sem relógio.'),
+          'perde a partida. Agora jogue no Fácil, com um rival mais leve.'),
 ];
 
 /// Cartas "o8", "p5"… (ver [PassoMao.voce]); null para "?".
