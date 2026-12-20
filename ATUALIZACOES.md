@@ -1,5 +1,8 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.43.0 (2026-12-20)
+- 🎲 **Equation HL:** mesa de jogo (feltro, placas dos jogadores, fichas e pote); tutorial com texto centralizado e marcadores; botões de aposta fixos no rodapé.
+
 ## v0.42.0 (2026-12-20)
 - 🃏 **Equation HL:** cartas maiores; "Uma mão completa" agora se chama **Tutorial** e tem letra maior.
 

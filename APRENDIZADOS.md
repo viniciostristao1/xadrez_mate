@@ -1,5 +1,10 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-20 — v0.43.0 Equation HL: visual de jogo
+
+- Mesa, placas, fichas e pote em `widgets/equacao_mesa.dart` (usados na partida e no Tutorial).
+- O dono repara em sobra de linha no texto: no Tutorial, frase centralizada e linhas com "• " viram itens.
+
 ## 2026-12-20 — v0.42.0 Equation HL: leitura no celular
 
 - O dono achou as cartas pequenas. Mesa usa `CartasNaMesa` (56/44 de largura, quebra em duas linhas).
