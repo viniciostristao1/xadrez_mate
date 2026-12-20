@@ -1,5 +1,9 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-20 — v0.41.1 Regras da série x adaptações
+
+- Regra criada por nós vai na seção "Adaptações deste app" do `equacao_regras.md`, nunca como regra da série.
+
 ## 2026-12-20 — v0.41.0 Equation HL: revisão do dono
 
 - O dono quer o mais parecido possível com a série e revisa as regras com o ChatGPT. Aplicada a 2ª revisão dele.

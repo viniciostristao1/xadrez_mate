@@ -1,5 +1,8 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.41.1 (2026-12-20)
+- 📖 **Equation HL:** as Regras separam o que é da série do que é adaptação do app.
+
 ## v0.41.0 (2026-12-20)
 - 🃏 **Equation HL mais fiel à série:** sorteio só antes da 1ª mão (depois alterna), 90 segundos em qualquer nível, carta especial extra é descartada, tutorial na nova ordem.
 
