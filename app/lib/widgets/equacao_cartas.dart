@@ -118,34 +118,30 @@ class CartaEq extends StatelessWidget {
 const larguraNumero = 56.0;
 const larguraOperador = 44.0;
 
-/// Cartas de um jogador: números e operadores, em duas linhas se não couberem.
+/// Cartas de um jogador: números e operadores numa linha só; se faltar
+/// largura, tudo encolhe junto.
 class CartasNaMesa extends StatelessWidget {
   final List<Widget> numeros, operadores;
   const CartasNaMesa(
       {super.key, required this.numeros, required this.operadores});
 
   @override
-  Widget build(BuildContext context) {
-    Widget grupo(List<Widget> cartas) => FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final c in cartas)
-                Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 2.5),
-                    child: c),
-            ],
-          ),
-        );
-    return Wrap(
-      spacing: 12,
-      runSpacing: 6,
-      alignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [grupo(numeros), grupo(operadores)],
-    );
-  }
+  Widget build(BuildContext context) => FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final c in numeros)
+              Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2), child: c),
+            if (numeros.isNotEmpty && operadores.isNotEmpty)
+              const SizedBox(width: 10),
+            for (final c in operadores)
+              Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2), child: c),
+          ],
+        ),
+      );
 }
 
 /// Monta a conta tocando nas cartas. Avisa [onMudou] com a conta completa

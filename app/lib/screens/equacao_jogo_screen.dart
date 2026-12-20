@@ -170,7 +170,7 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
       children: [
         ProgressoPerguntas(passo: i, total: _nomesEtapas.length),
         const SizedBox(height: 4),
-        Text('Etapa ${i + 1} de 6 · ${_nomesEtapas[i]}',
+        Text('Rodada ${p.rodada} · Etapa ${i + 1} de 6 · ${_nomesEtapas[i]}',
             style: TextStyle(
                 color: AppColors.dim,
                 fontSize: 12,
@@ -249,18 +249,18 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
     return PoteMesa(
       pote: p.pote,
       avisos: [
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Text('Rodada ${p.rodada}',
-              style: const TextStyle(color: Colors.white60, fontSize: 12)),
-        ),
-          if (p.fase == Fase.aposta1)
-            Text(
-                '${p.rodada == 1 ? 'Sorteio: você ${p.ordem[jogador].valor} ${p.ordem[jogador].cor.nome}'
-                    ' × rival ${p.ordem[rival].valor} ${p.ordem[rival].cor.nome}.\n' : ''}'
-                '${p.quemComeca == jogador ? 'Você começa.' : 'O rival começa.'}',
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white70, fontSize: 13)),
+        if (p.fase == Fase.aposta1)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                  '${p.rodada == 1 ? 'Sorteio: você ${p.ordem[jogador].valor} ${p.ordem[jogador].cor.nome}'
+                      ' × rival ${p.ordem[rival].valor} ${p.ordem[rival].cor.nome} · ' : ''}'
+                  '${p.quemComeca == jogador ? 'Você começa.' : 'O rival começa.'}',
+                  style: const TextStyle(color: Colors.white70, fontSize: 13)),
+            ),
+          ),
           for (final l in _explicacao())
             Text(l,
                 textAlign: TextAlign.center,
@@ -343,54 +343,48 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
       _titulo(pagar > 0
           ? 'O rival apostou. Para continuar, pague $pagar.'
           : 'Sua vez de apostar.'),
-      Wrap(
-        spacing: 8,
-        runSpacing: 4,
-        alignment: WrapAlignment.center,
-        children: [
-          FilledButton(
-            onPressed: () => _agir(p.pagar),
-            child: Text(pagar > 0 ? 'Pagar $pagar' : 'Passar'),
-          ),
-          if (pagar > 0)
-            OutlinedButton(
-              onPressed: () => _agir(p.desistir),
-              child: const Text('Desistir'),
-            ),
-        ],
-      ),
-      if (maximo > 0) ...[
-        const SizedBox(height: 8),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            IconButton(
-              tooltip: 'Menos',
-              onPressed: valor > 1
-                  ? () => setState(() => _aposta = valor - 1)
-                  : null,
-              icon: const Icon(Icons.remove_circle_outline),
+            FilledButton(
+              onPressed: () => _agir(p.pagar),
+              child: Text(pagar > 0 ? 'Pagar $pagar' : 'Passar'),
             ),
-            OutlinedButton(
-              onPressed: () => _agir(() => p.aumentar(valor)),
-              child: Text(pagar > 0 ? 'Aumentar $valor' : 'Apostar $valor'),
-            ),
-            IconButton(
-              tooltip: 'Mais',
-              onPressed: valor < maximo
-                  ? () => setState(() => _aposta = valor + 1)
-                  : null,
-              icon: const Icon(Icons.add_circle_outline),
-            ),
-            TextButton(
-              onPressed: () => setState(() => _aposta = maximo),
-              child: const Text('Máx.'),
-            ),
+            if (maximo > 0) ...[
+              IconButton(
+                tooltip: 'Menos',
+                onPressed: valor > 1
+                    ? () => setState(() => _aposta = valor - 1)
+                    : null,
+                icon: const Icon(Icons.remove_circle_outline),
+              ),
+              OutlinedButton(
+                onPressed: () => _agir(() => p.aumentar(valor)),
+                child:
+                    Text(pagar > 0 ? 'Aumentar $valor' : 'Apostar $valor'),
+              ),
+              IconButton(
+                tooltip: 'Mais',
+                onPressed: valor < maximo
+                    ? () => setState(() => _aposta = valor + 1)
+                    : null,
+                icon: const Icon(Icons.add_circle_outline),
+              ),
+              TextButton(
+                onPressed: () => setState(() => _aposta = maximo),
+                child: const Text('Máx.'),
+              ),
+            ],
           ],
-        )),
-      ],
+        ),
+      ),
+      if (pagar > 0)
+        TextButton(
+          onPressed: () => _agir(p.desistir),
+          child: const Text('Desistir'),
+        ),
     ];
   }
 

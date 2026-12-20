@@ -2,7 +2,7 @@ name: xadrez_mate
 description: "Treinador de xeque-mate: problemas de mate em 1, 2 ou 3 lances."
 publish_to: 'none'
 
-version: 0.43.0+61
+version: 0.43.1+62
 
 environment:
   sdk: ^3.12.2
