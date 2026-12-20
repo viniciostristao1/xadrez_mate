@@ -205,16 +205,21 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
         : s < 0
             ? const Color(0xFFC94452)
             : const Color(0xFFC9971B);
+    // lados diferentes: cada um venceu o seu e o pote é dividido
+    final v = p.vencedorDoLado;
+    final cadaUmSeu = s == 0 && v.length == 2 && v.values.toSet().length == 2;
     final titulo = s > 0
         ? 'Você ganhou a rodada ${p.rodada}!'
         : s < 0
             ? 'O rival ganhou a rodada ${p.rodada}'
-            : 'Rodada ${p.rodada} empatada';
+            : cadaUmSeu
+                ? 'Cada um ganhou o seu lado'
+                : 'Rodada ${p.rodada} empatada';
     final saldo = s > 0
         ? '+${fichasTxt(s)} para você'
         : s < 0
             ? '−${fichasTxt(-s)} para você'
-            : 'ninguém ganhou nem perdeu fichas';
+            : 'você não ganha nem perde fichas';
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 8),
@@ -253,6 +258,13 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
               style: TextStyle(
                   color: cor, fontSize: 17, fontWeight: FontWeight.w900)),
           const SizedBox(height: 2),
+          if (cadaUmSeu)
+            Text(
+                'Você venceu o ${v.entries.firstWhere((e) => e.value == jogador).key.nome} '
+                'e o rival venceu o ${v.entries.firstWhere((e) => e.value == rival).key.nome}. '
+                'Lados diferentes não competem entre si, então o pote é dividido.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppColors.dim, fontSize: 13)),
           Text(p.resultado,
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.dim, fontSize: 13)),
