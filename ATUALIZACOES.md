@@ -1,5 +1,8 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.42.0 (2026-12-20)
+- 🃏 **Equation HL:** cartas maiores; "Uma mão completa" agora se chama **Tutorial** e tem letra maior.
+
 ## v0.41.1 (2026-12-20)
 - 📖 **Equation HL:** as Regras separam o que é da série do que é adaptação do app.
 

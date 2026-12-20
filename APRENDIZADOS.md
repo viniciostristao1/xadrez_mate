@@ -1,5 +1,9 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-20 — v0.42.0 Equation HL: leitura no celular
+
+- O dono achou as cartas pequenas. Mesa usa `CartasNaMesa` (56/44 de largura, quebra em duas linhas).
+
 ## 2026-12-20 — v0.41.1 Regras da série x adaptações
 
 - Regra criada por nós vai na seção "Adaptações deste app" do `equacao_regras.md`, nunca como regra da série.
