@@ -1,5 +1,9 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-20 — v0.43.1 Equation HL sem rolagem
+
+- `CartasNaMesa` põe números e operadores numa linha com FittedBox (encolhe só se faltar largura). Meta do dono: a mão toda visível sem rolar.
+
 ## 2026-12-20 — v0.43.0 Equation HL: visual de jogo
 
 - Mesa, placas, fichas e pote em `widgets/equacao_mesa.dart` (usados na partida e no Tutorial).

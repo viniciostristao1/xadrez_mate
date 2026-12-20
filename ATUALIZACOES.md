@@ -1,5 +1,8 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.43.1 (2026-12-20)
+- 🎲 **Equation HL:** a mesa cabe na tela sem rolar (cartas e operadores numa linha, Passar/Apostar/Máx. juntos).
+
 ## v0.43.0 (2026-12-20)
 - 🎲 **Equation HL:** mesa de jogo (feltro, placas dos jogadores, fichas e pote); tutorial com texto centralizado e marcadores; botões de aposta fixos no rodapé.
 
