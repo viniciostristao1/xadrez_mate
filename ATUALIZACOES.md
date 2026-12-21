@@ -1,5 +1,8 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.44.2 (2026-12-21)
+- 🎲 **Equation HL:** ao trocar entre "Conta do 1" e "Conta do 20", as cartas que você já montou vão junto (se a outra aba ainda estiver vazia).
+
 ## v0.44.1 (2026-12-20)
 - 🏆 **Equation HL:** quando um vai de Baixo e o outro de Alto, o aviso diz "Cada um ganhou o seu lado" e explica o pote dividido (antes dizia "empatada").
 
