@@ -24,11 +24,56 @@ String formatar(double? v) {
   return s.replaceAll('.', ',');
 }
 
-/// Uma carta. Sem [texto] mostra o verso.
+/// Símbolo do naipe, desenhado (não depende de fonte): Ouro ◆, Prata ●,
+/// Bronze ▲, Preto ■.
+class _Naipe extends CustomPainter {
+  final CorCarta cor;
+  final Color corTinta;
+  _Naipe(this.cor, this.corTinta);
+
+  @override
+  void paint(Canvas c, Size t) {
+    final p = Paint()..color = corTinta;
+    final w = t.width, h = t.height;
+    switch (cor) {
+      case CorCarta.ouro:
+        c.drawPath(
+            Path()
+              ..moveTo(w / 2, 0)
+              ..lineTo(w, h / 2)
+              ..lineTo(w / 2, h)
+              ..lineTo(0, h / 2)
+              ..close(),
+            p);
+      case CorCarta.prata:
+        c.drawCircle(Offset(w / 2, h / 2), w / 2, p);
+      case CorCarta.bronze:
+        c.drawPath(
+            Path()
+              ..moveTo(w / 2, 0)
+              ..lineTo(w, h)
+              ..lineTo(0, h)
+              ..close(),
+            p);
+      case CorCarta.preto:
+        c.drawRRect(
+            RRect.fromRectAndRadius(
+                Offset.zero & t, Radius.circular(w * 0.12)),
+            p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Naipe o) => o.cor != cor || o.corTinta != corTinta;
+}
+
+/// Uma carta de baralho: valor no canto de cima, símbolo grande no
+/// centro e, se couber, o valor de novo embaixo (sempre em pé, nunca de
+/// ponta-cabeça). Sem [texto] mostra o verso.
 class CartaEq extends StatelessWidget {
   final String? texto;
   final Color tinta;
-  final Color? faixa;
+  final CorCarta? naipe;
   final double largura;
   final bool apagada;
   final VoidCallback? onTap;
@@ -37,7 +82,7 @@ class CartaEq extends StatelessWidget {
     super.key,
     required this.texto,
     this.tinta = _tinta,
-    this.faixa,
+    this.naipe,
     this.largura = 44,
     this.apagada = false,
     this.onTap,
@@ -47,24 +92,38 @@ class CartaEq extends StatelessWidget {
       {super.key, this.largura = 44, this.apagada = false, this.onTap, int raizes = 0})
       : texto = '${'√' * raizes}${n.valor}',
         tinta = _tinta,
-        faixa = _coresCarta[n.cor];
+        naipe = n.cor;
 
   const CartaEq.operador(String simbolo,
       {super.key, this.largura = 44, this.apagada = false, this.onTap})
       : texto = simbolo,
         tinta = _vermelho,
-        faixa = null;
+        naipe = null;
 
   const CartaEq.verso({super.key, this.largura = 44})
       : texto = null,
         tinta = _tinta,
-        faixa = null,
+        naipe = null,
         apagada = false,
         onTap = null;
+
+  Widget _canto(double fonte) {
+    final cor = naipe == null ? tinta : _escura(_coresCarta[naipe]!);
+    return Text(texto!,
+        style: TextStyle(
+            color: cor,
+            fontSize: fonte,
+            fontWeight: FontWeight.w900,
+            height: 1));
+  }
+
+  static Color _escura(Color c) => Color.lerp(c, _tinta, 0.4)!;
 
   @override
   Widget build(BuildContext context) {
     final altura = largura * 1.4;
+    final grande = largura >= 54;
+    final fonteCanto = largura * 0.34;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedOpacity(
@@ -73,39 +132,54 @@ class CartaEq extends StatelessWidget {
         child: Container(
           width: largura,
           height: altura,
-          alignment: Alignment.center,
           decoration: BoxDecoration(
             color: texto == null ? const Color(0xFF2B3552) : _papel,
-            borderRadius: BorderRadius.circular(largura * 0.14),
+            borderRadius: BorderRadius.circular(largura * 0.12),
             border: Border.all(color: const Color(0xFFCDBF97), width: 1.2),
+            boxShadow: const [
+              BoxShadow(
+                  color: Color(0x66000000), blurRadius: 4, offset: Offset(0, 2)),
+            ],
           ),
           child: texto == null
-              ? Icon(Icons.diamond_outlined,
-                  color: const Color(0xFFCDBF97), size: largura * 0.6)
-              : Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+              ? Center(
+                  child: Icon(Icons.diamond_outlined,
+                      color: const Color(0xFFCDBF97), size: largura * 0.6))
+              : Stack(
                   children: [
-                    FittedBox(
-                      child: Text(
-                        texto!,
-                        style: TextStyle(
-                          color: tinta,
-                          fontSize: largura * 0.52,
-                          fontWeight: FontWeight.w700,
-                          height: 1.1,
-                        ),
-                      ),
+                    Positioned(
+                      left: largura * 0.07,
+                      top: largura * 0.07,
+                      child: _canto(fonteCanto),
                     ),
-                    if (faixa != null)
-                      Container(
-                        margin: EdgeInsets.only(top: largura * 0.06),
-                        width: largura * 0.55,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: faixa,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
+                    if (grande)
+                      Positioned(
+                        right: largura * 0.07,
+                        bottom: largura * 0.07,
+                        child: _canto(fonteCanto),
                       ),
+                    Center(
+                      child: naipe != null
+                          ? SizedBox(
+                              width: largura * 0.46,
+                              height: largura * 0.46,
+                              child: CustomPaint(
+                                  painter: _Naipe(
+                                      naipe!, _coresCarta[naipe]!)),
+                            )
+                          : Padding(
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: largura * 0.1),
+                              child: FittedBox(
+                                child: Text(texto!,
+                                    style: TextStyle(
+                                        color: tinta,
+                                        fontSize: largura * 0.62,
+                                        fontWeight: FontWeight.w900,
+                                        height: 1.1)),
+                              ),
+                            ),
+                    ),
                   ],
                 ),
         ),

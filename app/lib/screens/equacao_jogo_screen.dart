@@ -457,56 +457,135 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
         ),
       ];
 
+  Widget _passoRedondo(IconData icone, String dica, VoidCallback? onTap) =>
+      Material(
+        color: Colors.transparent,
+        shape: CircleBorder(
+            side: BorderSide(
+                color: onTap == null ? AppColors.border : AppColors.dim,
+                width: 2)),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: Tooltip(
+            message: dica,
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Icon(icone,
+                  size: 26,
+                  color: onTap == null ? AppColors.border : Colors.white),
+            ),
+          ),
+        ),
+      );
+
   List<Widget> _apostas() {
     if (p.vez != jogador) return [_titulo('O rival está pensando…')];
     final pagar = p.paraPagar;
     final maximo = p.maxAumento;
     final valor = maximo > 0 ? _aposta.clamp(1, maximo) : 0;
+    final perde = -p.saldoDaRodada;
+    final raise = pagar > 0;
     return [
-      _titulo(pagar > 0
+      _titulo(raise
           ? 'O rival apostou. Para continuar, pague $pagar.'
           : 'Sua vez de apostar.'),
-      FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+      if (maximo > 0)
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            FilledButton(
-              onPressed: () => _agir(p.pagar),
-              child: Text(pagar > 0 ? 'Pagar $pagar' : 'Passar'),
+            _passoRedondo(Icons.remove, 'Menos',
+                valor > 1 ? () => setState(() => _aposta = valor - 1) : null),
+            SizedBox(
+              width: 110,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(raise ? '+$valor' : '$valor',
+                      style: TextStyle(
+                          color: AppColors.accent,
+                          fontSize: 32,
+                          fontWeight: FontWeight.w900,
+                          height: 1.1)),
+                  Text(
+                      raise
+                          ? 'para aumentar'
+                          : (valor == 1 ? 'ficha' : 'fichas'),
+                      style: TextStyle(color: AppColors.dim, fontSize: 12)),
+                ],
+              ),
             ),
-            if (maximo > 0) ...[
-              IconButton(
-                tooltip: 'Menos',
-                onPressed: valor > 1
-                    ? () => setState(() => _aposta = valor - 1)
-                    : null,
-                icon: const Icon(Icons.remove_circle_outline),
-              ),
-              OutlinedButton(
-                onPressed: () => _agir(() => p.aumentar(valor)),
-                child:
-                    Text(pagar > 0 ? 'Aumentar $valor' : 'Apostar $valor'),
-              ),
-              IconButton(
-                tooltip: 'Mais',
-                onPressed: valor < maximo
-                    ? () => setState(() => _aposta = valor + 1)
-                    : null,
-                icon: const Icon(Icons.add_circle_outline),
-              ),
-              TextButton(
-                onPressed: () => setState(() => _aposta = maximo),
-                child: const Text('Máx.'),
-              ),
-            ],
+            _passoRedondo(Icons.add, 'Mais',
+                valor < maximo ? () => setState(() => _aposta = valor + 1) : null),
+            const SizedBox(width: 10),
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                  shape: const StadiumBorder(),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  minimumSize: const Size(0, 32),
+                  side: BorderSide(color: AppColors.accent)),
+              onPressed: () => setState(() => _aposta = maximo),
+              child: Text('Máx',
+                  style: TextStyle(
+                      color: AppColors.accent, fontWeight: FontWeight.w800)),
+            ),
           ],
         ),
+      const SizedBox(height: 8),
+      Row(
+        children: [
+          Expanded(
+            flex: 10,
+            child: raise
+                ? FilledButton(
+                    style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 50),
+                        backgroundColor: const Color(0xFF2FBF71),
+                        foregroundColor: const Color(0xFF04210F),
+                        textStyle: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w800)),
+                    onPressed: () => _agir(p.pagar),
+                    child: Text('Pagar $pagar'),
+                  )
+                : OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 50),
+                        foregroundColor: Colors.white,
+                        side: BorderSide(color: AppColors.dim, width: 2),
+                        textStyle: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w800)),
+                    onPressed: () => _agir(p.pagar),
+                    child: const Text('Passar'),
+                  ),
+          ),
+          if (maximo > 0) ...[
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 10,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 50),
+                    backgroundColor: const Color(0xFFFFD54F),
+                    foregroundColor: Colors.black,
+                    textStyle: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.w800)),
+                onPressed: () => _agir(() => p.aumentar(valor)),
+                child: Text(raise ? 'Aumentar' : 'Apostar'),
+              ),
+            ),
+          ],
+        ],
       ),
-      if (pagar > 0)
+      if (raise)
         TextButton(
           onPressed: () => _agir(p.desistir),
-          child: const Text('Desistir'),
+          child: Text(
+              perde > 0
+                  ? 'Desistir · perde ${fichasTxt(perde)}'
+                  : 'Desistir',
+              style: TextStyle(
+                  color: AppColors.danger, fontWeight: FontWeight.w700)),
         ),
     ];
   }

@@ -7,7 +7,7 @@ Montar contas com as suas cartas e chegar o mais perto possível de 1 (Baixo) ou
 
 ## Material
 - 52 cartas: números de 0 a 10 em quatro cores (44), 4 cartas × e 4 cartas √.
-- Cores, da mais forte para a mais fraca: Ouro, Prata, Bronze, Preto. A cor não muda o valor do número; só desempata.
+- Cores, da mais forte para a mais fraca: Ouro ◆, Prata ●, Bronze ▲, Preto ■ (no app, cada cor tem a sua forma no centro da carta). A cor não muda o valor do número; só desempata.
 - Cada jogador tem três operadores próprios: +, − e ÷.
 - Fichas para apostar.
 
