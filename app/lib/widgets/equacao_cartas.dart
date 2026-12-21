@@ -196,6 +196,19 @@ class MontadorContaState extends State<MontadorConta> {
         }
       });
 
+  bool get vazio => _termos.isEmpty && _ops.isEmpty && _raizesArmadas == 0;
+
+  /// Leva para cá o que está montado em [outro] (ao trocar de aba).
+  void copiarDe(MontadorContaState outro) => _mudar(() {
+        _termos
+          ..clear()
+          ..addAll(outro._termos);
+        _ops
+          ..clear()
+          ..addAll(outro._ops);
+        _raizesArmadas = outro._raizesArmadas;
+      });
+
   /// Preenche com a conta mais perto do alvo.
   void preencher(Alvo alvo) {
     final m = melhorConta(widget.mao, alvo);

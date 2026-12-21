@@ -140,6 +140,29 @@ void main() {
     expect(p.fichas[jogador], 19);
   });
 
+  testWidgets('trocar de aba leva as cartas já montadas', (t) async {
+    final p = Partida(random: Random(5), rivalForte: false)..novaRodada();
+    while (p.fase == Fase.aposta1 || p.fase == Fase.aposta2) {
+      if (p.vezesPendente) {
+        p.escolherDescarte(p.maos[jogador].descartesDeVezes.first);
+      } else {
+        p.pagar();
+      }
+    }
+    await montar(t, EquacaoJogoScreen(partida: p));
+    expect(p.fase, Fase.contas);
+    await t.ensureVisible(find.byIcon(Icons.lightbulb_outline));
+    await t.tap(find.byIcon(Icons.lightbulb_outline));
+    await t.pumpAndSettle();
+    expect(find.text('Conta do 1 ✓'), findsOneWidget);
+    expect(find.text('Conta do 20'), findsOneWidget);
+    await t.tap(find.text('Conta do 20'));
+    await t.pumpAndSettle();
+    // a aba do 20 começou vazia e recebeu as cartas da aba do 1
+    expect(find.text('Conta do 20 ✓'), findsOneWidget);
+    expect(find.text('Conta do 1 ✓'), findsOneWidget);
+  });
+
   testWidgets('uma rodada inteira na tela, da aposta ao resultado', (t) async {
     final p = Partida(random: Random(5), rivalForte: false)..novaRodada();
     await montar(t, EquacaoJogoScreen(partida: p));

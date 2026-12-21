@@ -511,7 +511,28 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
     ];
   }
 
+  /// Chaves fixas por alvo; renovadas a cada rodada para zerar o montador.
+  int _rodadaDasChaves = -1;
+  Map<Alvo, GlobalKey<MontadorContaState>> _chavesMontador = {};
+
+  void _trocarAba(Alvo novo) {
+    final de = _chavesMontador[_alvo]?.currentState;
+    final para = _chavesMontador[novo]?.currentState;
+    // as cartas já escolhidas acompanham; a aba de destino só é
+    // sobrescrita se ainda estiver vazia
+    if (de != null && para != null && para.vazio && !de.vazio) {
+      para.copiarDe(de);
+    }
+    setState(() => _alvo = novo);
+  }
+
   List<Widget> _contas() {
+    if (_rodadaDasChaves != p.rodada) {
+      _rodadaDasChaves = p.rodada;
+      _chavesMontador = {
+        for (final a in Alvo.values) a: GlobalKey<MontadorContaState>(),
+      };
+    }
     final pronta = _valida(Alvo.baixo) != null || _valida(Alvo.alto) != null;
     String aba(Alvo a) =>
         'Conta do ${a == Alvo.baixo ? 1 : 20}${_valida(a) != null ? ' ✓' : ''}';
@@ -532,7 +553,7 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
             ButtonSegment(value: a, label: Text(aba(a))),
         ],
         selected: {_alvo},
-        onSelectionChanged: (s) => setState(() => _alvo = s.first),
+        onSelectionChanged: (s) => _trocarAba(s.first),
       ),
       const SizedBox(height: 8),
       IndexedStack(
@@ -540,7 +561,7 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
         children: [
           for (final a in Alvo.values)
             MontadorConta(
-              key: ValueKey('${p.rodada}-${a.name}'),
+              key: _chavesMontador[a]!,
               mao: p.maos[jogador],
               alvoDica: a,
               onMudou: (c) => setState(() => _rascunho[a] = c),
