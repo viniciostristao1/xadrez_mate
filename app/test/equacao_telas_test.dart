@@ -163,6 +163,38 @@ void main() {
     expect(find.text('Conta do 1 ✓'), findsOneWidget);
   });
 
+  testWidgets('rascunho abre, mostra a divisão e pausa o relógio', (t) async {
+    final p = Partida(random: Random(5), rivalForte: false)..novaRodada();
+    while (p.fase == Fase.aposta1 || p.fase == Fase.aposta2) {
+      if (p.vezesPendente) {
+        p.escolherDescarte(p.maos[jogador].descartesDeVezes.first);
+      } else {
+        p.pagar();
+      }
+    }
+    await montar(t, EquacaoJogoScreen(partida: p));
+    expect(find.text('⏱ 90 s'), findsOneWidget);
+    await t.ensureVisible(find.byIcon(Icons.edit_note).first);
+    await t.tap(find.byIcon(Icons.edit_note).first);
+    await t.pumpAndSettle();
+    expect(find.text('Rascunho'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('rasc0')));
+    await t.tap(find.byKey(const ValueKey('rasc1')));
+    await t.pumpAndSettle();
+    final a = p.maos[jogador].numeros[0].valor;
+    final b = p.maos[jogador].numeros[1].valor;
+    expect(find.text('$a ÷ $b'), findsOneWidget);
+    await foto(t, 'rascunho');
+    for (var i = 0; i < 20; i++) {
+      await t.pump(const Duration(seconds: 1));
+    }
+    await t.tap(find.byTooltip('Fechar'));
+    await t.pumpAndSettle();
+    expect(find.text('⏱ 90 s'), findsOneWidget); // o relógio esperou
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('⏱ 89 s'), findsOneWidget);
+  });
+
   testWidgets('uma rodada inteira na tela, da aposta ao resultado', (t) async {
     final p = Partida(random: Random(5), rivalForte: false)..novaRodada();
     await montar(t, EquacaoJogoScreen(partida: p));

@@ -7,6 +7,7 @@ import '../engine/equacao_partida.dart';
 import '../theme/app_colors.dart';
 import '../widgets/equacao_cartas.dart';
 import '../widgets/equacao_mesa.dart';
+import '../widgets/equacao_rascunho.dart';
 import '../widgets/perguntas_animadas.dart';
 
 /// Mesa do Equation HL: você contra o rival.
@@ -29,6 +30,7 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
   Alvo _alvo = Alvo.baixo;
   final _rascunho = <Alvo, Conta?>{};
   Timer? _relogio;
+  bool _pausado = false; // rascunho aberto: o relógio espera
   int _restam = segundosDaConta;
   int _aposta = 1;
 
@@ -59,7 +61,7 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
     } else if (_relogio == null) {
       _restam = segundosDaConta;
       _relogio = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (!mounted) return;
+        if (!mounted || _pausado) return;
         setState(() => _restam--);
         if (_restam <= 0) _guardar();
       });
@@ -594,6 +596,15 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
   int _rodadaDasChaves = -1;
   Map<Alvo, GlobalKey<MontadorContaState>> _chavesMontador = {};
 
+  Future<void> _abrirRascunho() async {
+    _pausado = true;
+    try {
+      await abrirRascunho(context, p.maos[jogador]);
+    } finally {
+      _pausado = false;
+    }
+  }
+
   void _trocarAba(Alvo novo) {
     final de = _chavesMontador[_alvo]?.currentState;
     final para = _chavesMontador[novo]?.currentState;
@@ -643,6 +654,7 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
               key: _chavesMontador[a]!,
               mao: p.maos[jogador],
               alvoDica: a,
+              onRascunho: _abrirRascunho,
               onMudou: (c) => setState(() => _rascunho[a] = c),
             ),
         ],

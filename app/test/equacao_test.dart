@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xadrez_mate/engine/equacao.dart';
 import 'package:xadrez_mate/engine/equacao_partida.dart';
+import 'package:xadrez_mate/engine/equacao_rascunho.dart';
 import 'package:xadrez_mate/screens/equacao_mao_screen.dart';
 import 'package:xadrez_mate/widgets/equacao_cartas.dart';
 
@@ -165,5 +166,34 @@ void main() {
     if (p.vezesPendente) p.escolherDescarte(p.maos[0].descartesDeVezes.first);
     final c = p.chancesDoRival(amostras: 10);
     expect(c.every((x) => x >= 0 && x <= 1), isTrue);
+  });
+
+  test('rascunho da divisão: o passo a passo termina no valor certo', () {
+    for (var a = 0; a <= 10; a++) {
+      for (var b = 1; b <= 10; b++) {
+        final r = rascunhoDivisao(a, b);
+        final exato = a / b;
+        final txt = r.resultado.replaceAll(RegExp(r'[=≈… ]'), '').replaceAll(',', '.');
+        expect(double.parse(txt), closeTo(exato, 0.01),
+            reason: '$a ÷ $b → ${r.resultado}');
+      }
+    }
+    final r = rascunhoDivisao(7, 8);
+    expect(r.resultado, '= 0,875');
+    expect(r.linhas.first, '8 não cabe em 7 → 0,');
+    expect(rascunhoDivisao(10, 3).resultado, '≈ 3,333…');
+    expect(rascunhoDivisao(4, 0).resultado, '—');
+  });
+
+  test('rascunho da raiz: exata nos quadrados, perto nos outros', () {
+    for (final q in [0, 1, 4, 9]) {
+      expect(rascunhoRaiz(q).resultado, '= ${sqrt(q).round()}');
+    }
+    for (var v = 0; v <= 10; v++) {
+      final r = rascunhoRaiz(v);
+      final txt = r.resultado.replaceAll(RegExp(r'[=≈ ]'), '').replaceAll(',', '.');
+      expect(double.parse(txt), closeTo(sqrt(v), 0.03), reason: '√$v');
+    }
+    expect(rascunhoRaiz(7).resultado, '≈ 2,65');
   });
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../engine/equacao.dart';
 import '../theme/app_colors.dart';
+import 'equacao_rascunho.dart';
 
 // Cartas do Equation HL e o montador de contas.
 
@@ -225,8 +226,15 @@ class MontadorConta extends StatefulWidget {
   final Alvo? alvoDica;
   final ValueChanged<Conta?> onMudou;
 
+  /// Abre o rascunho; sem isto, abre a folha padrão.
+  final VoidCallback? onRascunho;
+
   const MontadorConta(
-      {super.key, required this.mao, required this.onMudou, this.alvoDica});
+      {super.key,
+      required this.mao,
+      required this.onMudou,
+      this.alvoDica,
+      this.onRascunho});
 
   @override
   State<MontadorConta> createState() => MontadorContaState();
@@ -445,6 +453,12 @@ class MontadorContaState extends State<MontadorConta> {
                 onPressed: () => preencher(widget.alvoDica!),
                 icon: Icon(Icons.lightbulb_outline, color: AppColors.accent),
               ),
+            IconButton(
+              tooltip: 'Rascunho: divisão e raiz',
+              onPressed: widget.onRascunho ??
+                  () => abrirRascunho(context, widget.mao),
+              icon: Icon(Icons.edit_note, color: AppColors.accent, size: 28),
+            ),
           ],
         ),
       ],
