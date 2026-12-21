@@ -50,3 +50,13 @@
 - Revelar o lance certo depois de 2 erros? (hoje: nunca — só avisa).
 - A resposta do oponente é aleatória entre as legais; seria interessante
   escolher a "mais resistente" (linha mais longa) para treinar mais?
+
+## Equation HL — pendências e ideias (2026-12-21)
+
+Detalhes em [`docs/equation-hl.md`](docs/equation-hl.md), seção 7.
+
+1. **Rascunho, 2ª versão:** √√ (duas raízes no mesmo número) — pedido do dono.
+2. **Partida salva** — hoje sair da mesa perde as fichas.
+3. **Dois jogadores** no mesmo celular e **i18n** (só pt-BR).
+4. **"Lado sozinho"** — exigir conta boa para levar o lado sem disputa (só se o jogo ficar morno).
+5. Renomear `equacao_mao_screen.dart` para `equacao_tutorial_screen.dart`.

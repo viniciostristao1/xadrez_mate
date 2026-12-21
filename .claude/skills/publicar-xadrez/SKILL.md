@@ -9,7 +9,7 @@ Fonte da verdade: `AGENTS.md` §1, §3, §4, `PROTOCOLO_VPS.md`, `scripts/releas
 
 ## Portão
 - Política do projeto: **fechar o ciclo sem perguntar** (push → CI → `release.sh` → docs → link). Nunca parar no meio; se interromper, diga em que etapa parou. Segurar só se o usuário pediu para esperar.
-- **Commit local que não é seu** (ver `git log origin/main..HEAD` e `AGENTS.md` §7, hoje "T002: opções 2P"): o push o leva junto e o CI publica o app com ele. Só publique se o usuário autorizou esse commit
+- **Commit local que não é seu** (ver `git log origin/main..HEAD` e `AGENTS.md` §7; hoje nenhum): o push o leva junto e o CI publica o app com ele. Só publique se o usuário autorizou esse commit
   entrar na versão; senão pare e pergunte.
 - Só documentação/skills? → commit + push, **sem** versão e sem `release.sh` (o CI só dispara em `app/**`).
 - **Nunca** `flutter build` local. O **CI não roda analyze/test**: se estiver vermelho aqui, o APK sai igual — por isso a verificação local é obrigatória.
@@ -21,7 +21,7 @@ Fonte da verdade: `AGENTS.md` §1, §3, §4, `PROTOCOLO_VPS.md`, `scripts/releas
 4. **Push:** `git add <só o que é seu> && git commit -m "vX.Y.Z: …" && git push` (com a linha de atribuição do Claude). `gh run list --limit 1` → `gh run watch <id> --exit-status`.
    CI vermelho → `gh run view <id> --log-failed`, corrigir, nova versão.
 5. **Cortar a release** (só com CI verde): `scripts/release.sh vX.Y.Z "<nota de 1 linha>"` (valida zip + assinatura v2 e cria `xadrez-mate-X.Y.Z-arm64.apk` + `xadrez-mate.apk`).
-6. **Docs (depois de cortar):** 1 linha no topo de `ATUALIZACOES.md` · nota no topo de `APRENDIZADOS.md` · `AGENTS.md` §7 (versão, nº de testes, commits locais) · `README.md` se ainda não. Commit + push só de docs (não dispara build).
+6. **Docs (depois de cortar):** 1 linha no topo de `ATUALIZACOES.md` · nota no topo de `APRENDIZADOS.md` · `AGENTS.md` §7 (versão, nº de testes, commits locais) · se mexeu no Equation HL, `docs/equation-hl.md` · `README.md` se ainda não. Commit + push só de docs (não dispara build).
 
 ## Conferência
 ```bash

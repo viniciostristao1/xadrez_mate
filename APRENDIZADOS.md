@@ -1,5 +1,9 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-21 — Documentação do Equation HL reunida
+
+- Faltavam: v0.41.1–v0.46.0 no `AGENTS.md` §7, o jogo no mapa do §8 (e o Go), Equation HL/Go no README e nas IDEIAS, e as decisões de regra/tela só existiam na conversa. Agora tudo está em `docs/equation-hl.md` (mapa, regras x adaptações, pedidos do dono, gotchas, pendências). **Ao mexer no jogo, atualize esse arquivo no mesmo commit de docs.**
+
 ## 2026-12-21 — v0.46.0 Rascunho: texto no motor, folha na tela
 
 - `engine/equacao_rascunho.dart` só gera as linhas (testado contra a divisão e `sqrt` reais, 0 a 10); `widgets/equacao_rascunho.dart` desenha a folha. O relógio pausa por `_pausado` no `Timer` (não cancela). Pendente (2ª versão, dono pediu): √√ (duas raízes no mesmo número).
@@ -50,7 +54,7 @@
 ## 2026-12-20 — v0.39.0 Equation HL
 
 - Regras só em `engine/equacao.dart` (cartas, conta, pote) e `engine/equacao_partida.dart` (fichas, apostas, rival). O rival não lê a fechada do jogador.
-- Fontes: série *The Devil's Plan* (Wikipedia e Dexerto, regras parciais) e math-poker.com/rules; fotos do dono confirmam 0–10 e a precedência. Escolhas nossas: 20 fichas, entrada 1, aumentos 1/3/5/tudo, baralho novo a cada rodada, sem relógio.
+- Fontes: série *The Devil's Plan* (Wikipedia e Dexerto, regras parciais) e math-poker.com/rules; fotos do dono confirmam 0–10 e a precedência. Escolhas nossas: 20 fichas, entrada 1, baralho novo a cada rodada. (Superado depois: aumentos de qualquer valor e relógio de 90 s, ver v0.40/v0.41 e `docs/equation-hl.md`.)
 - Não há partida salva: sair da mesa perde as fichas.
 - Três logos em 360 px: espaço de 18 (28 estourava 4 px).
 - Prévia das telas: `flutter test test/equacao_telas_test.dart --dart-define=PREVIA=<pasta> --dart-define=FONTES=/root/flutter/bin/cache/artifacts/material_fonts`.

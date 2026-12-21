@@ -20,6 +20,7 @@
 | `ATUALIZACOES.md` | changelog em linguagem do usuário (topo = mais recente) |
 | `IDEIAS.md` | planos e futuro |
 | `PROTOCOLO_VPS.md` | limites da VPS e ordem dos comandos |
+| `docs/equation-hl.md` | **guia do Equation HL**: mapa de arquivos, regras da série x adaptações, decisões de tela, gotchas, pendências |
 | `docs/` | especificações, mockups e o `INICIO` arquivado |
 
 ### Skills do projeto (`.claude/skills/`, com link em `/root/.claude/skills/`)
@@ -63,7 +64,7 @@ Antes: `free -h` (veja [`PROTOCOLO_VPS.md`](PROTOCOLO_VPS.md)). **Um comando por
 ```bash
 cd /root/xadrez_mate/app
 /root/flutter/bin/flutter analyze lib/     # esperado: "No issues found!"
-/root/flutter/bin/flutter test -j 1        # esperado: "All tests passed!" (1486 em 2026-12-02, ver §7)
+/root/flutter/bin/flutter test -j 1        # esperado: "All tests passed!" (1616 em 2026-12-21, ver §7)
 ```
 
 Mexeu em `tools/`, nos JSON de `app/assets/` ou na referência do motor → skill `banco-de-problemas` (usa `tools_venv/bin/python`).
@@ -98,9 +99,16 @@ Mudança **só de documentação/skills** (arquivos na raiz, `docs/`, `.claude/`
 
 Não se aplica (sem backend, sem contrato com outra IA/serviço). O app é offline; o único canal é o link do APK (§4).
 
-## 7. Estado atual (conferido em 2026-12-20)
+## 7. Estado atual (conferido em 2026-12-21)
 
 - **Versão:** `0.46.0+67` no `pubspec.yaml` = release *Latest* `v0.46.0` (2026-12-21; link fixo). Repositório PÚBLICO.
+- **Equation HL (v0.39.0 → v0.46.0):** guia completo em [`docs/equation-hl.md`](docs/equation-hl.md) (leia antes de mexer). Regulamento único em `app/assets/equacao_regras.md`.
+- **Publicado na v0.46.0:** **Rascunho** (botão de folha ao lado da lâmpada: divisão e raiz passo a passo; relógio pausa). `engine/equacao_rascunho.dart`, `widgets/equacao_rascunho.dart`. Pendente: √√ (2ª versão). 1616 testes verdes.
+- **Publicado na v0.45.0:** cartas de baralho clássico (valor no canto, naipe desenhado no centro, nunca de ponta-cabeça) e botões de aposta com seletor no meio.
+- **Publicado na v0.44.2:** trocar de aba Conta do 1/20 leva as cartas montadas.
+- **Publicado na v0.44.1 / v0.44.0:** veredito da rodada ("Cada um ganhou o seu lado" quando os lados são diferentes), ✓ no lado vencido e histórico de fichas.
+- **Publicado na v0.43.x / v0.42.0:** mesa de jogo (feltro, placas, fichas), mão toda sem rolar, cartas e letra maiores, "Uma mão completa" virou **Tutorial**.
+- **Publicado na v0.41.1:** regulamento separa regras da série e adaptações do app.
 - **Publicado na v0.41.0:** Equation HL mais fiel à série (sorteio só na 1ª mão, 90 s sempre). 1612 testes verdes.
 - **Publicado na v0.40.0:** Equation HL conforme o programa (regulamento em `app/assets/equacao_regras.md`), tutorial "Uma mão completa", tela Regras, etapas da mão. 1610 testes verdes.
 - **Publicado na v0.39.0:** jogo **Equation HL** (`engine/equacao*.dart`, `screens/equacao_*`, `widgets/equacao_cartas.dart`), textos só em pt-BR. **Pendências:** partida salva, dois jogadores, relógio, i18n. 1603 testes verdes.
@@ -120,7 +128,7 @@ Não se aplica (sem backend, sem contrato com outra IA/serviço). O app é offli
 - **Publicado na v0.29.4:** no modo Go, **Jogar livre** fica acima de **Aprender o Go**; na partida, **Passar / Desfazer / Nova partida** são só ícones (nome na dica), numa linha (`go_jogo_screen.dart`).
 - **Publicado na v0.29.3:** botões das lições (36 px) e da partida 9×9 (42 px) menores, medidos com `tester.getSize`; 13×13 e 19×19 inalterados (`BotoesGo(altura:)` em `widgets/go_botoes.dart`). A v0.29.2 afirmava uma redução que não existia; corrigido em `APRENDIZADOS.md`.
 - **Publicado na v0.29.2:** botões das telas do Go **mais baixos** (`widgets/go_botoes.dart`, `BotoesGo`, sobre o tema do app, que não mudou); o tabuleiro volta ao tamanho da v0.28.0 (a mudança da v0.29.1 foi revertida). Detalhes em `APRENDIZADOS.md`.
-- **Verificação:** `flutter analyze lib/` → "No issues found!"; `flutter test -j 1` → **1594 testes** verdes (2026-12-12).
+- **Verificação:** `flutter analyze lib/` → "No issues found!"; `flutter test -j 1` → **1616 testes** verdes (2026-12-21).
 - **Publicado na v0.29.1:** tabuleiros **menores que 13×13** (5×5 das lições e 9×9 da partida livre) usam as mesmas casas do 13×13 em vez de ocupar a largura toda; 13×13 e 19×19 não mudaram (`widgets/go_tabuleiro.dart`, `_tamanhoReferencia`). Detalhes em `APRENDIZADOS.md`.
 - **Publicado na v0.29.0:** a home tem **dois logos clicáveis** (Xadrez e Go, com a arte nova em `assets/icon/go_logo.jpg`) no lugar do seletor; a partida livre mostra o **placar sempre visível** (sem botão Contagem) e os botões logo abaixo do tabuleiro; a lição tem uma **seta "Anterior"** que volta um passo refazendo o tabuleiro. Detalhes em `APRENDIZADOS.md`.
 - **Publicado na v0.28.0:** **Go** com **11 lições** (novas: Grupos, Capturar um grupo, Olhos e grupo vivo, Quando acaba); botão **Contagem** na partida livre (placar provisório com território marcado) e cartão final detalhado; **seletor Xadrez | Go** ao lado do logo na home (o card Go saiu da lista); conserto das pedras da borda no tabuleiro (margem = meio espaçamento). **Pendência conhecida:** não há marcação de pedras mortas na contagem (a lição "Quando acaba" avisa). Detalhes em `APRENDIZADOS.md`.
@@ -143,8 +151,8 @@ Não se aplica (sem backend, sem contrato com outra IA/serviço). O app é offli
 App **Flutter** (Android, marca VinyApps) de treino de xadrez. Pacote `com.vinyapps.xadrez_mate`; nome de exibição "Mateflow"; Flutter 3.44.7 / Dart 3.12.2
 em `/root/flutter`. Offline, sem backend.
 
-**Seções do app** (a `home_screen` tem 4 cartões — **Jogar**, **Mates**, **Tática**, **Defesa** — e `main.dart` abre também **Aberturas**):
-**Mates** (mate em 1/2/3 + mate aleatório, níveis Fácil/Médio/Difícil, rating Elo, gráfico de evolução, sessão), **Tática**, **Defesa**,
+**Seções do app** (a `home_screen` tem três logos — **Xadrez**, **Go** e **Equation HL** — e, no Xadrez, os cartões **Jogar**, **Mates**, **Tática**, **Defesa**; `main.dart` abre também **Aberturas**). **Go** e **Equation HL** são jogos próprios, com motor e telas separados:
+**Go** (`engine/go.dart`, `go_ia.dart`, lições em `data/go_licoes.dart`, telas `go_*`) e **Equation HL** (`engine/equacao*.dart`, telas `equacao_*`; guia em `docs/equation-hl.md`), além de **Mates** (mate em 1/2/3 + mate aleatório, níveis Fácil/Médio/Difícil, rating Elo, gráfico de evolução, sessão), **Tática**, **Defesa**,
 **Aberturas** (lições a partir de `aberturas.json`) e **Jogar** (partida contra a IA ou **Dois jogadores**).
 Engrenagem: idioma pt/en/es, estilo de peças (`assets/pieces/`: merida, cburnett, leipzig), tema (6 paletas em `AppPalette.all`, padrão `azulRoyal`)
 e tabuleiro (do tema / Lichess).
@@ -153,7 +161,7 @@ e tabuleiro (do tema / Lichess).
 poucos toques e feedback instantâneo.
 
 **Mapa de `app/lib/`** (conferido em 2026-12-02):
-- `engine/` — `chess.dart` (motor: FEN, lances legais, xeque/mate/afogado, roque, en passant, promoção, SAN; sem Flutter), `ai.dart` (IA do modo Jogar),
+- `engine/` — `go.dart`/`go_ia.dart` (Go), `equacao.dart`/`equacao_partida.dart`/`equacao_rascunho.dart` (Equation HL), `chess.dart` (motor: FEN, lances legais, xeque/mate/afogado, roque, en passant, promoção, SAN; sem Flutter), `ai.dart` (IA do modo Jogar),
   `abertura_engine.dart`.
 - `models/` — `puzzle.dart`, `tatica_puzzle.dart`, `abertura.dart`. `data/` — `puzzle_db.dart`, `tatica_db.dart`, `defesa_db.dart`, `aberturas_db.dart`.
 - `screens/` — `home_screen`, `mates_home_screen`, `puzzle_screen`, `tatica_home_screen`, `tatica_screen`, `defesa_home_screen`, `aberturas_home_screen`,
@@ -165,7 +173,7 @@ poucos toques e feedback instantâneo.
 `import_tatica.py`, `import_defesa.py` (Lichess CC0, re-verificados), `validate_db.py` (varre a árvore de cada problema), `validate_aberturas.py`,
 `gen_reference.py` (referência de lances legais para o teste do motor).
 
-**Testes** (`app/test/`, 14 arquivos): `engine_test` (motor × python-chess), `puzzle_flow_test`, `home_test`, `mates_home_test`, `jogo_test`, `jogo_2p_test`,
+**Testes** (`app/test/`, 25 arquivos; abaixo os de xadrez; os de Go são `go_*_test`, os de Equation HL `equacao_test` e `equacao_telas_test`): `engine_test` (motor × python-chess), `puzzle_flow_test`, `home_test`, `mates_home_test`, `jogo_test`, `jogo_2p_test`,
 `ai_test`, `rating_test`, `i18n_test`, `theme_test`, `board_style_test`, `tatica_test`, `app_bootstrap_test`, `versao_doc_test` (guarda de versão).
 
 **Rating:** Elo inicial 1000 (K=24); tempo-alvo mate1 10 s, mate2 25 s, mate3 60 s; erro −20% cada, dica −40% cada; mate aleatório ×1,3 (`rating_service.dart`).
@@ -173,6 +181,6 @@ poucos toques e feedback instantâneo.
 **Assinatura:** keystore de upload fixa (`app/android/app/upload-keystore.jks` + `key.properties`, ambos fora do git; backup nos secrets
 `KEYSTORE_BASE64`/`KEYSTORE_PASSWORD`). Sem ela não dá para atualizar o app por cima (`APRENDIZADOS.md`, v0.4.0).
 
-**Docs de apoio em `docs/`:** `aberturas-spec-v2.md`, `aberturas-schema.md`, `aberturas-mvp.json`, `layouts-sugestao-tabuleiro-banner.md`, mockups HTML/PNG.
+**Docs de apoio em `docs/`:** `equation-hl.md` (+ mockups em `img/equation-hl/`), `aberturas-spec-v2.md`, `aberturas-schema.md`, `aberturas-mvp.json`, `layouts-sugestao-tabuleiro-banner.md`, mockups HTML/PNG.
 
 Links: página `https://github.com/viniciostristao1/xadrez_mate/releases/latest` · APK direto no §4.
