@@ -1,5 +1,9 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-21 — v0.46.0 Rascunho: texto no motor, folha na tela
+
+- `engine/equacao_rascunho.dart` só gera as linhas (testado contra a divisão e `sqrt` reais, 0 a 10); `widgets/equacao_rascunho.dart` desenha a folha. O relógio pausa por `_pausado` no `Timer` (não cancela). Pendente (2ª versão, dono pediu): √√ (duas raízes no mesmo número).
+
 ## 2026-12-21 — v0.45.0 Carta de baralho: naipe desenhado, nunca de ponta-cabeça
 
 - O naipe é desenhado com `CustomPainter` (não depende de fonte). Pino no canto + pino no centro se tocavam (Preto virava um "L"): o canto leva só o valor. Dono não quer número de ponta-cabeça: o canto de baixo fica em pé.

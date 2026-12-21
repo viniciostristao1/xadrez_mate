@@ -1,5 +1,8 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.46.0 (2026-12-21)
+- 📝 **Equation HL:** botão **Rascunho** (folha com lápis, ao lado da lâmpada). Toque em números da sua mão e veja, numa folha pautada, a divisão passo a passo ou a raiz quadrada (método do chute e média), com atalhos e tabelas para decorar. O relógio de 90 s pausa enquanto o rascunho está aberto.
+
 ## v0.45.0 (2026-12-21)
 - 🃏 **Equation HL:** cartas de baralho clássico (valor no canto, símbolo do naipe no centro: Ouro ◆, Prata ●, Bronze ▲, Preto ■) e botões de aposta novos, com o valor grande no meio, − e + redondos e Passar/Pagar e Apostar/Aumentar embaixo. "Desistir" mostra quanto você perde.
 
