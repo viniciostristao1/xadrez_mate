@@ -1,5 +1,9 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-21 — v0.45.0 Carta de baralho: naipe desenhado, nunca de ponta-cabeça
+
+- O naipe é desenhado com `CustomPainter` (não depende de fonte). Pino no canto + pino no centro se tocavam (Preto virava um "L"): o canto leva só o valor. Dono não quer número de ponta-cabeça: o canto de baixo fica em pé.
+
 ## 2026-12-21 — v0.44.2 Montador por aba: estado precisa de GlobalKey
 
 - As abas Conta do 1/20 são dois `MontadorConta` num `IndexedStack`; trocar de aba não levava as cartas. Agora `_trocarAba` copia (`copiarDe`) para a aba de destino se ela estiver vazia. As chaves são `GlobalKey` renovadas por rodada (a `ValueKey` antiga zerava o montador a cada rodada).

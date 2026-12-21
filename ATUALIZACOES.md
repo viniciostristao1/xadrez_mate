@@ -1,5 +1,8 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.45.0 (2026-12-21)
+- 🃏 **Equation HL:** cartas de baralho clássico (valor no canto, símbolo do naipe no centro: Ouro ◆, Prata ●, Bronze ▲, Preto ■) e botões de aposta novos, com o valor grande no meio, − e + redondos e Passar/Pagar e Apostar/Aumentar embaixo. "Desistir" mostra quanto você perde.
+
 ## v0.44.2 (2026-12-21)
 - 🎲 **Equation HL:** ao trocar entre "Conta do 1" e "Conta do 20", as cartas que você já montou vão junto (se a outra aba ainda estiver vazia).
 
