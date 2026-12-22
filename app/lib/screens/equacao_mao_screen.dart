@@ -19,6 +19,9 @@ class PassoMao {
   /// Neste passo o aluno monta a conta.
   final bool monta;
 
+  /// false: passo só de texto, sem a mesa.
+  final bool mesa;
+
   const PassoMao(this.titulo, this.texto,
       {this.pote = 0,
       this.fichasVoce = 20,
@@ -27,7 +30,8 @@ class PassoMao {
       this.rival = const [],
       this.opsVoce = '+−÷',
       this.opsRival = '+−÷',
-      this.monta = false});
+      this.monta = false,
+      this.mesa = true});
 }
 
 const passosMao = <PassoMao>[
@@ -38,8 +42,8 @@ const passosMao = <PassoMao>[
   PassoMao(
       'Antes da 1ª mão: quem começa',
       'Cada um tira um número. Você tirou 8 e o rival, 5: o maior começa, então '
-          'é você. Essas duas cartas saem do jogo. O sorteio é só uma vez; nas '
-          'mãos seguintes a vez de começar alterna.',
+          'é você. Essas duas cartas ficam fora só da 1ª mão. O sorteio é só uma '
+          'vez; nas mãos seguintes a vez de começar alterna.',
       voce: ['o8'], rival: ['p5']),
   PassoMao(
       '1. A entrada',
@@ -124,6 +128,15 @@ const passosMao = <PassoMao>[
       voce: ['b4', 'p9', 'k2', 'o10'], rival: ['p3', 'o7', 'b5', 'k1'],
       opsVoce: '+−÷√', opsRival: '+×÷'),
   PassoMao(
+      'Casos especiais',
+      '• Pote ímpar: na divisão, a ficha que sobra é descartada.\n'
+          '• Mesma distância: no Alto vence quem tem o maior número; no Baixo, '
+          'o menor. Se o número for igual, decide a cor: Ouro > Prata > '
+          'Bronze > Preto (no Baixo vale o contrário).\n'
+          '• Não conseguiu montar a conta na revelação? Você pode entregar a '
+          'mão, e o rival leva o pote.',
+      mesa: false),
+  PassoMao(
       'Pronto!',
       'Começa outra mão, do passo 1, com baralho novo. Quem ficar sem fichas '
           'perde a partida. Agora jogue no Fácil, com um rival mais leve.'),
@@ -178,7 +191,7 @@ class _EquacaoMaoScreenState extends State<EquacaoMaoScreen> {
                       for (final linha in p.texto.split('\n'))
                         if (linha.isNotEmpty) _linha(linha),
                       const SizedBox(height: 14),
-                      MesaDeFeltro(children: [
+                      if (p.mesa) MesaDeFeltro(children: [
                         ..._lugar('Rival', p.fichasRival, p.rival, p.opsRival,
                             rival: true),
                         PoteMesa(pote: p.pote),

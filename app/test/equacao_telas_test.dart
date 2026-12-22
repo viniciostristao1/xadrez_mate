@@ -15,6 +15,7 @@ import 'package:xadrez_mate/screens/equacao_regras_screen.dart';
 import 'package:xadrez_mate/screens/home_screen.dart';
 import 'package:xadrez_mate/theme/app_theme.dart';
 import 'package:xadrez_mate/widgets/equacao_cartas.dart';
+import 'package:xadrez_mate/widgets/equacao_mesa.dart';
 
 final _chave = GlobalKey();
 
@@ -104,6 +105,8 @@ void main() {
       if (passosMao[i].monta || i == 6 || i == passosMao.length - 2) {
         await foto(t, 'mao$i');
       }
+      expect(find.byType(MesaDeFeltro),
+          passosMao[i].mesa ? findsOneWidget : findsNothing);
       if (i < passosMao.length - 1) {
         await t.tap(find.text('Próximo'));
         await t.pumpAndSettle();
