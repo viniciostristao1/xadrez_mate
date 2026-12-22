@@ -95,7 +95,7 @@ Antes: `free -h` (veja [`PROTOCOLO_VPS.md`](PROTOCOLO_VPS.md)). **Um comando por
 ```bash
 cd /root/xadrez_mate/app
 /root/flutter/bin/flutter analyze lib/     # esperado: "No issues found!"
-/root/flutter/bin/flutter test -j 1        # esperado: "All tests passed!" (número de testes no §7; leva uns 3 min)
+/root/flutter/bin/flutter test -j 1        # esperado: "All tests passed!" (número de testes no §7; leva de 3 a 5 min)
 ```
 
 Mexeu em `tools/`, nos JSON de `app/assets/` ou na referência do motor → skill `banco-de-problemas` (usa `tools_venv/bin/python`).
@@ -136,18 +136,17 @@ Não se aplica (sem backend, sem contrato com outra IA/serviço). O app é offli
 
 ## 7. Estado atual (conferido em 2026-12-22)
 
-- **Versão:** `0.46.0+67` no `pubspec.yaml` = release *Latest* `v0.46.0` (2026-12-21), feita do último commit de `app/` (`9623e92`, CI verde).
+- **Versão:** `0.47.0+68` no `pubspec.yaml` = release *Latest* `v0.47.0` (2026-12-22), feita do último commit de `app/` (`4254b80`, CI verde).
   Histórico de versões: [`ATUALIZACOES.md`](ATUALIZACOES.md).
-- **Verificação:** `flutter analyze lib/` limpo e **1616 testes** verdes em 2026-12-21; o código do app não mudou desde então.
+- **Verificação:** `flutter analyze lib/` limpo e **1618 testes** verdes em 2026-12-22.
 - **Commits locais pendentes:** nenhum.
 - **Banco** (contado nos JSON em 2026-12-22): `puzzles.json` 750 mates (630 do Lichess + 120 gerados; `puzzles_lichess.json` é o intermediário que o
   `puzzle_gen.py` mescla, o app só lê o `puzzles.json`), `tatica.json` 252, `defesa.json` 417, `aberturas.json` 12. Referência do motor: 1367 posições.
   `validate_db.py` (só `puzzles.json`) e `validate_aberturas.py` rodados em 2026-12-22, os dois OK. Tática e Defesa são verificadas só pelo importador.
 - **Pendências conhecidas**
-  - Equation HL: √√ no Rascunho (pedido do dono), partida salva, dois jogadores, en/es. Lista em [`docs/equation-hl.md`](docs/equation-hl.md) §7.
+  - Equation HL: √√ no Rascunho (pedido do dono, mas o jogo só aceita uma √ por número: decidir antes), partida salva, dois jogadores, en/es. Lista em [`docs/equation-hl.md`](docs/equation-hl.md) §7.
   - Go: não há marcação de pedras mortas na contagem (a lição "Quando acaba" avisa); en/es.
   - Xadrez: empate por repetição tripla não é detectado no modo Jogar.
-  - Home: a legenda do cartão Aberturas mostra texto interno ao usuário ("Italiana como PoC"); trocar na próxima versão.
   - Sons do tabuleiro (v0.34.0): nenhuma sessão registrou tê-los ouvido num aparelho.
 
 ## 8. O projeto (referência)

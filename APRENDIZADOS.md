@@ -1,5 +1,12 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-22 — v0.47.0 Equation HL conferido com os episódios 10 e 11
+
+- **Causa:** a regra "sem conta no fim do tempo, perde a mão" veio de um site de fãs (devilstable.app) e entrou no regulamento como regra da série. A legenda dos episódios mostra o contrário. **Fonte para regra da série = a legenda do episódio;** site de fãs e resumo do ChatGPT são pista.
+- **Feito:** `Fase.completar` entre a escolha e o fim (`escolherLado` trava o lado e já faz o rival declarar; `revelar` ou `entregar`). O `MontadorConta` some da tela durante a aposta e o `State` se perde: `_guardar` salva a `Montagem` de cada aba e a devolve por `inicial`.
+- **Três botões na escolha:** em `Wrap`, o tema (largura mínima) os empilhava e a mesa rolava; agora são `Expanded` numa linha, e o teste confere que a mesa não rola.
+- Texto que descreve desenho envelhece: uma lição ainda dizia que a cor era "o tracinho embaixo do número" (mudou na v0.45.0). Mudou o desenho da carta, procurar a descrição nas lições, no Tutorial e no regulamento.
+
 ## 2026-12-22 — Auditoria dos documentos (Bíblia + auditoria de prompt, Opus 5.6)
 
 - **Errado:** o §4 dizia que o CI compila com `--dart-define=LAB=true` (não existe no workflow); mandava trocar a versão do README depois do release, o que reprovaria o `versao_doc_test`; o §7 dizia que os 5 cartões do xadrez cabem em 360×640 (o 5º rola desde a v0.31.0); o §8 listava uma tela removida e punha Aberturas fora da home; o PROTOCOLO_VPS dizia que o CI gera AAB; o IDEIAS listava como futuro o que já saiu (som, dica no Jogar, temas de tabuleiro) e contava com a sessão de treino, que saiu na v0.8.0.

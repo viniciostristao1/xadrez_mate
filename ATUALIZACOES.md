@@ -1,5 +1,9 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.47.0 (2026-12-22)
+- 🎲 **Equation HL**, conferido com os episódios 10 e 11 da série: acabar o tempo **não faz mais perder a mão** (você aposta, escolhe o lado e termina a conta na revelação); o lado escolhido fica travado; regras, lições e Tutorial corrigidos.
+- 📖 Cartão **Aberturas** com legenda nova.
+
 ## v0.46.0 (2026-12-21)
 - 📝 **Equation HL:** botão **Rascunho** (folha com lápis, ao lado da lâmpada). Toque em números da sua mão e veja, numa folha pautada, a divisão passo a passo ou a raiz quadrada (método do chute e média), com atalhos e tabelas para decorar. O relógio de 90 s pausa enquanto o rascunho está aberto.
 
