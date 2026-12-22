@@ -136,9 +136,9 @@ Não se aplica (sem backend, sem contrato com outra IA/serviço). O app é offli
 
 ## 7. Estado atual (conferido em 2026-12-22)
 
-- **Versão:** `0.48.0+70` no `pubspec.yaml` = release *Latest* `v0.48.0` (2026-12-22), feita do último commit de `app/` (`9354b18`, CI verde).
+- **Versão:** `0.48.1+71` no `pubspec.yaml` = release *Latest* `v0.48.1` (2026-12-22), feita do último commit de `app/` (`1861a60`, CI verde).
   Histórico de versões: [`ATUALIZACOES.md`](ATUALIZACOES.md).
-- **Verificação:** `flutter analyze lib/` limpo e **1619 testes** verdes em 2026-12-22.
+- **Verificação:** `flutter analyze lib/` limpo e **1622 testes** verdes em 2026-12-22.
 - **Commits locais pendentes:** nenhum.
 - **Banco** (contado nos JSON em 2026-12-22): `puzzles.json` 750 mates (630 do Lichess + 120 gerados; `puzzles_lichess.json` é o intermediário que o
   `puzzle_gen.py` mescla, o app só lê o `puzzles.json`), `tatica.json` 252, `defesa.json` 417, `aberturas.json` 12. Referência do motor: 1367 posições.

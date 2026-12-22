@@ -1,6 +1,6 @@
 # Equation HL — guia do jogo (para quem mexer nele)
 
-Terceiro logo da home (Xadrez · Go · **Equation HL**). Jogo de contas inspirado no *Equation Hi-Lo* de **O Jogo do Diabo** (*The Devil's Plan*, Netflix). O dono quer o app **o mais parecido possível com a série**. Este arquivo reúne o que antes estava espalhado em `APRENDIZADOS.md`, `AGENTS.md` §7 e nas conversas. Conferido com o código em 2026-12-22 (v0.48.0).
+Terceiro logo da home (Xadrez · Go · **Equation HL**). Jogo de contas inspirado no *Equation Hi-Lo* de **O Jogo do Diabo** (*The Devil's Plan*, Netflix). O dono quer o app **o mais parecido possível com a série**. Este arquivo reúne o que antes estava espalhado em `APRENDIZADOS.md`, `AGENTS.md` §7 e nas conversas. Conferido com o código em 2026-12-22 (v0.48.1).
 
 ## 1. Regra de ouro: o regulamento é um só
 
@@ -33,7 +33,7 @@ Caminhos a partir de `app/lib/` (os de `test/`, a partir de `app/`).
 
 ## 3. Como uma mão funciona (resumo do regulamento)
 
-Entrada de 1 ficha → carta fechada → duas cartas abertas → 1ª rodada de apostas → 4º número → **90 s para montar as contas** → aposta final → escolha secreta do lado (Baixo / Alto / Os dois), que trava → revelação (quem não tinha conta termina agora, `Fase.completar`) → pagamento. Alvos: **1** (Baixo) e **20** (Alto). A tela mostra "Etapa i de 6". "Rodada" no app = uma mão inteira.
+Entrada de 1 ficha → carta fechada → duas cartas abertas → 1ª rodada de apostas → 4º número → **90 s para montar as contas** → aposta final → escolha secreta do lado (Baixo / Alto / Os dois), que trava → revelação (quem não tinha conta termina agora, `Fase.completar`) → pagamento. Alvos: **1** (Baixo) e **20** (Alto). A tela mostra "Etapa i de 6"; na desistência, "Acabou na etapa i de 6". Com alguém em 0 fichas, as apostas que faltam são puladas (`semApostas`) e a tela diz o motivo. "Rodada" no app = uma mão inteira.
 
 ## 4. Decisões de regra (e de onde vêm)
 

@@ -1,5 +1,11 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-22 — v0.48.1 Ordem da partida conferida com o Tutorial
+
+- O dono perguntou se o modo Jogar segue o Tutorial. A mão do Tutorial refeita no motor deu os mesmos números, e 8.912 mãos simuladas (Fácil e Difícil) só passaram por aposta1 → contas → aposta2 → escolha → completar → fim, com os atalhos previstos: desistência e alguém com 0 fichas. Nenhuma regra mudou.
+- **O motor certo com texto velho parece ordem errada:** `avisoRival` só era limpo na mão nova, e "Rival pagou." da 1ª aposta aparecia na aposta final. Aviso de uma fase precisa ser limpo ou identificado quando a fase muda.
+- `Partida.semApostas` (alguém com 0 fichas) e `Partida.desistenciaEm` (fase da desistência) servem à tela. Motor sem Flutter roda com `dart --packages=.dart_tool/package_config.json arquivo.dart`: simulação em segundos, sem a suíte.
+
 ## 2026-12-22 — v0.48.0 Tutorial "Holofote na mesa"
 
 - Opção A da galeria, escolhida pelo dono, com uma frase por passo (`docs/img/equation-hl/tutorial.png`). Cada `PassoMao` diz a `Cena`, o `Foco` (o que fica aceso) e as cartas `novas…` (moldura dourada). As contas exibidas saem do motor (`melhorConta`); os textos com número são conferidos por teste.
