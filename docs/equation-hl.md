@@ -50,9 +50,10 @@ Entrada de 1 ficha → carta fechada → duas cartas abertas → 1ª rodada de a
 
 **Conferência com os episódios 10 e 11 (2026-12-22).** Fonte: legenda em inglês dos dois episódios (springfieldspringfield.co.uk, `the-devils-plan-2023`, s01e10 e s01e11), lida inteira. É só texto: as cartas mostradas e não ditas ficam de fora.
 - **Confirmado pela narração (ep. 10):** baralho de 52, cores, entrada, distribuição, √ e ×, passar/apostar/desistir, limite pelo jogador com menos fichas, contas antes da aposta final, desempates, escolha secreta com marcador na mão, "Os dois", 90 s.
-- **Confirmado pelo que foi jogado:** o sorteio define a ordem e **quem começa roda** a cada mão (Joon-bin, Dong-joo, Yu-min, ORBIT…), que com 2 jogadores é alternar. **Lado sem disputa conta como vencido** para "Os dois": Joon-bin ganhou assim com os outros três no Baixo. "Os dois" que perde um lado entrega o pote (Seok-jin contra ORBIT, um contra um). Com alguém em 0 fichas não há apostas.
+- **Confirmado pelo que foi jogado:** o sorteio define a ordem e **quem começa roda** a cada mão (Joon-bin, Dong-joo, Yu-min, ORBIT…), que com 2 jogadores é alternar. Quem está **sozinho num lado** leva a metade desse lado (Yu-min no Alto, Dong-joo no Baixo). "Os dois" que perde um lado entrega o pote (Seok-jin contra ORBIT, um contra um). Com alguém em 0 fichas não há apostas.
 - **Mudança na rodada 25 (ep. 11):** só a ordem de **mostrar** os marcadores (antes, um a um, a partir de quem apostou por último; depois, juntos). A escolha sempre foi secreta.
-- **Diferente no app:** (1) aqui, sem conta quando o tempo acaba, a mão está perdida, e só dá para escolher um lado cuja conta foi escrita; na série, Joon-bin não terminou no tempo, seguiu na mão e montou a conta na revelação. A regra do app veio do devilstable.app. (2) Pote ímpar: a série descarta a ficha que sobra; com 2 jogadores o pote é sempre par.
+- **Diferente no app:** (1) aqui, sem conta quando o tempo acaba, a mão está perdida, e só dá para escolher um lado cuja conta foi escrita; na série, alguém diz que não terminou e que vai "calcular na hora", e a mão segue; pela sequência é Joon-bin (a legenda não marca quem fala), que depois monta a conta e chega a 17. É um caso só. A regra do app veio do devilstable.app. (2) Pote ímpar: a série descarta a ficha que sobra; com 2 jogadores o pote é sempre par.
+- **Provável, não provado:** lado sem disputa conta como vencido para "Os dois". Joon-bin ganhou assim com Seok-jin, ORBIT e Yu-min no Baixo, mas o pote de 5 fichas indica que Dong-joo também jogava, e a legenda não mostra o lado dela.
 - **A legenda não diz:** se duas √ podem ir no mesmo número (a narração só diz que a carta √ vale para um número; o limite de uma por número vem do devilstable.app), se a divisão por zero é proibida e o que acontece em "Os dois" contra "Os dois".
 
 ## 5. Decisões de tela (pedidos do dono, não desfazer sem ele)
@@ -77,6 +78,6 @@ Entrada de 1 ficha → carta fechada → duas cartas abertas → 1ª rodada de a
 
 - Rascunho, 2ª versão: **√√** (duas raízes no mesmo número) — pedido do dono.
 - Não há partida salva (sair perde as fichas), nem dois jogadores, nem i18n (só pt-BR).
-- Com o OK do dono: acabar o tempo sem perder a mão, como na série; no regulamento, passar a alternância e o lado sem disputa para as regras da série.
+- Com o OK do dono: acabar o tempo sem perder a mão, como na série; no regulamento, passar a alternância para as regras da série.
 - O √√ do Rascunho só serve se o jogo aceitar duas √ no mesmo número, o que hoje ele não aceita. Confirmar antes de fazer.
 - Tutorial: renomear `equacao_mao_screen.dart` para `equacao_tutorial_screen.dart` (só nome de arquivo; não feito para não mexer em rota e teste à toa).
