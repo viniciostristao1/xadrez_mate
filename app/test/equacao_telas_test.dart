@@ -31,18 +31,38 @@ Future<void> foto(WidgetTester t, String nome) async {
   });
 }
 
+/// Na prévia, os botões precisam da fonte pelo nome (senão saem em blocos).
+ThemeData _tema(String fontes) {
+  final base = AppTheme.dark;
+  if (fontes.isEmpty) return base;
+  const texto = WidgetStatePropertyAll(TextStyle(
+      fontFamily: 'Roboto', fontSize: 16, fontWeight: FontWeight.w800));
+  return base.copyWith(
+    filledButtonTheme: FilledButtonThemeData(
+        style: base.filledButtonTheme.style!.copyWith(textStyle: texto)),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+        style: base.outlinedButtonTheme.style!.copyWith(textStyle: texto)),
+  );
+}
+
 Future<void> montar(WidgetTester t, Widget tela) async {
   const fontes = String.fromEnvironment('FONTES');
   if (fontes.isNotEmpty) {
     await t.runAsync(() async {
-      for (final (familia, arquivo) in const [
-        ('Roboto', 'Roboto-Regular.ttf'),
-        ('MaterialIcons', 'MaterialIcons-Regular.otf'),
+      for (final (familia, arquivos) in const [
+        (
+          'Roboto',
+          ['Roboto-Regular', 'Roboto-Medium', 'Roboto-Bold', 'Roboto-Black']
+        ),
+        ('MaterialIcons', ['MaterialIcons-Regular']),
       ]) {
-        final dados = File('$fontes/$arquivo').readAsBytesSync();
-        await (FontLoader(familia)
-              ..addFont(Future.value(ByteData.sublistView(dados))))
-            .load();
+        final fonte = FontLoader(familia);
+        for (final a in arquivos) {
+          final ext = familia == 'Roboto' ? 'ttf' : 'otf';
+          final dados = File('$fontes/$a.$ext').readAsBytesSync();
+          fonte.addFont(Future.value(ByteData.sublistView(dados)));
+        }
+        await fonte.load();
       }
     });
   }
@@ -51,7 +71,8 @@ Future<void> montar(WidgetTester t, Widget tela) async {
   addTearDown(t.view.reset);
   await t.pumpWidget(RepaintBoundary(
     key: _chave,
-    child: MaterialApp(theme: AppTheme.dark, home: tela),
+    child: MaterialApp(
+        debugShowCheckedModeBanner: false, theme: _tema(fontes), home: tela),
   ));
   await t.pumpAndSettle();
 }
@@ -99,18 +120,49 @@ void main() {
     expect(find.text('Concluir'), findsOneWidget);
   });
 
-  testWidgets('mão completa: todos os passos cabem em 360x680', (t) async {
+  testWidgets('tutorial: todos os passos aparecem na mesa', (t) async {
     await montar(t, const EquacaoMaoScreen());
     for (var i = 0; i < passosMao.length; i++) {
-      if (passosMao[i].monta || i == 6 || i == passosMao.length - 2) {
-        await foto(t, 'mao$i');
-      }
-      expect(find.byType(MesaDeFeltro),
-          passosMao[i].mesa ? findsOneWidget : findsNothing);
-      if (i < passosMao.length - 1) {
+      final p = passosMao[i];
+      expect(find.byType(MesaDeFeltro), findsOneWidget);
+      expect(find.text(p.titulo), findsOneWidget);
+      expect(find.text(p.texto), findsOneWidget);
+      await foto(t, 'tutorial${'$i'.padLeft(2, '0')}');
+      if (p.cena == Cena.monta) {
+        // a melhor conta, tocada carta por carta: 4 + 2 ÷ 9 − √10
+        for (final k in ['num0', 'op0', 'num2', 'op2', 'num1', 'op1', 'raiz0']) {
+          await t.tap(find.byKey(ValueKey(k)));
+          await t.pumpAndSettle();
+        }
+        await foto(t, 'tutorial_meio');
+        expect(find.text('Próximo'), findsOneWidget);
+        await t.tap(find.byKey(const ValueKey('num3')));
+        await t.pumpAndSettle();
+        expect(find.text('= 1,06'), findsOneWidget);
+        expect(find.text('ficou a 0,06 do 1'), findsOneWidget);
+        await foto(t, 'tutorial_pronta');
+        await t.tap(find.text('Ficou ótima! Próximo'));
+        await t.pumpAndSettle();
+      } else if (i < passosMao.length - 1) {
         await t.tap(find.text('Próximo'));
         await t.pumpAndSettle();
       }
+    }
+    expect(find.text('Concluir'), findsOneWidget);
+    await t.tap(find.byIcon(Icons.arrow_back));
+    await t.pumpAndSettle();
+    expect(find.text('Casos raros'), findsOneWidget);
+  });
+
+  testWidgets('tutorial: cabe em tela pequena com letra grande', (t) async {
+    t.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await montar(t, const EquacaoMaoScreen());
+    t.view.physicalSize = const Size(320, 568);
+    await t.pumpAndSettle();
+    for (var i = 1; i < passosMao.length; i++) {
+      await t.tap(find.text('Próximo'));
+      await t.pumpAndSettle(); // tela estourada = falha
     }
     expect(find.text('Concluir'), findsOneWidget);
   });

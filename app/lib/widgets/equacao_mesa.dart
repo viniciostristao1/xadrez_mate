@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 
 // A mesa do Equation HL: feltro, placas dos jogadores, fichas e pote.
 
-const _ouro = Color(0xFFE8C468);
+/// Dourado da mesa (fichas, brilho e selos).
+const ouroMesa = Color(0xFFE8C468);
 
 /// Ficha de cassino desenhada.
 class Ficha extends StatelessWidget {
@@ -103,7 +104,7 @@ class PlacaJogador extends StatelessWidget {
             const SizedBox(width: 5),
             Text('$fichas',
                 style: const TextStyle(
-                    color: _ouro, fontWeight: FontWeight.w900, fontSize: 19)),
+                    color: ouroMesa, fontWeight: FontWeight.w900, fontSize: 19)),
           ],
         ),
       ),
@@ -127,7 +128,7 @@ class PoteMesa extends StatelessWidget {
               decoration: BoxDecoration(
                 color: const Color(0x66000000),
                 borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: _ouro, width: 1.4),
+                border: Border.all(color: ouroMesa, width: 1.4),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -143,7 +144,7 @@ class PoteMesa extends StatelessWidget {
                   const SizedBox(width: 10),
                   Text('$pote',
                       style: const TextStyle(
-                          color: _ouro,
+                          color: ouroMesa,
                           fontWeight: FontWeight.w900,
                           fontSize: 24)),
                 ],
@@ -153,4 +154,104 @@ class PoteMesa extends StatelessWidget {
           ],
         ),
       );
+}
+
+/// Moldura dourada acesa em volta do que acabou de mudar.
+class Brilho extends StatelessWidget {
+  final Widget child;
+  final double raio;
+  const Brilho({super.key, required this.child, this.raio = 10});
+
+  /// Quanto a moldura ocupa de cada lado (para alinhar o vizinho).
+  static const borda = 5.0;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(2.5),
+        decoration: BoxDecoration(
+          color: const Color(0xFF07302D),
+          borderRadius: BorderRadius.circular(raio),
+          border: Border.all(color: ouroMesa, width: 2.5),
+          boxShadow: const [
+            BoxShadow(color: Color(0xA6E8C468), blurRadius: 16, spreadRadius: 1)
+          ],
+        ),
+        child: child,
+      );
+}
+
+/// Etiqueta curta: "chegou agora", "Baixo", "apostou 2".
+class Selo extends StatelessWidget {
+  final String texto;
+  final Color cor, tinta;
+  const Selo(this.texto,
+      {super.key, this.cor = ouroMesa, this.tinta = Colors.black});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+        decoration: BoxDecoration(
+            color: cor, borderRadius: BorderRadius.circular(20)),
+        child: Text(texto,
+            style: TextStyle(
+                color: tinta, fontSize: 15, fontWeight: FontWeight.w900)),
+      );
+}
+
+/// Régua de [alvo] − 1 a [alvo] + 1 com a bolinha do [valor]; valor de fora
+/// fica na ponta.
+class ReguaAlvo extends StatelessWidget {
+  final int alvo;
+  final double valor;
+  const ReguaAlvo({super.key, required this.alvo, required this.valor});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: 250,
+        height: 42,
+        child: CustomPaint(
+            painter: _PintorRegua(
+                alvo, valor, DefaultTextStyle.of(context).style.fontFamily)),
+      );
+}
+
+class _PintorRegua extends CustomPainter {
+  final int alvo;
+  final double valor;
+  final String? fonte;
+  const _PintorRegua(this.alvo, this.valor, this.fonte);
+
+  @override
+  void paint(Canvas c, Size s) {
+    const y = 12.0;
+    final traco = Paint()
+      ..color = Colors.white60
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round;
+    c.drawLine(const Offset(0, y), Offset(s.width, y), traco);
+    for (var i = 0; i <= 8; i++) {
+      final x = s.width * i / 8, h = i % 4 == 0 ? 8.0 : 4.0;
+      c.drawLine(Offset(x, y - h), Offset(x, y + h), traco);
+    }
+    c.drawCircle(Offset(s.width / 2, y), 10, Paint()..color = ouroMesa);
+    final x = s.width / 2 * (1 + (valor - alvo).clamp(-1.0, 1.0));
+    c.drawCircle(Offset(x, y), 7, Paint()..color = Colors.white);
+    c.drawCircle(Offset(x, y), 5, Paint()..color = const Color(0xFF3B82F6));
+    for (var i = -1; i <= 1; i++) {
+      final t = TextPainter(
+        text: TextSpan(
+            text: '${alvo + i}',
+            style: TextStyle(
+                color: Colors.white,
+                fontFamily: fonte,
+                fontSize: 15,
+                fontWeight: i == 0 ? FontWeight.w900 : FontWeight.w400)),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      t.paint(c, Offset(s.width / 2 * (1 + i) - t.width / 2, 23));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PintorRegua o) => o.alvo != alvo || o.valor != valor;
 }

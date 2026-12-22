@@ -169,14 +169,25 @@ void main() {
         numeros: [for (final s in c) cartaDoPasso(s)!],
         ops: ops,
         raizes: raizes);
-    final eu = mao(['b4', 'p9', 'k2', 'o10'], raizes: 1);
-    final dele = mao(['p3', 'o7', 'b5', 'k1'],
+    final eu = mao(cartasVoce, raizes: 1);
+    final dele = mao(cartasRival,
         ops: [Op.mais, Op.vezes, Op.dividir]);
     String r(Mao m, Alvo a) => formatar(melhorConta(m, a)!.resultado);
     expect(r(eu, Alvo.baixo), '1,06');
     expect(r(eu, Alvo.alto), '18,65');
     expect(r(dele, Alvo.alto), '21,2');
     expect(r(dele, Alvo.baixo), '3,14');
+    // os números citados nas frases são os do motor
+    String d(Mao m, Alvo a) => formatar(distancia(melhorConta(m, a), a));
+    String frase(Cena c) => passosMao.firstWhere((p) => p.cena == c).texto;
+    expect(frase(Cena.contas),
+        allOf(contains(d(eu, Alvo.baixo)), contains(d(eu, Alvo.alto))));
+    expect(frase(Cena.mesmoLado),
+        allOf(contains(r(eu, Alvo.baixo)), contains(r(dele, Alvo.baixo))));
+    // as fichas de cada passo fecham em 40 com o pote (menos depois de pago)
+    for (final p in passosMao.where((p) => p.cena == Cena.mesa)) {
+      expect(p.pote + p.fichasVoce + p.fichasRival, 40, reason: p.titulo);
+    }
   });
 
   test('o rival forte joga sem travar', () {
