@@ -5,6 +5,7 @@
 - **Errado:** o §4 dizia que o CI compila com `--dart-define=LAB=true` (não existe no workflow); mandava trocar a versão do README depois do release, o que reprovaria o `versao_doc_test`; o §7 dizia que os 5 cartões do xadrez cabem em 360×640 (o 5º rola desde a v0.31.0); o §8 listava uma tela removida e punha Aberturas fora da home; o PROTOCOLO_VPS dizia que o CI gera AAB; o IDEIAS listava como futuro o que já saiu (som, dica no Jogar, temas de tabuleiro) e contava com a sessão de treino, que saiu na v0.8.0.
 - **Causa:** o §7 acumulava "publicado na vX" a cada versão (ontem eu mesmo acrescentei mais sete linhas), e o estado de hoje sumia no histórico. **Agora:** §7 = só o estado de hoje; histórico no `ATUALIZACOES.md`; lição que continua valendo vai para o §2.
 - **Esquecido no diário e agora no §2 ou na skill:** conferir o `headSha` do run antes do `release.sh`; `setsid` na suíte em segundo plano; medir com `getSize`; nada de animação infinita; ícones do Go por posição.
+- `CLAUDE.md` importa o `AGENTS.md` (`@AGENTS.md`, forma oficial): com `CLAUDE.md` presente, o Claude Code não lê o AGENTS sozinho. Testado numa sessão sem ferramentas, que citou o commit do §7. Por isso o AGENTS tem de continuar curto.
 - Diário até a v0.38.2 movido, sem mudar o texto, para `docs/aprendizados/v0.1_a_v0.38.md`.
 
 ## 2026-12-21 — Documentação do Equation HL reunida

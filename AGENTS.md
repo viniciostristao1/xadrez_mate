@@ -15,7 +15,7 @@
 | Documento | Papel |
 |---|---|
 | `AGENTS.md` | regras, fluxo, estado atual (§7) e referência do projeto (§8) |
-| `CLAUDE.md` | lembrete curto carregado pelo Claude Code; aponta para cá |
+| `CLAUDE.md` | carregado pelo Claude Code; importa este arquivo com `@AGENTS.md` (por isso ele fica curto) e lembra o que mais se esquece |
 | `README.md` | vitrine para o usuário (o que o app é + link do APK) |
 | `APRENDIZADOS.md` | diário técnico (topo = mais recente); o antigo fica em `docs/aprendizados/` |
 | `ATUALIZACOES.md` | changelog em linguagem do usuário, uma entrada por versão. **É o histórico de versões**; o §7 só diz o estado de hoje |
