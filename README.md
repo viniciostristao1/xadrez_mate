@@ -5,11 +5,12 @@ Treinador de xadrez para Android (marca **VinyApps**): problemas de **mate em 1,
 
 **Versão atual:** `v0.46.0` — Equation HL com **Rascunho** de divisão e raiz, cartas de baralho, botões de aposta novos e Tutorial. O histórico completo está em [`ATUALIZACOES.md`](ATUALIZACOES.md).
 
+- **Jogar xadrez:** rival em 5 níveis (do Monkey ao Mestre) ou dois jogadores, com nota de precisão por lance, dica, refazer lance e partida salva.
 - **Go (jogo chinês):** tutorial animado com 14 lições, partida livre (2 jogadores ou contra o rival em 3 níveis), placar sempre visível e partida salva.
 - **Equation HL** (de *O Jogo do Diabo*): pôquer de contas, chegue perto de 1 ou de 20. Contra o rival, com Tutorial, 9 lições, regulamento e Rascunho de cálculo mental. Guia técnico: [`docs/equation-hl.md`](docs/equation-hl.md).
 - **Problemas verificados:** 750 mates (630 do Lichess + 120 gerados), Tática (252) e Defesa (417). Os do Lichess são de partidas reais (banco oficial, CC0);
-  cada mate tem a árvore completa de solução (todas as respostas legais do oponente têm continuação exata). Contagens conferidas nos JSON em 2026-12-02.
-- **Peças** em 3 estilos (Merida, Cburnett, Leipzig), **6 temas** de cor e seletor de **tabuleiro** (do tema ou Lichess marrom); idiomas **pt / en / es**.
+  cada mate tem a árvore completa de solução (todas as respostas legais do oponente têm continuação exata). Contagens conferidas nos JSON em 2026-12-22.
+- **Peças** em 3 estilos (Merida, Cburnett, Leipzig), **6 temas** de cor e seletor de **tabuleiro** (do tema ou Lichess marrom); idiomas **pt / en / es** (Go, Equation HL e o conteúdo de Aberturas só em português).
 - **Regras de xadrez puras:** cavalo só faz "L", cravada não expõe o rei, roque não atravessa xeque, en passant, promoção com escolha de peça.
 - **Feedback imediato:** lance errado avisa na hora e volta ao último lance correto; resolver tudo mostra "Xeque-mate!".
 
@@ -28,4 +29,4 @@ https://github.com/viniciostristao1/xadrez_mate/releases/latest/download/xadrez-
 - Banco de problemas: gerado e validado em `tools/` (python-chess).
 - Build do APK: só no GitHub Actions (nuvem); a VPS não compila Android.
 - **Regras, fluxo de release e estado atual:** [`AGENTS.md`](AGENTS.md). Limites da VPS: [`PROTOCOLO_VPS.md`](PROTOCOLO_VPS.md).
-  Histórico: [`ATUALIZACOES.md`](ATUALIZACOES.md) (usuário) e [`APRENDIZADOS.md`](APRENDIZADOS.md) (técnico).
+  Histórico: [`ATUALIZACOES.md`](ATUALIZACOES.md) (usuário) e [`APRENDIZADOS.md`](APRENDIZADOS.md) (técnico; o antigo em `docs/aprendizados/`).

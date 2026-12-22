@@ -1,49 +1,34 @@
 # IDEIAS — planos e futuro do Xeque-Mate
 
-## Próximos passos (ordem sugerida)
+Só o que ainda **não** foi feito (revisado em 2026-12-22). Ao entregar um item, apagar daqui; o que já saiu está no [`ATUALIZACOES.md`](ATUALIZACOES.md).
 
-1. **Histórico de rating** ✅ (v0.6.0) — gráfico de evolução na home.
-2. **Sessão de treino** ✅ (v0.6.0) — sequência com meta de tempo e resumo.
-3. **Modo racha** — sessão cronometrada onde o tempo é a nota (estreia já
-   com o tempo-alvo definido); ranking local de melhores sessões.
-4. **Mais estatísticas** — erros por categoria, taxa de acerto por nível,
-   melhor sequência.
-5. **Tema de tabuleiro** ✅ (v0.20.0) — seletor "Tabuleiro" independente do
-   tema, com "Lichess (marrom)"; outras cores (verde, madeira…) podem entrar
-   como novos `BoardStyle`.
-6. **Modo "lado contrário"** — resolver do outro lado do tabuleiro.
-2. **Contador de erros** — registrar quantas tentativas erradas o usuário fez
-   por problema; mostrar no fim ("resolvido em X tentativas").
-3. **Estatísticas locais** — problemas resolvidos/errados por categoria,
-   persistidos em `shared_preferences`.
-4. **Mais problemas** — rodar o gerador com sementes diferentes para ampliar
-   o banco (hoje 120; meta 500+). Adicionar clássicos famosos (Anastasia,
-   Boden, Legal, Arabian…) com FENs verificadas.
-5. **Modo sequência** — sessão de N problemas com racha (contagem de erros e
-   tempo).
-6. **Nível de dificuldade por tema** (roteiro: corredor, mate de cavalo,
-   afogado…) — exigiria etiquetar posições no gerador.
-7. **Tema de tabuleiro** (cores do tabuleiro: clássico, verde, madeira…).
-8. **Modo "lado contrário"** — resolver do outro lado do tabuleiro
-   (espelhar já no app).
-9. **Som de lance/mate** — pequenos efeitos sonoros (opcional, off por padrão).
-10. **Play Store** — seguir o mesmo caminho do CarLog (AAB no lançamento).
+## Problemas (Mates, Tática, Defesa)
 
-## Modo Jogar (v0.17.0) — evoluções possíveis
+1. **Modo racha:** sessão cronometrada em que o tempo é a nota, com recorde local. O tempo-alvo já existe; a
+   antiga sessão de treino saiu na v0.8.0 (virou o Mate aleatório).
+2. **Mais estatísticas:** erros por categoria, taxa de acerto por nível, melhor sequência.
+3. **Contador de erros por problema:** mostrar no fim "resolvido em X tentativas".
+4. **Modo "lado contrário":** resolver com o tabuleiro virado.
+5. **Mais problemas:** outras sementes do gerador e clássicos famosos (Anastasia, Boden, Legal, Arabian…) com FEN verificada. Hoje são 750 mates.
+6. **Dificuldade por padrão de mate** (corredor, cavalo, afogado…): exige etiquetar posições no gerador.
+7. **Mais cores de tabuleiro** (verde, madeira…): entram como novos `BoardStyle`.
 
-1. **Repetição tripla** — hoje o empate automático cobre afogado, 50 lances e
-   material insuficiente; falta a repetição tripla (precisa de chave de
-   posição no `Board`).
-2. **Dica no modo Jogar** — lâmpada com o melhor lance (a análise já calcula
-   o melhor lance; custaria precisão na nota, como nas dicas dos Mates).
-3. **Revisão pós-partida** — lista dos lances ruins/médios com o melhor lance
-   e navegação para reviver cada posição.
-4. **Rating do modo Jogar** — Elo próprio contra os níveis do rival,
-   separado do rating dos Mates.
-5. **Abertura preferida** — deixar o usuário começar de uma abertura
-   (reusar o banco de `AberturasDb`) em vez da posição inicial.
-6. **Tempo por lance** — opção de relógio (ex.: 10 min + incremento) medindo
-   também a precisão sob pressão.
+## Modo Jogar
+
+1. **Repetição tripla:** o empate automático cobre afogado, 50 lances e material insuficiente; falta a repetição (precisa de chave de posição no `Board`).
+2. **Revisão pós-partida:** lista dos lances ruins e médios com o melhor lance, podendo reviver cada posição.
+3. **Rating do modo Jogar:** Elo próprio contra os níveis do rival, separado do rating dos Mates.
+4. **Começar de uma abertura** (reusar o `AberturasDb`) em vez da posição inicial.
+5. **Relógio** (ex.: 10 min + incremento), medindo também a precisão sob pressão.
+
+## Go
+
+1. **Marcar pedras mortas** na contagem final.
+2. **en/es** (hoje só pt-BR).
+
+## Loja
+
+- **Play Store:** seguir o caminho do CarLog (AAB no lançamento; o CI hoje só gera APK).
 
 ## Decisões em aberto
 

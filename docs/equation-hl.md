@@ -1,6 +1,6 @@
 # Equation HL — guia do jogo (para quem mexer nele)
 
-Terceiro logo da home (Xadrez · Go · **Equation HL**). Jogo de contas inspirado no *Equation Hi-Lo* de **O Jogo do Diabo** (*The Devil's Plan*, Netflix). O dono quer o app **o mais parecido possível com a série**. Este arquivo reúne o que antes estava espalhado em `APRENDIZADOS.md`, `AGENTS.md` §7 e nas conversas. Atualizado em 2026-12-21 (v0.46.0).
+Terceiro logo da home (Xadrez · Go · **Equation HL**). Jogo de contas inspirado no *Equation Hi-Lo* de **O Jogo do Diabo** (*The Devil's Plan*, Netflix). O dono quer o app **o mais parecido possível com a série**. Este arquivo reúne o que antes estava espalhado em `APRENDIZADOS.md`, `AGENTS.md` §7 e nas conversas. Conferido com o código em 2026-12-22 (v0.46.0).
 
 ## 1. Regra de ouro: o regulamento é um só
 
@@ -14,6 +14,8 @@ Terceiro logo da home (Xadrez · Go · **Equation HL**). Jogo de contas inspirad
 O regulamento separa **"regras da série"** de **"Adaptações deste app"** (seção final). Regra criada por nós **nunca** entra como regra da série.
 
 ## 2. Mapa de arquivos
+
+Caminhos a partir de `app/lib/` (os de `test/`, a partir de `app/`).
 
 | Arquivo | O que é |
 |---|---|

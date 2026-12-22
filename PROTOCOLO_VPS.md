@@ -19,10 +19,10 @@ processo alheio (trader, outros apps, outras sessões).
 - Verificação (em `app/`): `flutter analyze lib/` e `flutter test -j 1`. Em sessão longa, em segundo plano com log:
   ```bash
   cd /root/xadrez_mate/app
-  nohup bash -c '/root/flutter/bin/flutter analyze lib/; /root/flutter/bin/flutter test -j 1' > /tmp/xadrez-verifica.log 2>&1 &   # em SEQUÊNCIA, nunca os dois juntos
+  setsid nohup bash -c '/root/flutter/bin/flutter analyze lib/; /root/flutter/bin/flutter test -j 1; echo EXIT=$?' > /tmp/xadrez-verifica.log 2>&1 &   # em SEQUÊNCIA, nunca os dois juntos
   ```
-  Acompanhe por `tail`; se a sessão cair, o processo costuma sobreviver — mas o `systemd-oomd` pode matar o processo junto.
-- **NUNCA `flutter build apk`/`appbundle` local** (memória/tempo) — APK e AAB saem **só pelo CI** (`AGENTS.md` §4).
+  Acompanhe por `tail` até aparecer `EXIT=` (sem `setsid` a suíte já morreu no meio quando o shell voltou); se a sessão cair, o processo costuma sobreviver — mas o `systemd-oomd` pode matar o processo junto.
+- **NUNCA `flutter build apk`/`appbundle` local** (memória/tempo) — o APK sai **só pelo CI** (`AGENTS.md` §4). O CI ainda não gera AAB; se for para a Play Store, criar o passo lá.
 - Se qualquer passo falhar por memória (OOM, `dart` morto): **pare tudo e relate antes de tentar de novo**.
 
 ## 3. No fim da sessão
