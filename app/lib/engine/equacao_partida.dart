@@ -69,10 +69,16 @@ class Partida {
   /// true quando o confronto chegou às contas (mostra a fechada do rival).
   bool mostrouCartas = false;
 
+  /// Volta de apostas em que alguém desistiu; null se a mão não acabou assim.
+  Fase? desistenciaEm;
+
   Partida({Random? random, this.rivalForte = true})
       : random = random ?? Random();
 
   bool get acabou => fase == Fase.fim && (fichas[0] == 0 || fichas[1] == 0);
+
+  /// Alguém ficou com 0 fichas: as apostas que faltam nesta mão são puladas.
+  bool get semApostas => fichas[jogador] == 0 || fichas[rival] == 0;
 
   int get paraPagar => max(0, _naRodada[1 - vez] - _naRodada[vez]);
 
@@ -102,6 +108,7 @@ class Partida {
     minhasContas = null;
     meusLados = {};
     mostrouCartas = false;
+    desistenciaEm = null;
     for (var i = 0; i < 2; i++) {
       maos[i] = Mao();
       fichas[i] -= 1;
@@ -168,7 +175,7 @@ class Partida {
     _naRodada.fillRange(0, 2, 0);
     _jaFalou.fillRange(0, 2, false);
     vez = quemComeca;
-    if (fichas[0] == 0 || fichas[1] == 0) _proximaFase();
+    if (semApostas) _proximaFase();
   }
 
   void _proximaFase() {
@@ -190,6 +197,7 @@ class Partida {
   void guardarContas(Declaracao contas) {
     assert(fase == Fase.contas && !vezesPendente);
     minhasContas = contas;
+    avisoRival = ''; // o da primeira aposta não vale para a final
     fase = Fase.aposta2;
     _abrirApostas();
   }
@@ -215,6 +223,7 @@ class Partida {
 
   void desistir() {
     assert(apostando);
+    desistenciaEm = fase;
     final ganhador = 1 - vez;
     fichas[ganhador] += pote;
     resultado = ganhador == jogador

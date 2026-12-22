@@ -267,6 +267,76 @@ void main() {
     expect(p.fichas, [19, 21]);
   });
 
+  /// Mão em que o jogador abre a primeira aposta, sem × pendente.
+  Partida abrindo() {
+    for (var s = 0;; s++) {
+      final p = Partida(random: Random(s), rivalForte: false)..novaRodada();
+      if (!p.vezesPendente && p.vez == jogador) return p;
+    }
+  }
+
+  testWidgets('desistência: a barra para na etapa da aposta', (t) async {
+    final p = abrindo()
+      ..pagar()
+      ..aumentar(2);
+    await montar(t, EquacaoJogoScreen(partida: p));
+    await t.tap(find.text('Desistir · perde 1 ficha'));
+    await t.pumpAndSettle();
+    expect(p.fase, Fase.fim);
+    expect(find.text('Rodada 1 · Acabou na etapa 2 de 6 · Desistência'),
+        findsOneWidget);
+    expect(find.textContaining('Revelação'), findsNothing);
+    await foto(t, 'desistencia');
+    await t.tap(find.text('Próxima rodada'));
+    await t.pump();
+    expect(find.textContaining('Desistência'), findsNothing);
+  });
+
+  testWidgets('aviso da primeira aposta não passa para a aposta final',
+      (t) async {
+    final p = abrindo()
+      ..aumentar(1)
+      ..avisoRival = 'Rival pagou.'
+      ..pagar();
+    if (p.vezesPendente) p.escolherDescarte(p.maos[0].descartesDeVezes.first);
+    await montar(t, EquacaoJogoScreen(partida: p));
+    expect(find.text('Primeira aposta: o rival pagou.'), findsOneWidget);
+    await foto(t, 'aviso_contas');
+    await t.ensureVisible(find.byIcon(Icons.lightbulb_outline));
+    await t.tap(find.byIcon(Icons.lightbulb_outline));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Ir para a aposta final'));
+    await t.tap(find.text('Ir para a aposta final'));
+    await t.pumpAndSettle();
+    expect(p.fase, Fase.aposta2);
+    expect(p.vez, jogador);
+    expect(find.textContaining('ival pagou'), findsNothing);
+    await foto(t, 'aviso_final');
+  });
+
+  testWidgets('alguém com 0 fichas: a tela explica a aposta pulada', (t) async {
+    final p = abrindo();
+    p
+      ..aumentar(p.maxAumento)
+      ..pagar();
+    if (p.vezesPendente) p.escolherDescarte(p.maos[0].descartesDeVezes.first);
+    await montar(t, EquacaoJogoScreen(partida: p));
+    expect(p.semApostas, isTrue);
+    expect(
+        find.textContaining(
+            'Os dois ficaram com 0 fichas: não há mais apostas nesta mão'),
+        findsOneWidget);
+    expect(find.text('Ir para a aposta final'), findsNothing);
+    await foto(t, 'sem_apostas');
+    await t.ensureVisible(find.byIcon(Icons.lightbulb_outline));
+    await t.tap(find.byIcon(Icons.lightbulb_outline));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Ir para a escolha do lado'));
+    await t.tap(find.text('Ir para a escolha do lado'));
+    await t.pumpAndSettle();
+    expect(p.fase, Fase.escolha);
+  });
+
   testWidgets('trocar de aba leva as cartas já montadas', (t) async {
     final p = Partida(random: Random(5), rivalForte: false)..novaRodada();
     while (p.fase == Fase.aposta1 || p.fase == Fase.aposta2) {

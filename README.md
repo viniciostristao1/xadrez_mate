@@ -3,7 +3,7 @@
 Treinador de xadrez para Android (marca **VinyApps**): problemas de **mate em 1, 2 ou 3 lances**, **Tática**, **Defesa**, **Aberturas** e **Jogar**
 (contra a IA ou em **dois jogadores** no mesmo celular), com tabuleiro que marca as casas legais, aviso imediato de lance errado e rating estilo Elo.
 
-**Versão atual:** `v0.48.0` — Tutorial do Equation HL redesenhado: a mesa em cima, o que mudou brilha e um balão explica em uma frase. O histórico completo está em [`ATUALIZACOES.md`](ATUALIZACOES.md).
+**Versão atual:** `v0.48.1` — Equation HL: avisos da partida mais claros (primeira aposta, aposta pulada e desistência). O histórico completo está em [`ATUALIZACOES.md`](ATUALIZACOES.md).
 
 - **Jogar xadrez:** rival em 5 níveis (do Monkey ao Mestre) ou dois jogadores, com nota de precisão por lance, dica, refazer lance e partida salva.
 - **Go (jogo chinês):** tutorial animado com 14 lições, partida livre (2 jogadores ou contra o rival em 3 níveis), placar sempre visível e partida salva.

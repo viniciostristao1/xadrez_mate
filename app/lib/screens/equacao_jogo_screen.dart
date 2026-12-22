@@ -224,14 +224,19 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
   ];
 
   Widget _etapas() {
+    // quem desiste encerra a mão ali: a barra para na etapa em que foi
+    final fase = p.desistenciaEm ?? p.fase;
     final i = p.vezesPendente
         ? (p.fase == Fase.contas ? 2 : 0)
-        : const [1, 2, 3, 4, 5, 5][p.fase.index];
+        : const [1, 2, 3, 4, 5, 5][fase.index];
     return Column(
       children: [
         ProgressoPerguntas(passo: i, total: _nomesEtapas.length),
         const SizedBox(height: 4),
-        Text('Rodada ${p.rodada} · Etapa ${i + 1} de 6 · ${_nomesEtapas[i]}',
+        Text(
+            p.desistenciaEm != null
+                ? 'Rodada ${p.rodada} · Acabou na etapa ${i + 1} de 6 · Desistência'
+                : 'Rodada ${p.rodada} · Etapa ${i + 1} de 6 · ${_nomesEtapas[i]}',
             style: TextStyle(
                 color: AppColors.dim,
                 fontSize: 12,
@@ -435,7 +440,11 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
       );
 
   Widget _mesa() {
-    final texto = p.fase == Fase.fim ? '' : p.avisoRival;
+    final aviso = p.fase == Fase.fim ? '' : p.avisoRival;
+    // na hora das contas, o aviso ainda é o da primeira aposta
+    final texto = aviso.isNotEmpty && p.fase == Fase.contas
+        ? 'Primeira aposta: ${aviso.replaceFirst('Rival', 'o rival')}'
+        : aviso;
     return PoteMesa(
       pote: p.pote,
       avisos: [
@@ -694,8 +703,12 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
     String aba(Alvo a) =>
         'Conta do ${a == Alvo.baixo ? 1 : 20}${_valida(a) != null ? ' ✓' : ''}';
     return [
-      _titulo('Escreva a conta do 1, a do 20 ou as duas. Depois vem a aposta '
-          'final e só então você escolhe o lado.'),
+      _titulo(p.semApostas
+          ? '${p.fichas[rival] > 0 ? 'Você ficou' : p.fichas[jogador] > 0 ? 'O rival ficou' : 'Os dois ficaram'}'
+              ' com 0 fichas: não há mais apostas nesta mão. Escreva a conta do 1, a do 20 ou '
+              'as duas e depois escolha o lado.'
+          : 'Escreva a conta do 1, a do 20 ou as duas. Depois vem a aposta '
+              'final e só então você escolhe o lado.'),
       if (_relogio != null)
         Text('⏱ $_restam s',
             style: TextStyle(
@@ -728,7 +741,9 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
       ),
       FilledButton(
         onPressed: pronta ? _guardar : null,
-        child: const Text('Ir para a aposta final'),
+        child: Text(p.semApostas
+            ? 'Ir para a escolha do lado'
+            : 'Ir para a aposta final'),
       ),
     ];
   }
