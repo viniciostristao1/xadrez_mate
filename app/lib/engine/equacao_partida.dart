@@ -2,7 +2,8 @@ import 'dart:math';
 
 import 'equacao.dart';
 
-enum Fase { aposta1, contas, aposta2, escolha, fim }
+/// [Fase.completar]: lado já travado, falta terminar a conta para revelar.
+enum Fase { aposta1, contas, aposta2, escolha, completar, fim }
 
 /// "1 ficha", "2 fichas".
 String fichasTxt(int n) => n == 1 ? '1 ficha' : '$n fichas';
@@ -58,8 +59,12 @@ class Partida {
   Declaracao? declaracaoRival;
   Declaracao? minhaDeclaracao;
 
-  /// Contas que o jogador escreveu antes da aposta final.
+  /// Contas que o jogador escreveu antes da aposta final (pode não ter
+  /// terminado nenhuma: os 90 s são para preparar, não eliminam).
   Declaracao? minhasContas;
+
+  /// Lado travado pelo jogador na escolha; vazio antes disso.
+  var meusLados = <Alvo>{};
 
   /// true quando o confronto chegou às contas (mostra a fechada do rival).
   bool mostrouCartas = false;
@@ -95,6 +100,7 @@ class Partida {
     declaracaoRival = null;
     minhaDeclaracao = null;
     minhasContas = null;
+    meusLados = {};
     mostrouCartas = false;
     for (var i = 0; i < 2; i++) {
       maos[i] = Mao();
@@ -179,17 +185,10 @@ class Partida {
   bool get apostando =>
       (fase == Fase.aposta1 || fase == Fase.aposta2) && !vezesPendente;
 
-  /// Guarda as contas escritas e abre a aposta final. Sem nenhuma conta
-  /// (tempo esgotado), a mão está perdida.
+  /// Guarda as contas escritas e abre a aposta final. Quem não terminou
+  /// continua na mão e completa a conta na revelação, como na série.
   void guardarContas(Declaracao contas) {
     assert(fase == Fase.contas && !vezesPendente);
-    if (contas.baixo == null && contas.alto == null) {
-      fichas[rival] += pote;
-      resultado = 'O tempo acabou sem conta. O rival levou ${fichasTxt(pote)}.';
-      pote = 0;
-      _fechar();
-      return;
-    }
     minhasContas = contas;
     fase = Fase.aposta2;
     _abrirApostas();
@@ -310,10 +309,30 @@ class Partida {
     return vaiBaixo ? Declaracao(baixo: baixo) : Declaracao(alto: alto);
   }
 
-  /// Confronto final. O rival declara antes de ver a declaração do jogador.
+  /// Trava o lado (Baixo, Alto ou os dois): depois disto não dá para trocar.
+  /// O rival declara agora, sem ver a escolha do jogador.
+  void escolherLado(Set<Alvo> lados) {
+    assert(fase == Fase.escolha && lados.isNotEmpty);
+    meusLados = {...lados};
+    declaracaoRival = declararRival();
+    fase = Fase.completar;
+  }
+
+  /// O jogador não montou a conta do lado que escolheu: o rival leva o pote.
+  void entregar() {
+    assert(fase == Fase.completar);
+    fichas[rival] += pote;
+    resultado = 'Você não montou a conta. O rival levou ${fichasTxt(pote)}.';
+    pote = 0;
+    declaracaoRival = null;
+    _fechar();
+  }
+
+  /// Confronto final, com a conta de cada lado travado em [escolherLado].
   void revelar(Declaracao minha) {
-    assert(fase == Fase.escolha);
-    final dele = declaracaoRival = declararRival();
+    assert(fase == Fase.completar);
+    assert(Alvo.values.every((a) => minha.joga(a) == meusLados.contains(a)));
+    final dele = declaracaoRival!;
     minhaDeclaracao = minha;
     final partes =
         repartir(pote, minha, maos[jogador], dele, maos[rival]);

@@ -155,7 +155,7 @@ class _HomeScreenState extends State<HomeScreen>
         _Cartao(
           icone: Icons.menu_book_outlined,
           titulo: 'Aberturas',
-          subtitulo: 'Do zero à transição — Italiana como PoC',
+          subtitulo: 'Do primeiro lance ao plano, passo a passo',
           onTap: widget.onAberturas,
         ),
       ]);

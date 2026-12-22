@@ -71,16 +71,17 @@ final licoesEquacao = <LicaoEq>[
   ),
   const LicaoEq(
     'As apostas',
-    'Neste app, um sorteio antes da 1ª mão diz quem começa; depois alterna. '
+    'Um sorteio antes da 1ª mão diz quem começa; depois alterna. '
         'Cada mão custa 1 ficha de entrada. Há uma volta de apostas antes do 4º '
         'número e outra depois de escritas as contas. Você pode passar, '
         'apostar, pagar, aumentar ou desistir. Ninguém aposta mais do que o '
-        'outro tem. Há 90 segundos para escrever as contas; sem '
-        'nenhuma, a mão está perdida.',
+        'outro tem. Há 90 segundos para escrever as contas; '
+        'quem não terminar completa na revelação.',
   ),
   const LicaoEq(
     'Baixo, Alto ou Os dois',
-    'Depois da aposta final você escolhe o lado sem saber o do rival. Lados '
+    'Depois da aposta final você escolhe o lado sem saber o do rival, e '
+        'não pode mais trocar. Lados '
         'diferentes: o pote é dividido. Mesmo lado: o mais perto leva tudo. '
         '"Os dois" usa as duas contas e precisa vencer os dois lados, senão '
         'perde o pote.',
@@ -90,7 +91,7 @@ final licoesEquacao = <LicaoEq>[
     'Se as distâncias forem iguais: no Alto ganha quem tem o número mais alto; '
         'no Baixo, quem tem o número mais baixo. Se os números também forem '
         'iguais, decide a cor: Ouro > Prata > Bronze > Preto (no Baixo vale o '
-        'contrário). A cor é o tracinho embaixo do número.',
+        'contrário). O símbolo no centro da carta mostra a cor: ◆ Ouro, ● Prata, ▲ Bronze, ■ Preto.',
   ),
 ];
 

@@ -39,8 +39,7 @@ const passosMao = <PassoMao>[
       'Antes da 1ª mão: quem começa',
       'Cada um tira um número. Você tirou 8 e o rival, 5: o maior começa, então '
           'é você. Essas duas cartas saem do jogo. O sorteio é só uma vez; nas '
-          'mãos seguintes a vez de começar alterna. (Sorteio e alternância são '
-          'regras deste app, não da série.)',
+          'mãos seguintes a vez de começar alterna.',
       voce: ['o8'], rival: ['p5']),
   PassoMao(
       '1. A entrada',
@@ -88,8 +87,9 @@ const passosMao = <PassoMao>[
   PassoMao(
       '8. Fazer a conta',
       'Você tem 90 segundos. Use os 4 números, os 3 operadores e a √. Toque nas cartas e tente chegar '
-          'perto de 1; a lâmpada mostra a melhor. Na partida você pode escrever '
-          'também a conta do 20.',
+          'perto de 1; a lâmpada mostra a melhor. Na partida dá '
+          'para escrever também a do 20 e, se o tempo acabar, você termina na '
+          'revelação.',
       pote: 6, fichasVoce: 17, fichasRival: 17,
       rival: ['?', 'o7', 'b5', 'k1'], opsRival: '+×÷', monta: true),
   PassoMao(
@@ -110,7 +110,7 @@ const passosMao = <PassoMao>[
   PassoMao(
       '10. Escolher o lado',
       'Cada um escolhe em segredo: Baixo (1), Alto (20) ou Os dois. Você escolhe '
-          'Baixo. "Os dois" seria arriscado: teria de vencer os dois lados.',
+          'Baixo e não pode mais trocar. "Os dois" seria arriscado: teria de vencer os dois lados.',
       pote: 12, fichasVoce: 14, fichasRival: 14,
       voce: ['b4', 'p9', 'k2', 'o10'], rival: ['?', 'o7', 'b5', 'k1'],
       opsVoce: '+−÷√', opsRival: '+×÷'),

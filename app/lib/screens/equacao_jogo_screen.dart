@@ -29,6 +29,9 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
   Timer? _espera;
   Alvo _alvo = Alvo.baixo;
   final _rascunho = <Alvo, Conta?>{};
+
+  /// Contas deixadas pela metade quando o tempo acabou.
+  final _montagens = <Alvo, Montagem>{};
   Timer? _relogio;
   bool _pausado = false; // rascunho aberto: o relógio espera
   int _restam = segundosDaConta;
@@ -72,6 +75,7 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
     _relogio?.cancel();
     _relogio = null;
     _rascunho.clear();
+    _montagens.clear();
     _alvo = Alvo.baixo;
     _aposta = 1;
   }
@@ -80,8 +84,60 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
   Conta? _valida(Alvo a) =>
       _rascunho[a]?.resultado == null ? null : _rascunho[a];
 
-  void _guardar() => _agir(() => p.guardarContas(
-      Declaracao(baixo: _valida(Alvo.baixo), alto: _valida(Alvo.alto))));
+  void _guardar() => _agir(() {
+        // o montador sai da tela durante a aposta: guarda o que já foi montado
+        for (final a in Alvo.values) {
+          final m = _chavesMontador[a]?.currentState;
+          if (m != null && !m.vazio) _montagens[a] = m.montagem;
+        }
+        p.guardarContas(Declaracao(
+            baixo: _valida(Alvo.baixo), alto: _valida(Alvo.alto)));
+      });
+
+  /// Lados escolhidos que ainda estão sem conta.
+  List<Alvo> get _faltam =>
+      [
+        for (final a in Alvo.values)
+          if (p.meusLados.contains(a) && _valida(a) == null) a
+      ];
+
+  void _escolherLado(Set<Alvo> lados) => _agir(() {
+        p.escolherLado(lados);
+        if (_faltam.isEmpty) {
+          _revelar();
+        } else {
+          _abrirMontador(_faltam.first);
+        }
+      });
+
+  void _revelar() => p.revelar(Declaracao(
+        baixo: p.meusLados.contains(Alvo.baixo) ? _valida(Alvo.baixo) : null,
+        alto: p.meusLados.contains(Alvo.alto) ? _valida(Alvo.alto) : null,
+      ));
+
+  /// Lado cuja conta está sendo terminada na revelação.
+  Alvo _ladoAberto = Alvo.baixo;
+
+  /// Abre o montador do lado [a] com o que já havia nele ou, se estava vazio,
+  /// com as cartas do outro (como ao trocar de aba).
+  void _abrirMontador(Alvo a) {
+    _ladoAberto = a;
+    _chaveCompletar = GlobalKey<MontadorContaState>();
+    _montagens[a] ??= _montagens[a == Alvo.baixo ? Alvo.alto : Alvo.baixo] ??
+        (termos: [], ops: [], raizesArmadas: 0);
+    _rascunho[a] = contaDe(_montagens[a]!, p.maos[jogador]);
+  }
+
+  /// Terminou a conta de [_ladoAberto]: vai para a outra que falta ou revela.
+  void _mostrarConta() => _agir(() {
+        final m = _chaveCompletar.currentState;
+        if (m != null) _montagens[_ladoAberto] = m.montagem;
+        if (_faltam.isEmpty) {
+          _revelar();
+        } else {
+          _abrirMontador(_faltam.first);
+        }
+      });
 
   void _agendarRival() {
     _acertarRelogio();
@@ -155,7 +211,8 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
     );
   }
 
-  bool get _montando => p.fase == Fase.contas && !p.vezesPendente;
+  bool get _montando =>
+      p.fase == Fase.completar || p.fase == Fase.contas && !p.vezesPendente;
 
   static const _nomesEtapas = [
     'Cartas',
@@ -169,7 +226,7 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
   Widget _etapas() {
     final i = p.vezesPendente
         ? (p.fase == Fase.contas ? 2 : 0)
-        : const [1, 2, 3, 4, 5][p.fase.index];
+        : const [1, 2, 3, 4, 5, 5][p.fase.index];
     return Column(
       children: [
         ProgressoPerguntas(passo: i, total: _nomesEtapas.length),
@@ -327,7 +384,8 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
       children: [
         PlacaJogador(nome: nome, fichas: p.fichas[quem], rival: quem == rival),
         // suas cartas aparecem no montador na hora da conta
-        if (!(quem == jogador && p.fase == Fase.contas)) ...[
+        if (!(quem == jogador &&
+            (p.fase == Fase.contas || p.fase == Fase.completar))) ...[
           const SizedBox(height: 8),
           CartasNaMesa(
             numeros: [
@@ -352,7 +410,14 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
           for (final a in Alvo.values)
             if (p.minhasContas!.joga(a))
               _linhaConta('Conta do ${a == Alvo.baixo ? 1 : 20}',
-                  p.minhasContas!.conta(a)!),
+                  p.minhasContas!.conta(a)!)
+            else if (a == Alvo.baixo && !p.minhasContas!.joga(Alvo.alto))
+              const Padding(
+                padding: EdgeInsets.only(top: 4),
+                child: Text('Sem conta ainda: termine na revelação.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.white, fontSize: 14)),
+              ),
         if (decl != null)
           for (final a in Alvo.values)
             if (decl.joga(a)) _linhaConta(a.nome, decl.conta(a)!),
@@ -408,6 +473,8 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
         return _contas();
       case Fase.escolha:
         return _escolha();
+      case Fase.completar:
+        return _completar();
       case Fase.fim:
         return [
           if (p.acabou) ...[
@@ -667,22 +734,56 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
   }
 
   List<Widget> _escolha() {
-    final c = p.minhasContas!;
-    Widget botao(String rotulo, Declaracao d) => FilledButton(
-          onPressed: () => _agir(() => p.revelar(d)),
-          child: Text(rotulo),
+    Widget botao(String rotulo, Set<Alvo> lados) => Expanded(
+          child: FilledButton(
+            style: FilledButton.styleFrom(
+                minimumSize: const Size(0, 50),
+                padding: const EdgeInsets.symmetric(horizontal: 6)),
+            onPressed: () => _escolherLado(lados),
+            child: FittedBox(fit: BoxFit.scaleDown, child: Text(rotulo)),
+          ),
         );
     return [
-      _titulo('Apostas encerradas. Escolha o lado; as cartas aparecem juntas.'),
-      Wrap(
-        spacing: 8,
-        runSpacing: 6,
-        alignment: WrapAlignment.center,
+      _titulo('Apostas encerradas. Escolha o lado em segredo. '
+          'Depois de tocar, não dá para trocar.'),
+      Row(
         children: [
-          if (c.baixo != null) botao('Baixo (1)', Declaracao(baixo: c.baixo)),
-          if (c.alto != null) botao('Alto (20)', Declaracao(alto: c.alto)),
-          if (c.osDois) botao('Os dois', c),
+          botao('Baixo (1)', {Alvo.baixo}),
+          const SizedBox(width: 8),
+          botao('Alto (20)', {Alvo.alto}),
+          const SizedBox(width: 8),
+          botao('Os dois', {...Alvo.values}),
         ],
+      ),
+    ];
+  }
+
+  GlobalKey<MontadorContaState> _chaveCompletar = GlobalKey();
+
+  /// Revelação com conta por terminar: o lado está travado e não há relógio.
+  List<Widget> _completar() {
+    final a = _ladoAberto;
+    final lado = p.meusLados.length == 2 ? 'Os dois' : a.nome;
+    return [
+      _titulo('Você escolheu $lado. Termine a conta do '
+          '${a == Alvo.baixo ? 1 : 20} para mostrar.'),
+      MontadorConta(
+        key: _chaveCompletar,
+        mao: p.maos[jogador],
+        alvoDica: a,
+        inicial: _montagens[a],
+        onRascunho: _abrirRascunho,
+        onMudou: (c) => setState(() => _rascunho[a] = c),
+      ),
+      FilledButton(
+        onPressed: _valida(a) != null ? _mostrarConta : null,
+        child: const Text('Mostrar a conta'),
+      ),
+      TextButton(
+        onPressed: () => _agir(p.entregar),
+        child: Text('Entregar a mão · perde ${fichasTxt(-p.saldoDaRodada)}',
+            style: TextStyle(
+                color: AppColors.danger, fontWeight: FontWeight.w700)),
       ),
     ];
   }

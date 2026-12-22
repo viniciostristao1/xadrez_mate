@@ -221,8 +221,22 @@ class CartasNaMesa extends StatelessWidget {
 
 /// Monta a conta tocando nas cartas. Avisa [onMudou] com a conta completa
 /// (todas as cartas usadas) ou null. Trocar a [mao] exige trocar a key.
+/// O que está montado até agora, mesmo incompleto (para continuar depois).
+typedef Montagem = ({List<Termo> termos, List<Op> ops, int raizesArmadas});
+
+/// A conta de [m] se ela já usa todas as cartas de [mao]; senão, null.
+Conta? contaDe(Montagem m, Mao mao) =>
+    m.termos.length == mao.numeros.length &&
+            m.raizesArmadas == 0 &&
+            m.termos.fold<int>(0, (s, t) => s + t.raizes) == mao.raizes
+        ? Conta([...m.termos], [...m.ops])
+        : null;
+
 class MontadorConta extends StatefulWidget {
   final Mao mao;
+
+  /// Começa com esta montagem (conta deixada pela metade).
+  final Montagem? inicial;
   final Alvo? alvoDica;
   final ValueChanged<Conta?> onMudou;
 
@@ -234,6 +248,7 @@ class MontadorConta extends StatefulWidget {
       required this.mao,
       required this.onMudou,
       this.alvoDica,
+      this.inicial,
       this.onRascunho});
 
   @override
@@ -245,17 +260,29 @@ class MontadorContaState extends State<MontadorConta> {
   final _ops = <Op>[];
   int _raizesArmadas = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    final m = widget.inicial;
+    if (m == null) return;
+    _termos.addAll(m.termos);
+    _ops.addAll(m.ops);
+    _raizesArmadas = m.raizesArmadas;
+  }
+
+  Montagem get montagem => (
+        termos: [..._termos],
+        ops: [..._ops],
+        raizesArmadas: _raizesArmadas,
+      );
+
   bool get _querNumero => _termos.length == _ops.length;
   int get _raizesLivres =>
       widget.mao.raizes -
       _raizesArmadas -
       _termos.fold<int>(0, (s, t) => s + t.raizes);
 
-  Conta? get conta => _termos.length == widget.mao.numeros.length &&
-          _raizesLivres == 0 &&
-          _raizesArmadas == 0
-      ? Conta([..._termos], [..._ops])
-      : null;
+  Conta? get conta => contaDe(montagem, widget.mao);
 
   void _mudar(VoidCallback f) {
     setState(f);

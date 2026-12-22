@@ -224,7 +224,8 @@ class Declaracao {
   bool joga(Alvo a) => conta(a) != null;
 }
 
-/// Quanto do pote vai para cada um (índices 0 e 1) no confronto final.
+/// Quanto do pote vai para cada um (índices 0 e 1) no confronto final. Na
+/// divisão, a ficha que sobra de um pote ímpar é descartada.
 List<int> repartir(
     int pote, Declaracao d0, Mao m0, Declaracao d1, Mao m1) {
   int venceu(Alvo a) => comparar(a, distancia(d0.conta(a), a), m0,
@@ -238,7 +239,7 @@ List<int> repartir(
   if (d0.osDois || d1.osDois) {
     if (d0.osDois && d1.osDois) {
       final b = venceu(Alvo.baixo), a = venceu(Alvo.alto);
-      return a == b ? tudo(a) : [pote ~/ 2, pote - pote ~/ 2];
+      return a == b ? tudo(a) : [pote ~/ 2, pote ~/ 2];
     }
     final quem = d0.osDois ? 0 : 1;
     final outro = d0.osDois ? d1 : d0;
@@ -248,6 +249,6 @@ List<int> repartir(
   final a0 = d0.joga(Alvo.baixo) ? Alvo.baixo : Alvo.alto;
   final a1 = d1.joga(Alvo.baixo) ? Alvo.baixo : Alvo.alto;
   // lados diferentes: ninguém se enfrenta, cada um leva metade
-  if (a0 != a1) return [pote ~/ 2, pote - pote ~/ 2];
+  if (a0 != a1) return [pote ~/ 2, pote ~/ 2];
   return tudo(venceu(a0));
 }

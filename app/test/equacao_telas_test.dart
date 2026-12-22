@@ -14,6 +14,7 @@ import 'package:xadrez_mate/screens/equacao_mao_screen.dart';
 import 'package:xadrez_mate/screens/equacao_regras_screen.dart';
 import 'package:xadrez_mate/screens/home_screen.dart';
 import 'package:xadrez_mate/theme/app_theme.dart';
+import 'package:xadrez_mate/widgets/equacao_cartas.dart';
 
 final _chave = GlobalKey();
 
@@ -121,7 +122,8 @@ void main() {
     expect(find.text('Cartas especiais'), findsOneWidget);
   });
 
-  testWidgets('acabar o tempo sem conta perde a mão, também no Fácil', (t) async {
+  testWidgets('acabar o tempo não perde a mão: termina a conta na revelação',
+      (t) async {
     final p = Partida(random: Random(5), rivalForte: false)..novaRodada();
     while (p.vez == rival && !p.vezesPendente && p.fase == Fase.aposta1) {
       p.pagar();
@@ -133,11 +135,81 @@ void main() {
     if (p.vezesPendente) p.escolherDescarte(p.maos[0].descartesDeVezes.first);
     await montar(t, EquacaoJogoScreen(partida: p));
     expect(find.text('⏱ 90 s'), findsOneWidget);
+    // começa a conta e deixa pela metade
+    final n0 = p.maos[jogador].numeros[0];
+    await t.ensureVisible(find.byKey(const ValueKey('num0')));
+    await t.tap(find.byKey(const ValueKey('num0')));
     for (var i = 0; i < segundosDaConta; i++) {
       await t.pump(const Duration(seconds: 1));
     }
+    expect(p.fase, Fase.aposta2);
+    expect(p.minhasContas!.baixo ?? p.minhasContas!.alto, isNull);
+    await t.pumpAndSettle();
+    expect(find.text('Sem conta ainda: termine na revelação.'), findsOneWidget);
+    await foto(t, 'tempo_aposta');
+    while (p.fase == Fase.aposta2) {
+      if (p.vez == jogador) {
+        await t.tap(
+            find.text(p.paraPagar > 0 ? 'Pagar ${p.paraPagar}' : 'Passar'));
+      }
+      await t.pump(const Duration(seconds: 1));
+      await t.pumpAndSettle();
+    }
+    await foto(t, 'tempo_escolha');
+    // a mesa inteira cabe sem rolar também na escolha do lado
+    expect(
+        t
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position
+            .maxScrollExtent,
+        0);
+    await t.tap(find.text('Os dois'));
+    await t.pumpAndSettle();
+    expect(p.fase, Fase.completar);
+    // o lado está travado e a carta já tocada continua lá
+    expect(find.text('Alto (20)'), findsNothing);
+    final m = t.state<MontadorContaState>(find.byType(MontadorConta));
+    expect(m.montagem.termos.single.numero.forca, n0.forca);
+    FilledButton mostrar() => t.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Mostrar a conta'));
+    expect(mostrar().onPressed, isNull);
+    await foto(t, 'tempo_completar');
+    // o relógio não corre mais
+    await t.pump(const Duration(seconds: 200));
+    expect(p.fase, Fase.completar);
+    for (final alvo in [1, 20]) {
+      expect(find.textContaining('Termine a conta do $alvo '), findsOneWidget);
+      await t.ensureVisible(find.byIcon(Icons.lightbulb_outline));
+      await t.tap(find.byIcon(Icons.lightbulb_outline));
+      await t.pumpAndSettle();
+      await t.ensureVisible(find.text('Mostrar a conta'));
+      await t.tap(find.text('Mostrar a conta'));
+      await t.pumpAndSettle();
+    }
     expect(p.fase, Fase.fim);
-    expect(p.fichas[jogador], 19);
+    expect(p.minhaDeclaracao!.osDois, isTrue);
+    expect(p.fichas[0] + p.fichas[1], 40);
+  });
+
+  testWidgets('sem montar a conta, dá para entregar a mão', (t) async {
+    final p = Partida(random: Random(5), rivalForte: false)..novaRodada();
+    while (p.fase != Fase.escolha) {
+      if (p.vezesPendente) {
+        p.escolherDescarte(p.maos[jogador].descartesDeVezes.first);
+      } else if (p.fase == Fase.contas) {
+        p.guardarContas(const Declaracao());
+      } else {
+        p.pagar();
+      }
+    }
+    await montar(t, EquacaoJogoScreen(partida: p));
+    await t.tap(find.text('Alto (20)'));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Entregar a mão · perde 1 ficha'));
+    await t.tap(find.text('Entregar a mão · perde 1 ficha'));
+    await t.pumpAndSettle();
+    expect(p.fase, Fase.fim);
+    expect(p.fichas, [19, 21]);
   });
 
   testWidgets('trocar de aba leva as cartas já montadas', (t) async {

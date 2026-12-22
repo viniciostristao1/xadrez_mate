@@ -43,5 +43,4 @@ Detalhes em [`docs/equation-hl.md`](docs/equation-hl.md), seção 7.
 1. **Rascunho, 2ª versão:** √√ (duas raízes no mesmo número) — pedido do dono.
 2. **Partida salva** — hoje sair da mesa perde as fichas.
 3. **Dois jogadores** no mesmo celular e **i18n** (só pt-BR).
-4. **Fim do tempo como na série:** não perder a mão por falta de conta (aguarda o OK do dono).
-5. Renomear `equacao_mao_screen.dart` para `equacao_tutorial_screen.dart`.
+4. Renomear `equacao_mao_screen.dart` para `equacao_tutorial_screen.dart`.

@@ -67,6 +67,7 @@ void main() {
           p.guardarContas(Declaracao(
               baixo: melhorConta(p.maos[jogador], Alvo.baixo)));
         } else if (p.fase == Fase.escolha) {
+          p.escolherLado({Alvo.baixo});
           p.revelar(p.minhasContas!);
         } else if (p.vez == rival) {
           p.jogarRival();
@@ -94,7 +95,7 @@ void main() {
     }
   });
 
-  test('a aposta final vem depois das contas; sem conta perde a mão', () {
+  test('a aposta final vem depois das contas; sem conta a mão continua', () {
     final p = Partida(random: Random(5), rivalForte: false)..novaRodada();
     if (p.vezesPendente) p.escolherDescarte(p.maos[0].descartesDeVezes.first);
     while (p.fase == Fase.aposta1) {
@@ -103,8 +104,25 @@ void main() {
     if (p.vezesPendente) p.escolherDescarte(p.maos[0].descartesDeVezes.first);
     expect(p.fase, Fase.contas);
     p.guardarContas(const Declaracao());
+    expect(p.fase, Fase.aposta2);
+    while (p.fase == Fase.aposta2) {
+      p.pagar();
+    }
+    // lado travado; a conta é completada na revelação
+    p.escolherLado({Alvo.baixo});
+    expect(p.fase, Fase.completar);
+    p.revelar(Declaracao(baixo: melhorConta(p.maos[jogador], Alvo.baixo)));
     expect(p.fase, Fase.fim);
-    expect(p.fichas, [19, 21]);
+    expect(p.fichas[0] + p.fichas[1], 40);
+  });
+
+  test('pote ímpar dividido: a ficha que sobra é descartada', () {
+    final m = Mao(numeros: [n(10), n(9), n(1), n(8)]);
+    final o = Mao(numeros: [n(5), n(5), n(2), n(3)]);
+    expect(
+        repartir(7, Declaracao(baixo: melhorConta(m, Alvo.baixo)), m,
+            Declaracao(alto: melhorConta(o, Alvo.alto)), o),
+        [3, 3]);
   });
 
   test('depois da 1ª mão, quem começa alterna', () {
