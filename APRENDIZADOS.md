@@ -1,5 +1,12 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-22 — v0.48.0 Tutorial "Holofote na mesa"
+
+- Opção A da galeria, escolhida pelo dono, com uma frase por passo (`docs/img/equation-hl/tutorial.png`). Cada `PassoMao` diz a `Cena`, o `Foco` (o que fica aceso) e as cartas `novas…` (moldura dourada). As contas exibidas saem do motor (`melhorConta`); os textos com número são conferidos por teste.
+- **A cena vai num `FittedBox` com largura fixa:** nunca rola nem estoura, só encolhe. Com a letra do aparelho em 1,5× as caixas de altura fixa estouravam; a mesa é desenho, então usa `MediaQuery.withNoTextScaling`, e o balão respeita a letra grande. Há teste em 320×568 com 1,5×.
+- `MontadorConta.naMesa` = versão compacta sobre o feltro; a da partida não mudou. As peças de cartas são as mesmas nas duas.
+- `TextPainter` não herda a fonte do tema: passar `DefaultTextStyle.of(context).style.fontFamily`.
+
 ## 2026-12-22 — v0.47.1 Tutorial: passo "Casos especiais"
 
 - `PassoMao.mesa: false` = passo só de texto, sem a mesa (vazia, ela não ensinava nada e ficava cortada embaixo).

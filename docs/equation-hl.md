@@ -1,6 +1,6 @@
 # Equation HL — guia do jogo (para quem mexer nele)
 
-Terceiro logo da home (Xadrez · Go · **Equation HL**). Jogo de contas inspirado no *Equation Hi-Lo* de **O Jogo do Diabo** (*The Devil's Plan*, Netflix). O dono quer o app **o mais parecido possível com a série**. Este arquivo reúne o que antes estava espalhado em `APRENDIZADOS.md`, `AGENTS.md` §7 e nas conversas. Conferido com o código em 2026-12-22 (v0.47.1).
+Terceiro logo da home (Xadrez · Go · **Equation HL**). Jogo de contas inspirado no *Equation Hi-Lo* de **O Jogo do Diabo** (*The Devil's Plan*, Netflix). O dono quer o app **o mais parecido possível com a série**. Este arquivo reúne o que antes estava espalhado em `APRENDIZADOS.md`, `AGENTS.md` §7 e nas conversas. Conferido com o código em 2026-12-22 (v0.48.0).
 
 ## 1. Regra de ouro: o regulamento é um só
 
@@ -23,11 +23,11 @@ Caminhos a partir de `app/lib/` (os de `test/`, a partir de `app/`).
 | `engine/equacao_partida.dart` | `Partida`: fichas, apostas, fases, rival (Fácil/Difícil), `saldoDaRodada`, `historico`, `vencedorDoLado` |
 | `engine/equacao_rascunho.dart` | texto do **Rascunho**: divisão casa por casa e raiz (chute e média). Só gera linhas |
 | `screens/equacao_jogo_screen.dart` | a partida (mesa, apostas, montador, veredito) |
-| `screens/equacao_mao_screen.dart` | **Tutorial** (16 passos). O nome do arquivo é o antigo "mão completa"; o título na tela é "Tutorial" |
+| `screens/equacao_mao_screen.dart` | **Tutorial** (23 passos, um `PassoMao` cada: `Cena`, `Foco` e cartas novas). O nome do arquivo é o antigo "mão completa"; o título na tela é "Tutorial" |
 | `screens/equacao_aprender_screen.dart` | 9 lições curtas ("Aprender o Equation HL") |
 | `screens/equacao_regras_screen.dart` | mostra o `.md` do regulamento |
-| `widgets/equacao_cartas.dart` | `CartaEq` (baralho clássico), `CartasNaMesa`, `MontadorConta` |
-| `widgets/equacao_mesa.dart` | feltro, placas dos jogadores, fichas e pote |
+| `widgets/equacao_cartas.dart` | `CartaEq` (baralho clássico), `CartasNaMesa`, `ContaEmCartas`, `MontadorConta` (`naMesa` = versão compacta do Tutorial) |
+| `widgets/equacao_mesa.dart` | feltro, placas dos jogadores, fichas, pote, `Brilho`, `Selo` e `ReguaAlvo` |
 | `widgets/equacao_rascunho.dart` | a folha pautada do Rascunho (`abrirRascunho`) |
 | `test/equacao_test.dart`, `test/equacao_telas_test.dart` | motor, rascunho, telas e tutorial |
 
@@ -64,11 +64,12 @@ Entrada de 1 ficha → carta fechada → duas cartas abertas → 1ª rodada de a
 - **Veredito** de cada rodada em banner grande: "Você ganhou…", "O rival ganhou…" ou "Cada um ganhou o seu lado" (nunca "empatada" quando os lados são diferentes). ✓ no lado vencido e histórico de fichas por rodada.
 - Trocar entre **Conta do 1** e **Conta do 20** leva as cartas já montadas (se a outra aba estiver vazia).
 - **Rascunho** (v0.46.0): botão de folha ao lado da lâmpada; só divisão e raiz; o **relógio pausa** enquanto está aberto; letra do app (não manuscrita).
-- Mockups aprovados e as alternativas descartadas: `docs/img/equation-hl/` (`botoes.png`, `cartas.png`, `rascunho.png`).
+- **Tutorial "Holofote na mesa"** (v0.48.0, opção A): mesa em cima, o que mudou brilha e o resto escurece, balão branco com **uma frase curta**, barra com as 6 etapas. O aluno só monta a conta do 1; a variação "com toque" (apostar e escolher o lado tocando) foi oferecida e não escolhida.
+- Mockups aprovados e as alternativas descartadas: `docs/img/equation-hl/` (`botoes.png`, `cartas.png`, `rascunho.png`, `tutorial.png`).
 
 ## 6. Gotchas
 
-- **Prévia das telas em PNG:** `flutter test test/equacao_telas_test.dart --dart-define=PREVIA=<pasta> --dart-define=FONTES=/root/flutter/bin/cache/artifacts/material_fonts`. No PNG, os blocos pretos em botões cheios e a fonte monoespaçada do Rascunho saem quadrados: é a fonte de teste, não o celular.
+- **Prévia das telas em PNG:** `flutter test test/equacao_telas_test.dart --dart-define=PREVIA=<pasta> --dart-define=FONTES=/root/flutter/bin/cache/artifacts/material_fonts`. No PNG, a fonte monoespaçada do Rascunho sai em quadrados: é a fonte de teste, não o celular.
 - Em 360 px, três logos na home só cabem com espaço de 18.
 - Sem `const` com `AppColors.x`.
 - `MontadorConta` das duas abas usa `GlobalKey` renovadas por rodada (a `ValueKey` zerava o montador).

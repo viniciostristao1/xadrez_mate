@@ -1,5 +1,8 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.48.0 (2026-12-22)
+- ✨ **Equation HL: Tutorial novo.** A mesa fica em cima e o que acabou de mudar **brilha**, enquanto o resto escurece; um balão explica em **uma frase curta**. Barra com as 6 etapas da mão, conta montada direto na mesa com uma **régua** que mostra a distância até o 1, e passos novos (ordem da conta, desistir, "Os dois", mesmo lado). Nada mais rola na tela.
+
 ## v0.47.1 (2026-12-22)
 - 📖 **Equation HL:** o Tutorial ganhou o passo **Casos especiais** (pote ímpar, empate na distância e entregar a mão) e explica que as cartas do sorteio ficam fora só da 1ª mão.
 
