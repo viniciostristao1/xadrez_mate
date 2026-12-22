@@ -1,5 +1,11 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-22 — v0.47.1 Tutorial: passo "Casos especiais"
+
+- `PassoMao.mesa: false` = passo só de texto, sem a mesa (vazia, ela não ensinava nada e ficava cortada embaixo).
+- **Teste de "cabe sem rolar" com muito texto depende da fonte:** a de teste é bem mais larga que a Roboto; passou com `FONTES` e reprovou na suíte. Conferir o ajuste pela prévia com a fonte real; no teste, afirmar algo que não dependa da fonte.
+- Suíte em segundo plano: `comando; tail` devolve o código do `tail`. Guardar `r=$?` e terminar com `exit $r`, e só publicar se o log tiver "All tests passed".
+
 ## 2026-12-22 — v0.47.0 Equation HL conferido com os episódios 10 e 11
 
 - **Causa:** a regra "sem conta no fim do tempo, perde a mão" veio de um site de fãs (devilstable.app) e entrou no regulamento como regra da série. A legenda dos episódios mostra o contrário. **Fonte para regra da série = a legenda do episódio;** site de fãs e resumo do ChatGPT são pista.

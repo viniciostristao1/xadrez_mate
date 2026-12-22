@@ -1,5 +1,8 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.47.1 (2026-12-22)
+- 📖 **Equation HL:** o Tutorial ganhou o passo **Casos especiais** (pote ímpar, empate na distância e entregar a mão) e explica que as cartas do sorteio ficam fora só da 1ª mão.
+
 ## v0.47.0 (2026-12-22)
 - 🎲 **Equation HL**, conferido com os episódios 10 e 11 da série: acabar o tempo **não faz mais perder a mão** (você aposta, escolhe o lado e termina a conta na revelação); o lado escolhido fica travado; regras, lições e Tutorial corrigidos.
 - 📖 Cartão **Aberturas** com legenda nova.

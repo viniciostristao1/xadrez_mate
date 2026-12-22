@@ -1,6 +1,6 @@
 # Equation HL — guia do jogo (para quem mexer nele)
 
-Terceiro logo da home (Xadrez · Go · **Equation HL**). Jogo de contas inspirado no *Equation Hi-Lo* de **O Jogo do Diabo** (*The Devil's Plan*, Netflix). O dono quer o app **o mais parecido possível com a série**. Este arquivo reúne o que antes estava espalhado em `APRENDIZADOS.md`, `AGENTS.md` §7 e nas conversas. Conferido com o código em 2026-12-22 (v0.47.0).
+Terceiro logo da home (Xadrez · Go · **Equation HL**). Jogo de contas inspirado no *Equation Hi-Lo* de **O Jogo do Diabo** (*The Devil's Plan*, Netflix). O dono quer o app **o mais parecido possível com a série**. Este arquivo reúne o que antes estava espalhado em `APRENDIZADOS.md`, `AGENTS.md` §7 e nas conversas. Conferido com o código em 2026-12-22 (v0.47.1).
 
 ## 1. Regra de ouro: o regulamento é um só
 
@@ -23,7 +23,7 @@ Caminhos a partir de `app/lib/` (os de `test/`, a partir de `app/`).
 | `engine/equacao_partida.dart` | `Partida`: fichas, apostas, fases, rival (Fácil/Difícil), `saldoDaRodada`, `historico`, `vencedorDoLado` |
 | `engine/equacao_rascunho.dart` | texto do **Rascunho**: divisão casa por casa e raiz (chute e média). Só gera linhas |
 | `screens/equacao_jogo_screen.dart` | a partida (mesa, apostas, montador, veredito) |
-| `screens/equacao_mao_screen.dart` | **Tutorial** (15 passos). O nome do arquivo é o antigo "mão completa"; o título na tela é "Tutorial" |
+| `screens/equacao_mao_screen.dart` | **Tutorial** (16 passos). O nome do arquivo é o antigo "mão completa"; o título na tela é "Tutorial" |
 | `screens/equacao_aprender_screen.dart` | 9 lições curtas ("Aprender o Equation HL") |
 | `screens/equacao_regras_screen.dart` | mostra o `.md` do regulamento |
 | `widgets/equacao_cartas.dart` | `CartaEq` (baralho clássico), `CartasNaMesa`, `MontadorConta` |

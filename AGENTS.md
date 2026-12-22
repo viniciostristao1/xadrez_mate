@@ -136,7 +136,7 @@ Não se aplica (sem backend, sem contrato com outra IA/serviço). O app é offli
 
 ## 7. Estado atual (conferido em 2026-12-22)
 
-- **Versão:** `0.47.0+68` no `pubspec.yaml` = release *Latest* `v0.47.0` (2026-12-22), feita do último commit de `app/` (`4254b80`, CI verde).
+- **Versão:** `0.47.1+69` no `pubspec.yaml` = release *Latest* `v0.47.1` (2026-12-22), feita do último commit de `app/` (`618fc80`, CI verde).
   Histórico de versões: [`ATUALIZACOES.md`](ATUALIZACOES.md).
 - **Verificação:** `flutter analyze lib/` limpo e **1618 testes** verdes em 2026-12-22.
 - **Commits locais pendentes:** nenhum.
