@@ -68,7 +68,6 @@ typedef TrilhaSalva = ({AjustesTrilha ajustes, PartidaTrilha partida});
 class TrilhaPartidaService {
   static const _kSalva = 'trilha_partida_salva';
   static const _kAjustes = 'trilha_ajustes';
-  static const _kPerigo = 'trilha_avisa_perigo';
   static const _kLicoes = 'trilha_licoes_concluidas';
   static const _kConhece = 'trilha_conhece';
 
@@ -120,13 +119,6 @@ class TrilhaPartidaService {
 
   static Future<void> salvarAjustes(AjustesTrilha a) =>
       _gravar((p) => p.setString(_kAjustes, jsonEncode(a.toJson())));
-
-  /// Marcar no tabuleiro onde o rival fecharia uma trilha (ligado de fábrica).
-  static Future<bool> avisaPerigo() =>
-      _ler((p) => p.getBool(_kPerigo) ?? true, true);
-
-  static Future<void> salvarAvisaPerigo(bool v) =>
-      _gravar((p) => p.setBool(_kPerigo, v));
 
   static Future<Set<String>> licoesFeitas() =>
       _ler((p) => (p.getStringList(_kLicoes) ?? const []).toSet(), {});

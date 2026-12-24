@@ -3,7 +3,7 @@
 Treinador de xadrez para Android (marca **VinyApps**): problemas de **mate em 1, 2 ou 3 lances**, **Tática**, **Defesa**, **Aberturas** e **Jogar**
 (contra a IA ou em **dois jogadores** no mesmo celular), com tabuleiro que marca as casas legais, aviso imediato de lance errado e rating estilo Elo.
 
-**Versão atual:** `v0.49.0` — jogo novo: Trilha, com as regras da final de O Jogo do Diabo; pedras de um tamanho só e três temas. O histórico completo está em [`ATUALIZACOES.md`](ATUALIZACOES.md).
+**Versão atual:** `v0.50.0` — o tabuleiro da Trilha agora é da mesma madeira do Go, e o aviso de perigo em vermelho saiu. O histórico completo está em [`ATUALIZACOES.md`](ATUALIZACOES.md).
 
 - **Jogar xadrez:** rival em 5 níveis (do Monkey ao Mestre) ou dois jogadores, com nota de precisão por lance, dica, refazer lance e partida salva.
 - **Go (jogo chinês):** tutorial animado com 14 lições, partida (2 jogadores ou contra o rival em 3 níveis), placar sempre visível e partida salva.

@@ -229,14 +229,14 @@ class _PintorGo extends CustomPainter {
 
     // grade
     final linha = Paint()
-      ..color = const Color(0xCC2A1A08)
+      ..color = AppColors.goTinta.withValues(alpha: 0.8)
       ..strokeWidth = math.max(1.0, lado / 420)
       ..strokeCap = StrokeCap.square;
     for (var i = 0; i < n; i++) {
       canvas.drawLine(geo.ponto(0, i), geo.ponto(n - 1, i), linha);
       canvas.drawLine(geo.ponto(i, 0), geo.ponto(i, n - 1), linha);
     }
-    final estrela = Paint()..color = const Color(0xFF2A1A08);
+    final estrela = Paint()..color = AppColors.goTinta;
     for (final e in _estrelas(n)) {
       canvas.drawCircle(geo.ponto(e.x, e.y), geo.casa * 0.11, estrela);
     }

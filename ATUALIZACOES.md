@@ -1,5 +1,9 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.50.0 (2026-12-24)
+- 🪵 **Trilha na madeira do Go:** o tabuleiro passou do azul-esverdeado para o mesmo amarelo do Go, com as linhas escuras. Os anéis dourados ganharam contorno, para aparecer bem em peça preta e em peça branca. O logo da Trilha na tela inicial acompanhou.
+- 🔕 **Trilha sem o aviso em vermelho:** o jogo não mostra mais sozinho onde o rival está para fechar, e o escudo do alto saiu. Quer ajuda? O botão **Dica** continua mostrando a jogada e o motivo.
+
 ## v0.49.0 (2026-12-24)
 - 🎯 **Jogo novo: Trilha**, o quarto logo da tela inicial, com as **regras da final de O Jogo do Diabo**: nove peças para cada um, três em linha tiram uma peça do rival, com três peças você "voa", melhor de três rodadas e 90 segundos por jogada. Contra o rival (Iniciante, Intermediário, Avançado) ou em dois jogadores; dá para jogar sem relógio ou uma rodada só. A partida fica salva.
 - 📖 **Trilha, para aprender:** **Tutorial** em que você joga no tabuleiro desde o começo, **14 lições** com exercícios e as **Regras** (o que é da série e o que é adaptação do app).

@@ -25,7 +25,7 @@ enum _Tipo { erro, dica, tempo, evento }
 /// Uma partida de Trilha: contra o rival ou com alguém do lado.
 ///
 /// O aviso do alto diz sempre o que fazer agora; a linha de baixo dele explica
-/// o último toque, a dica, o perigo ou o que o rival fez.
+/// o último toque, a dica ou o que o rival fez.
 class TrilhaJogoScreen extends StatefulWidget {
   final AjustesTrilha ajustes;
 
@@ -75,8 +75,6 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
   AnimaTrilha? _anima;
   int _numero = 0;
 
-  bool _avisaPerigo = true;
-
   PosicaoTrilha get _pos => _partida.pos;
   bool get _vezDoRival =>
       _a.contraRival && _partida.fim == null && _pos.vez != _a.cor;
@@ -95,9 +93,6 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
     if (_a.relogio) {
       _relogio = Timer.periodic(const Duration(seconds: 1), (_) => _tique());
     }
-    TrilhaPartidaService.avisaPerigo().then((v) {
-      if (mounted) setState(() => _avisaPerigo = v);
-    });
     _agendarRival();
   }
 
@@ -410,19 +405,6 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
     _agendarRival();
   }
 
-  void _trocarPerigo() {
-    setState(() {
-      _avisaPerigo = !_avisaPerigo;
-      _aviso = (
-        tipo: _Tipo.evento,
-        texto: _avisaPerigo
-            ? 'Aviso de perigo ligado: ponto vermelho.'
-            : 'Aviso de perigo desligado.',
-      );
-    });
-    TrilhaPartidaService.salvarAvisaPerigo(_avisaPerigo);
-  }
-
   // ---- textos ----
 
   String _nome(CorTrilha c) => _a.contraRival
@@ -505,10 +487,6 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
     );
   }
 
-  int get _perigo => _avisaPerigo && _minhaVez && _fechou == null && !_pausado
-      ? _pos.ameacas(_pos.vez.oposta)
-      : 0;
-
   /// A segunda linha: a explicação mais urgente.
   (IconData, Color, String) _porque() {
     final f = _partida.fim, a = _aviso;
@@ -522,19 +500,6 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
       return a.tipo == _Tipo.dica
           ? (Icons.lightbulb, AppColors.accent, a.texto)
           : (Icons.timer_off_outlined, AppColors.danger, a.texto);
-    }
-    if (_perigo != 0) {
-      final quem = _a.contraRival
-          ? 'o rival fecha'
-          : 'as ${_nome(_pos.vez.oposta).toLowerCase()} fecham';
-      final onde = contarBits(_perigo) == 1
-          ? 'no ponto vermelho'
-          : 'num ponto vermelho';
-      return (
-        Icons.warning_amber_rounded,
-        AppColors.danger,
-        'Cuidado: $quem $onde.',
-      );
     }
     if (a != null) return (Icons.info_outline, AppColors.dim, a.texto);
     return (Icons.info_outline, AppColors.dim, _ajuda());
@@ -590,14 +555,6 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
           ),
         ),
         actions: [
-          IconButton(
-            icon: Icon(_avisaPerigo ? Icons.shield : Icons.shield_outlined),
-            tooltip: _avisaPerigo
-                ? 'Desligar o aviso de perigo'
-                : 'Avisar quando houver perigo',
-            visualDensity: VisualDensity.compact,
-            onPressed: _trocarPerigo,
-          ),
           IconButton(
             icon: const Icon(Icons.home_outlined),
             tooltip: 'Início',
@@ -662,7 +619,6 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
       destinos: _escolhida == null ? 0 : _pos.destinos(_escolhida!),
       moviveis: livre && _escolhida == null && d == null ? _pos.moviveis : 0,
       tiraveis: _fechou == null ? 0 : _pos.tiraveis(_pos.vez.oposta),
-      perigo: _perigo,
       dica: d == null
           ? 0
           : _fechou != null

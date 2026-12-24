@@ -37,7 +37,7 @@ class GeoTrilha {
   }
 }
 
-/// O tabuleiro da Trilha, com as cores do da série. Conjuntos de pontos são
+/// O tabuleiro da Trilha, na madeira do Go. Conjuntos de pontos são
 /// bits, como no motor. As animações correm uma vez só (sem repetição infinita,
 /// para o `pumpAndSettle` dos testes concluir).
 class TrilhaTabuleiro extends StatefulWidget {
@@ -59,9 +59,6 @@ class TrilhaTabuleiro extends StatefulWidget {
   /// Peças que podem sair (anel vermelho). As outras da mesma cor ganham um
   /// cadeado.
   final int tiraveis;
-
-  /// Pontos onde o rival fecharia uma trilha.
-  final int perigo;
 
   /// Anéis dourados: de onde sai, aonde vai, ou qual tirar. Mudar [pedidos]
   /// faz os anéis pulsarem.
@@ -92,7 +89,6 @@ class TrilhaTabuleiro extends StatefulWidget {
     this.destinos = 0,
     this.moviveis = 0,
     this.tiraveis = 0,
-    this.perigo = 0,
     this.dica = 0,
     this.pedidos = 0,
     this.proibido,
@@ -209,6 +205,8 @@ class _Pintor extends CustomPainter {
   double get s => geo.passo;
   double get raio => raioPedra(geo.lado);
 
+  static const _madeira = AppColors.goMadeira;
+  static const _tinta = AppColors.goTinta;
   static const _ouro = AppColors.trilhaOuro;
   static const _perigo = AppColors.trilhaPerigo;
 
@@ -217,6 +215,12 @@ class _Pintor extends CustomPainter {
     ..style = PaintingStyle.stroke
     ..strokeCap = StrokeCap.round
     ..strokeWidth = largura;
+
+  /// Dourado sobre a madeira some: todo traço dourado leva um contorno escuro.
+  void _dourado(double largura, double opacidade, void Function(Paint) risca) {
+    risca(_traco(_tinta.withValues(alpha: opacidade), largura + s * .07));
+    risca(_traco(_ouro.withValues(alpha: opacidade), largura));
+  }
 
   /// Quanto a peça que andou já andou, e quanto a que sai já saiu.
   (double, double) get _tempo {
@@ -238,50 +242,32 @@ class _Pintor extends CustomPainter {
     for (final l in linhasTrilha) {
       if (bitsDe(l) & ~fechada != 0) continue;
       final a = geo.ponto(l.first), b = geo.ponto(l.last);
-      canvas
-        ..drawLine(
-          a,
-          b,
-          _traco(_ouro.withValues(alpha: .55), s * .26)
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * .1),
-        )
-        ..drawLine(a, b, _traco(_ouro, s * .13));
+      _dourado(s * .13, 1, (t) => canvas.drawLine(a, b, t));
     }
 
-    final ponto = Paint()..color = AppColors.trilhaLinha;
+    // pequeno como no Go: maior, passaria por peça preta
+    final ponto = Paint()..color = _tinta;
     for (final p in pontosDe(w.pos.vazios)) {
-      canvas.drawCircle(geo.ponto(p), raio * .55, ponto);
+      canvas.drawCircle(geo.ponto(p), raio * .36, ponto);
     }
 
     // de onde saiu a última peça
     if (u?.de != null && w.pos.corEm(u!.para) != null) {
+      final sai = geo.ponto(u.de!), chega = geo.ponto(u.para);
+      final borda = Offset.fromDirection((chega - sai).direction, raio * .9);
       canvas
         ..drawLine(
-          geo.ponto(u.de!),
-          geo.ponto(u.para),
-          _traco(const Color(0x55000000), s * .1),
+          sai + borda,
+          chega,
+          _traco(const Color(0xB3FFFFFF), s * .1)..strokeCap = StrokeCap.butt,
         )
-        ..drawCircle(
-          geo.ponto(u.de!),
-          raio * .9,
-          _traco(const Color(0x77000000), s * .045),
-        );
-    }
-
-    for (final p in pontosDe(w.perigo)) {
-      canvas
-        ..drawCircle(
-          geo.ponto(p),
-          raio * .95,
-          Paint()..color = _perigo.withValues(alpha: .5),
-        )
-        ..drawCircle(geo.ponto(p), raio * .95, _traco(_perigo, s * .055));
+        ..drawCircle(sai, raio * .9, _traco(const Color(0xCCFFFFFF), s * .05));
     }
 
     for (final p in pontosDe(w.destinos)) {
       canvas
         ..drawCircle(geo.ponto(p), raio * .8, Paint()..color = _ouro)
-        ..drawCircle(geo.ponto(p), raio * .8, _traco(Colors.white, s * .04));
+        ..drawCircle(geo.ponto(p), raio * .8, _traco(_tinta, s * .05));
     }
 
     _pecas(canvas, andou, saiu);
@@ -301,21 +287,17 @@ class _Pintor extends CustomPainter {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              AppColors.trilhaMadeira,
-              Color.lerp(AppColors.trilhaMadeira, Colors.black, .32)!,
+              Color.lerp(_madeira, _tinta, .38)!,
+              Color.lerp(_madeira, _tinta, .55)!,
             ],
           ).createShader(fora),
       )
       ..drawRRect(
         RRect.fromRectAndRadius(dentro, Radius.circular(s * .16)),
-        Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [AppColors.trilhaClaro, AppColors.trilhaEscuro],
-          ).createShader(dentro),
+        Paint()..color = _madeira,
       );
-    final linha = _traco(AppColors.trilhaLinha, s * .085);
+    // a tinta do Go a 80%, já misturada: transparente, escureceria nos cantos
+    final linha = _traco(Color.lerp(_madeira, _tinta, .8)!, s * .05);
     for (final l in linhasTrilha) {
       canvas.drawLine(geo.ponto(l.first), geo.ponto(l.last), linha);
     }
@@ -335,7 +317,7 @@ class _Pintor extends CustomPainter {
         } else if (p == w.escolhida) {
           _anel(canvas, p, _ouro, .08);
         } else if (w.moviveis & 1 << p != 0) {
-          _anel(canvas, p, _ouro.withValues(alpha: .8), .04);
+          _anel(canvas, p, _ouro, .04);
         }
       }
     }
@@ -398,17 +380,17 @@ class _Pintor extends CustomPainter {
               : AppColors.trilhaPreta,
       );
       if (w.moviveis & 1 << u.para != 0) {
-        _anel(canvas, u.para, _ouro.withValues(alpha: .8), .045);
+        _anel(canvas, u.para, _ouro, .04);
       }
     }
   }
 
-  void _anel(Canvas canvas, int p, Color cor, double largura) =>
-      canvas.drawCircle(
-        geo.ponto(p),
-        raio + s * largura * .55,
-        _traco(cor, s * largura),
-      );
+  void _anel(Canvas canvas, int p, Color cor, double largura) {
+    void risca(Paint t) =>
+        canvas.drawCircle(geo.ponto(p), raio + s * largura * .55, t);
+    if (cor == _perigo) return risca(_traco(cor, s * largura));
+    _dourado(s * largura, 1, risca);
+  }
 
   void _peca(
     Canvas canvas,
@@ -496,13 +478,11 @@ class _Pintor extends CustomPainter {
     if (w.dica == 0) return;
     for (final p in pontosDe(w.dica)) {
       final c = geo.ponto(p);
-      canvas.drawCircle(c, raio + s * .08, _traco(_ouro, s * .1));
+      void anel(double folga, Paint t) =>
+          canvas.drawCircle(c, raio + s * folga, t);
+      _dourado(s * .1, 1, (t) => anel(.08, t));
       if (_onda > 0) {
-        canvas.drawCircle(
-          c,
-          raio + s * (.08 + .32 * _onda),
-          _traco(_ouro.withValues(alpha: 1 - _onda), s * .07),
-        );
+        _dourado(s * .07, 1 - _onda, (t) => anel(.08 + .32 * _onda, t));
       }
     }
   }
@@ -561,7 +541,7 @@ class _Pintor extends CustomPainter {
     canvas
       ..drawPath(
         Path.combine(PathOperation.difference, tudo, aceso),
-        Paint()..color = const Color(0x96061B1C),
+        Paint()..color = const Color(0xA6140B03),
       )
       ..drawPath(aceso, _traco(_ouro, s * .06));
     if (_onda > 0) {

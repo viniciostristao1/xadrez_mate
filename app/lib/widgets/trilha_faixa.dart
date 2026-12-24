@@ -186,7 +186,7 @@ class CentroTrilha extends StatelessWidget {
 
   const CentroTrilha(this.conteudo, {super.key, this.rotulo});
 
-  static const _cor = AppColors.trilhaOuro;
+  static const _cor = AppColors.goTinta;
 
   @override
   Widget build(BuildContext context) => MediaQuery.withNoTextScaling(
@@ -210,7 +210,7 @@ class CentroTrilha extends StatelessWidget {
             Text(
               rotulo!,
               style: const TextStyle(
-                color: Colors.white,
+                color: _cor,
                 fontSize: 11,
                 height: 1.3,
                 fontWeight: FontWeight.w800,

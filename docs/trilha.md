@@ -65,13 +65,16 @@ tempo (o app joga por você). Também é nosso: limite de 50 jogadas de cada um 
 
 ## 4. Decisões de tela
 
-- **Tabuleiro nas cores do da série** (azul-esverdeado, linhas claras, moldura de madeira), igual nos três temas; veio de uma foto que o dono mandou.
+- **Tabuleiro na madeira do Go** (`goMadeira` e `goTinta`), igual nos três temas. Nasceu no azul-esverdeado da série; o dono jogou e pediu "o mesmo tom
+  amarelo do Go" (24/12/2026). Dourado some no amarelo: todo traço dourado leva contorno escuro (`_dourado`). O ponto vazio é pequeno, senão passa por
+  peça preta. O logo é um retrato do tabuleiro: mudou a cor, rodar `tools/gen_trilha_logo.py`.
 - **Peça do tamanho da pedra do Go 13×13** (`widgets/pedra.dart`): padrão pedido pelo dono para todos os tabuleiros.
-- **O aviso do alto diz sempre o que fazer agora**; a segunda linha explica o mais urgente, nesta ordem: erro, dica, tempo esgotado, perigo, o que o rival
-  fez, ajuda. A altura é fixa, para o tabuleiro não pular.
+- **O aviso do alto diz sempre o que fazer agora**; a segunda linha explica o mais urgente, nesta ordem: erro, dica, tempo esgotado, o que o rival fez,
+  ajuda. A altura é fixa, para o tabuleiro não pular.
 - **Botão nunca some:** apagado, o toque explica o que falta. No fim da rodada o cartão do resultado entra no lugar da fileira (com Desfazer e Nova nele),
   senão sobrava pouco tabuleiro em tela pequena. Os botões têm o nome embaixo, e o nome também é tocável.
-- **Aviso de perigo** (escudo no alto): marca em vermelho onde o rival fecharia uma trilha. Ligado de fábrica; a escolha fica guardada.
+- **Ajuda só a pedido, pela Dica.** A v0.49.0 marcava sozinha, em vermelho, onde o rival fecharia uma trilha (um escudo no alto desligava). O dono não quis:
+  "Não quero essa dica em vermelho de onde colocar a peça" (24/12/2026). Não trazer de volta.
 - **Quem venceu a rodada escolhe quem começa.** Quando é o rival, ele escolhe começar, como fizeram os dois na final.
 - Ganhou a partida, o cartão oferece o nível de cima; perdeu, o de baixo.
 - Tutorial: holofote, balão branco e uma frase por passo, como o do Equation HL. O alvo já vem aceso. Nas lições o aluno procura, e a Dica acende.
@@ -94,4 +97,4 @@ empates em 20. O jogo perfeito empata, então isso é esperado. O Avançado gast
 
 - Só pt-BR.
 - Leitor de tela não enxerga os pontos do tabuleiro (o mesmo vale para o Go).
-- Nenhuma sessão jogou num aparelho de verdade: conferido por testes e por fotos das telas.
+- No aparelho de verdade, só o dono jogou (24/12/2026, v0.49.0, no Iniciante). As sessões conferem por testes e por fotos das telas.

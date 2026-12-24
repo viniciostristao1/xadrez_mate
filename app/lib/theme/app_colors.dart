@@ -228,15 +228,12 @@ abstract final class AppColors {
 
   // Go (fixas: a madeira e as pedras não seguem a paleta do xadrez)
   static const Color goMadeira = Color(0xFFD8A866);
+  static const Color goTinta = Color(0xFF2A1A08); // linhas e pontos na madeira
   static const Color goPedraPreta = Color(0xFF141414);
   static const Color goPedraBranca = Color(0xFFF4F1EA);
   static const Color goPontinho = Color(0x99FFFFFF); // jogadas permitidas
 
-  // Trilha (fixas: as cores do tabuleiro da série)
-  static const Color trilhaClaro = Color(0xFF16ABA4);
-  static const Color trilhaEscuro = Color(0xFF0B7C82);
-  static const Color trilhaLinha = Color(0xFFBDEFE9);
-  static const Color trilhaMadeira = Color(0xFFBFA481);
+  // Trilha (fixas; o tabuleiro usa a madeira e a tinta do Go)
   static const Color trilhaPreta = Color(0xFF2B2B2E);
   static const Color trilhaBranca = Color(0xFFFCF9F0);
   static const Color trilhaOuro = Color(0xFFFFD54F);

@@ -337,7 +337,7 @@ void main() {
       },
     );
 
-    testWidgets('aviso de perigo: ponto vermelho, e o escudo desliga', (
+    testWidgets('o perigo não é avisado sozinho; quem mostra é a Dica', (
       t,
     ) async {
       final p = PosicaoTrilha.montada(
@@ -347,18 +347,11 @@ void main() {
         maoBrancas: 7,
       );
       await montar(t, jogo(inicial: p));
-      expect(pontosDe(tabuleiro(t).perigo), [20]);
-      expect(
-        find.textContaining('o rival fecha no ponto vermelho'),
-        findsOneWidget,
-      );
-      await t.tap(find.byTooltip('Desligar o aviso de perigo'));
+      expect(find.textContaining('Cuidado'), findsNothing);
+      expect(tabuleiro(t).dica, 0);
+      await t.tap(find.text('Dica'));
       await t.pumpAndSettle();
-      expect(tabuleiro(t).perigo, 0);
-      expect(await TrilhaPartidaService.avisaPerigo(), isFalse);
-      // continua desligado na próxima partida
-      await montar(t, jogo(inicial: p));
-      expect(tabuleiro(t).perigo, 0);
+      expect(pontosDe(tabuleiro(t).dica), [20]);
     });
 
     testWidgets('fim da rodada: placar, motivo e quem venceu escolhe', (

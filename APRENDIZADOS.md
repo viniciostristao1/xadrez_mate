@@ -1,5 +1,13 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-24 — v0.50.0 Trilha na madeira do Go, sem aviso de perigo
+
+- **Ajuda que aparece sozinha entrega a jogada.** O ponto vermelho (onde o rival fecharia) foi pensado para o leigo e vinha ligado; na primeira partida o dono mandou tirar. Ajuda no jogo, só quando pedida.
+- **Trocar o fundo é trocar o contraste de tudo o que fica em cima.** No amarelo sumiam as linhas claras, o dourado (peça que anda, destino, dica, trilha fechada), o rastro preto da última jogada e a conta do impasse no meio do tabuleiro, que mora em outro arquivo (`CentroTrilha`) e nenhum teste acusa. Conferir numa bancada só: um tabuleiro por situação, com peça preta e branca, do lado da referência (aqui, o Go).
+- Ponto vazio escuro do tamanho do antigo (claro) parecia peça preta: de 0,55 para 0,36 do raio da peça.
+- Linha com transparência escurece onde duas se encontram; usar a cor já misturada (`Color.lerp`).
+- A receita do logo estava só numa pasta temporária. Arte gerada por código mora em `tools/` (`gen_trilha_logo.py`).
+
 ## 2026-12-24 — v0.49.0 Trilha, pedras de um tamanho só e três temas
 
 - **"Botão" do tabuleiro é a pedra.** Em 07/12 o dono reclamou dos "botões" grandes do 9×9 e das lições; a v0.29.1 encolheu o tabuleiro e a v0.29.2/3 encolheram os botões de baixo. Hoje ele mandou fotos das três telas: era a **pedra**. Palavra que pode ser duas coisas se confere na foto ou pela conta: nas fotos, os botões de baixo do 9×9 eram *menores* que os do 13×13, o contrário da queixa.
