@@ -91,6 +91,8 @@
 - Sem brilho/shimmer nos cartões de opção (v0.35.1).
 - Entrada em perguntas animadas, uma por vez; Jogar acima de Aprender, e sempre com o nome "Jogar" (o Go dizia "Jogar livre").
 - **Só três temas** (24/12/2026): Escuro Premium (o dele, padrão), Colheita e Noite. Quem usava outro cai no parecido (`AppPalette.byId`).
+- **Logos do Go, do Equation HL e da Trilha no mesmo padrão** (24/12/2026): fundo na madeira dos tabuleiros, pedra e peça do mesmo tamanho, carta azul-escura
+  com a raiz bege. Saem de `tools/gen_logos.py`.
 - Equation HL: lista própria em [`docs/equation-hl.md`](docs/equation-hl.md) §5. Trilha: [`docs/trilha.md`](docs/trilha.md) §4.
 
 ## 3. Verificação local (comandos exatos)

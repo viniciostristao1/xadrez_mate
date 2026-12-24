@@ -255,14 +255,12 @@ void main() {
         t,
         jogo(ajustes: const AjustesTrilha(contraRival: false, relogio: false)),
       );
-      for (final (botao, frase) in const [
-        ('Dica', 'A dica só existe contra o rival.'),
-        ('Pausar', 'Sem relógio não há o que pausar.'),
-      ]) {
-        await t.tap(find.text(botao));
-        await t.pumpAndSettle();
-        expect(find.textContaining(frase), findsOneWidget, reason: botao);
-      }
+      await t.tap(find.text('Dica'));
+      await t.pumpAndSettle();
+      expect(
+        find.textContaining('A dica só existe contra o rival.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('toque errado explica e não joga', (t) async {
@@ -593,23 +591,41 @@ void main() {
       await t.pumpAndSettle();
     });
 
-    testWidgets('em pausa e longe da tela o tempo não corre', (t) async {
+    testWidgets('liga e desliga no meio da partida, sem mexer nela', (t) async {
+      final ficha = find.byIcon(Icons.timer_outlined);
+      await montar(t, jogo(ajustes: const AjustesTrilha(relogio: false)));
+      await jogar(t, 4);
+      expect(partida(t).jogadas.length, 2);
+      expect(ficha, findsNothing);
+
+      await t.tap(find.text('Relógio'));
+      await t.pumpAndSettle();
+      expect(find.textContaining('Relógio ligado: 90'), findsOneWidget);
+      expect(restam(t), greaterThan(85));
+      await passar(t, 20);
+      expect(restam(t), lessThan(75));
+      expect(partida(t).jogadas.length, 2);
+      await foto(t, 'trilha_relogio');
+
+      await t.tap(find.text('Relógio'));
+      await t.pumpAndSettle();
+      expect(find.textContaining('Relógio desligado'), findsOneWidget);
+      expect(ficha, findsNothing);
+      await passar(t, 200);
+      expect(partida(t).jogadas.length, 2);
+
+      // ligou de novo: 90 segundos inteiros, e a escolha fica guardada
+      await t.tap(find.text('Relógio'));
+      await t.pumpAndSettle();
+      expect(restam(t), greaterThan(85));
+      expect((await TrilhaPartidaService.ajustes()).relogio, isTrue);
+      expect((await TrilhaPartidaService.carregar())!.ajustes.relogio, isTrue);
+    });
+
+    testWidgets('longe da tela o tempo não corre', (t) async {
       await montar(t, jogo());
       await passar(t, 5);
-      await t.tap(find.text('Pausar'));
-      await t.pumpAndSettle();
-      final parou = restam(t);
-      await passar(t, 200);
-      expect(restam(t), parou);
-      await tocar(t, 4);
-      expect(partida(t).jogadas, isEmpty);
-      expect(find.textContaining('Está em pausa'), findsOneWidget);
-      await t.tap(find.text('Continuar'));
-      await t.pumpAndSettle();
-      await passar(t, 3);
       final saiu = restam(t);
-      expect(saiu, lessThan(parou));
-
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       await passar(t, 200);
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);

@@ -1,5 +1,11 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-24 — v0.52.0 Relógio no meio da partida e logos no mesmo padrão
+
+- **Botão que passa a partida apagado está no lugar errado.** O Pausar só servia com relógio, e o dono joga sem. O Relógio (liga e desliga) faz o que ele fazia e o que faltava. Tom novo do botão redondo: `TomBotao.ligado`, para opção que está valendo.
+- O dono pediu "me diga primeiro antes de fazer": maquete por cima da foto da tela de verdade, mais os desenhos prontos, e um "Sim" bastou para tudo.
+- Brilho borrado com Pillow: camada transparente **preta** suja de cinza o que é claro. Em peça branca, escurecer a borda em vez de clarear o meio.
+
 ## 2026-12-24 — v0.51.0 Trilha: voar se explica na hora
 
 - **Regra que muda no meio do jogo precisa ser dita no momento em que muda.** O dono viu o rival voar e escreveu: "Essas jogadas na diagonal não entendo quando ocorrem nem porquê". A regra estava no Tutorial, nas lições e nas Regras; na hora, o aviso dizia "O rival moveu uma peça" e a recusa, "Ela só anda para um ponto vizinho".
@@ -13,7 +19,7 @@
 - **Trocar o fundo é trocar o contraste de tudo o que fica em cima.** No amarelo sumiam as linhas claras, o dourado (peça que anda, destino, dica, trilha fechada), o rastro preto da última jogada e a conta do impasse no meio do tabuleiro, que mora em outro arquivo (`CentroTrilha`) e nenhum teste acusa. Conferir numa bancada só: um tabuleiro por situação, com peça preta e branca, do lado da referência (aqui, o Go).
 - Ponto vazio escuro do tamanho do antigo (claro) parecia peça preta: de 0,55 para 0,36 do raio da peça.
 - Linha com transparência escurece onde duas se encontram; usar a cor já misturada (`Color.lerp`).
-- A receita do logo estava só numa pasta temporária. Arte gerada por código mora em `tools/` (`gen_trilha_logo.py`).
+- A receita do logo estava só numa pasta temporária. Arte gerada por código mora em `tools/` (hoje, `gen_logos.py`).
 
 ## 2026-12-24 — v0.49.0 Trilha, pedras de um tamanho só e três temas
 

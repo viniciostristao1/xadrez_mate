@@ -1,5 +1,9 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.52.0 (2026-12-24)
+- ⏱️ **Trilha, relógio quando você quiser:** o botão **Relógio** liga e desliga o tempo no meio da partida, sem mexer nela. Ligado, são 90 segundos por jogada, e ele fica aceso. O app lembra a escolha na próxima. O botão Pausar saiu: desligar o relógio já para o tempo.
+- 🎨 **Desenhos novos na tela inicial:** o **Go** agora é um tabuleiro na mesma madeira da Trilha, com pedras do mesmo tamanho; e o **Equation HL** tem a carta azul-escura com a raiz bege, no mesmo fundo amarelo.
+
 ## v0.51.0 (2026-12-24)
 - ✈️ **Trilha, voar explicado na hora:** quem fica com só 3 peças pode ir a qualquer ponto vazio. Quando o rival faz isso, o jogo agora diz por quê, e o caminho aparece como um **salto em arco pontilhado**, e não mais como uma linha na diagonal. Se você tentar voar antes da hora, ele responde quantas peças você tem; e, quando chegar a sua vez de voar, avisa.
 - ⏳ **Trilha, a contagem no meio do tabuleiro:** quando ela aparece, o aviso do alto explica o que está contando.

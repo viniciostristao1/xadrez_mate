@@ -77,7 +77,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   static const _logos = [
     ('Xadrez', 'assets/icon/app_icon.png'),
-    ('Go', 'assets/icon/go_logo.jpg'),
+    ('Go', 'assets/icon/go_logo.png'),
     ('Equation HL', 'assets/icon/equacao_logo.png'),
     ('Trilha', 'assets/icon/trilha_logo.png'),
   ];

@@ -67,7 +67,7 @@ tempo (o app joga por você). Também é nosso: limite de 50 jogadas de cada um 
 
 - **Tabuleiro na madeira do Go** (`goMadeira` e `goTinta`), igual nos três temas. Nasceu no azul-esverdeado da série; o dono jogou e pediu "o mesmo tom
   amarelo do Go" (24/12/2026). Dourado some no amarelo: todo traço dourado leva contorno escuro (`_dourado`). O ponto vazio é pequeno, senão passa por
-  peça preta. O logo é um retrato do tabuleiro: mudou a cor, rodar `tools/gen_trilha_logo.py`.
+  peça preta. O logo é um retrato do tabuleiro: mudou a cor, rodar `tools/gen_logos.py`.
 - **Peça do tamanho da pedra do Go 13×13** (`widgets/pedra.dart`): padrão pedido pelo dono para todos os tabuleiros.
 - **O aviso do alto diz sempre o que fazer agora**; a segunda linha explica o mais urgente, nesta ordem: erro, dica, tempo esgotado, o que o rival fez,
   ajuda. A altura é fixa, para o tabuleiro não pular.
@@ -77,6 +77,8 @@ tempo (o app joga por você). Também é nosso: limite de 50 jogadas de cada um 
   "Não quero essa dica em vermelho de onde colocar a peça" (24/12/2026). Não trazer de volta.
 - **Voar se explica na hora** (`_oQueORivalFez`, com o avião): na primeira vez da rodada, por que o rival pode; na recusa, quantas peças você tem; e, quando
   você cai para três, que agora voa. O rastro é um arco pontilhado: reto, parecia uma jogada na diagonal. O dono não entendia "quando ocorrem nem porquê".
+- **O relógio liga e desliga no meio da partida** (botão Relógio, no lugar do antigo Pausar; pedido do dono em 24/12/2026). Ligou, 90 segundos inteiros; a
+  escolha fica guardada para as próximas. Na entrada ainda se escolhe como começar.
 - **Quem venceu a rodada escolhe quem começa.** Quando é o rival, ele escolhe começar, como fizeram os dois na final.
 - Ganhou a partida, o cartão oferece o nível de cima; perdeu, o de baixo.
 - Tutorial: holofote, balão branco e uma frase por passo, como o do Equation HL. O alvo já vem aceso. Nas lições o aluno procura, e a Dica acende.

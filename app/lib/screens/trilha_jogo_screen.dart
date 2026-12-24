@@ -55,7 +55,6 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
 
   Timer? _espera, _relogio;
   final _restam = ValueNotifier(segundosPorJogada);
-  bool _pausado = false;
 
   /// Aplicativo em segundo plano ou uma janela aberta: o relógio espera.
   bool _longe = false, _janela = false;
@@ -93,9 +92,7 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    if (_a.relogio) {
-      _relogio = Timer.periodic(const Duration(seconds: 1), (_) => _tique());
-    }
+    _acertarRelogio();
     _agendarRival();
   }
 
@@ -116,7 +113,6 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
 
   void _tocar(int p) {
     if (_partida.fim != null) return;
-    if (_pausado) return _explicar('Está em pausa. Toque em ▶ para continuar.');
     if (_vezDoRival) return _explicar('Espere: agora é o rival.');
 
     if (_fechou != null) {
@@ -210,7 +206,7 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
 
   void _agendarRival() {
     _espera?.cancel();
-    if (!_vezDoRival || _pausado) return;
+    if (!_vezDoRival) return;
     // espera a peça de quem jogou chegar (e a outra sair) antes de responder
     final ms = _ultima?.tira == null ? 750 : 1000;
     _espera = Timer(Duration(milliseconds: ms), _jogarRival);
@@ -296,8 +292,32 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
 
   // ---- relógio ----
 
+  void _acertarRelogio() {
+    _relogio?.cancel();
+    _restam.value = segundosPorJogada;
+    _relogio = _a.relogio
+        ? Timer.periodic(const Duration(seconds: 1), (_) => _tique())
+        : null;
+  }
+
+  /// No meio da partida, sem mexer nela. A escolha vale para as próximas.
+  void _trocarRelogio() {
+    setState(() {
+      _a = _a.com(relogio: !_a.relogio);
+      _aviso = (
+        tipo: _Tipo.evento,
+        texto: _a.relogio
+            ? 'Relógio ligado: $segundosPorJogada segundos por jogada.'
+            : 'Relógio desligado: jogue sem pressa.',
+      );
+    });
+    _acertarRelogio();
+    TrilhaPartidaService.salvarAjustes(_a);
+    TrilhaPartidaService.salvar(_a, _partida);
+  }
+
   void _tique() {
-    if (_pausado || _longe || _janela || !_minhaVez) return;
+    if (_longe || _janela || !_minhaVez) return;
     if (--_restam.value <= 0) _tempoEsgotado();
   }
 
@@ -367,7 +387,6 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
 
   void _pedirDica() {
     if (!_a.contraRival) return _explicar('A dica só existe contra o rival.');
-    if (_pausado) return _explicar('Está em pausa. Toque em ▶ para continuar.');
     if (_vezDoRival) return _explicar('Espere: agora é o rival.');
     final d = dicaTrilha(_pos, fechou: _fechou);
     setState(() {
@@ -376,15 +395,6 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
       _escolhida = null;
       _aviso = (tipo: _Tipo.dica, texto: d.motivo);
     });
-  }
-
-  void _pausar() {
-    if (!_a.relogio) return _explicar('Sem relógio não há o que pausar.');
-    setState(() {
-      _pausado = !_pausado;
-      _aviso = null;
-    });
-    _pausado ? _espera?.cancel() : _agendarRival();
   }
 
   Future<void> _novaPartida() async {
@@ -425,7 +435,6 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
     setState(() {
       _vooExplicado = false;
       _partida = _nova();
-      _pausado = false;
       _depoisDeVoltar();
     });
     _agendarRival();
@@ -503,7 +512,6 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
           ? (Icons.emoji_events, AppColors.ok, _quemGanhou())
           : (Icons.sentiment_dissatisfied, AppColors.danger, _quemGanhou());
     }
-    if (_pausado) return (Icons.pause, AppColors.dim, 'Em pausa');
     if (_vezDoRival) {
       return (Icons.hourglass_top, AppColors.dim, 'Rival pensando…');
     }
@@ -558,7 +566,6 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
   }
 
   String _ajuda() {
-    if (_pausado) return 'Toque em ▶ para continuar.';
     if (_vezDoRival) {
       return _pos.podeVoar(_pos.vez)
           ? 'Com só 3 peças, ele pode voar.'
@@ -665,7 +672,7 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
 
   Widget _tabuleiro() {
     final d = _dica?.jogada;
-    final livre = _minhaVez && !_pausado && _fechou == null;
+    final livre = _minhaVez && _fechou == null;
     final tabuleiro = TrilhaTabuleiro(
       pos: _mostrada,
       onTocar: _tocar,
@@ -726,15 +733,15 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
           icone: Icons.lightbulb_outline,
           nome: 'Mostrar uma boa jogada',
           legenda: 'Dica',
-          tom: se(_a.contraRival && _minhaVez && !_pausado, TomBotao.destaque),
+          tom: se(_a.contraRival && _minhaVez, TomBotao.destaque),
           onTap: _pedirDica,
         ),
         BotaoRedondo(
-          icone: _pausado ? Icons.play_arrow : Icons.pause,
-          nome: _pausado ? 'Continuar' : 'Pausar',
-          legenda: _pausado ? 'Continuar' : 'Pausar',
-          tom: se(_a.relogio),
-          onTap: _pausar,
+          icone: Icons.timer,
+          nome: _a.relogio ? 'Desligar o relógio' : 'Ligar o relógio',
+          legenda: 'Relógio',
+          tom: _a.relogio ? TomBotao.ligado : TomBotao.normal,
+          onTap: _trocarRelogio,
         ),
         BotaoRedondo(
           icone: Icons.refresh,
@@ -749,7 +756,7 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
   Widget _fichaDoRelogio() => ValueListenableBuilder(
     valueListenable: _restam,
     builder: (context, s, _) {
-      final corre = _minhaVez && !_pausado;
+      final corre = _minhaVez;
       final cor = !corre
           ? AppColors.dim
           : s <= 10
@@ -768,7 +775,7 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
         child: Row(
           children: [
             Icon(
-              _pausado ? Icons.pause : Icons.timer_outlined,
+              Icons.timer_outlined,
               size: 16,
               color: corre ? AppColors.accent : AppColors.dim,
             ),

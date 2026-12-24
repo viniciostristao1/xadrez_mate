@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 
 /// Como o ícone aparece. [apagado] é o botão que não vale agora: ele fica no
-/// lugar, sem sumir, e pode ter toque para explicar o que falta.
-enum TomBotao { normal, destaque, suave, certo, apagado }
+/// lugar, sem sumir, e pode ter toque para explicar o que falta. [ligado] é a
+/// opção de liga e desliga que está valendo.
+enum TomBotao { normal, destaque, suave, certo, ligado, apagado }
 
 /// Botão redondo das telas de jogo. O nome aparece ao segurar e vale para o
 /// leitor de tela; com [legenda], fica também escrito embaixo.
@@ -31,7 +32,7 @@ class BotaoRedondo extends StatelessWidget {
 
   Color get _cor => switch (tom) {
     TomBotao.normal => AppColors.onBotao,
-    TomBotao.destaque => AppColors.botaoDestaque,
+    TomBotao.destaque || TomBotao.ligado => AppColors.botaoDestaque,
     TomBotao.suave => Color.lerp(AppColors.onBotao, AppColors.botao, .4)!,
     // o verde do tema claro é escuro demais para o botão preto
     TomBotao.certo =>
@@ -43,11 +44,23 @@ class BotaoRedondo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ligado = tom == TomBotao.ligado;
     final botao = Tooltip(
       message: nome,
       child: Material(
-        color: tom == TomBotao.apagado ? AppColors.surface : AppColors.botao,
-        shape: CircleBorder(side: BorderSide(color: AppColors.border)),
+        color: tom == TomBotao.apagado
+            ? AppColors.surface
+            : ligado
+            ? Color.alphaBlend(
+                AppColors.accent.withValues(alpha: .18),
+                AppColors.botao,
+              )
+            : AppColors.botao,
+        shape: CircleBorder(
+          side: ligado
+              ? BorderSide(color: AppColors.accent, width: 1.6)
+              : BorderSide(color: AppColors.border),
+        ),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
@@ -107,6 +120,8 @@ class BotaoRedondo extends StatelessWidget {
                   style: TextStyle(
                     color: tom == TomBotao.apagado
                         ? AppColors.faint
+                        : ligado
+                        ? AppColors.accent
                         : AppColors.dim,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
