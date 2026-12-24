@@ -1,5 +1,13 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.49.0 (2026-12-24)
+- 🎯 **Jogo novo: Trilha**, o quarto logo da tela inicial, com as **regras da final de O Jogo do Diabo**: nove peças para cada um, três em linha tiram uma peça do rival, com três peças você "voa", melhor de três rodadas e 90 segundos por jogada. Contra o rival (Iniciante, Intermediário, Avançado) ou em dois jogadores; dá para jogar sem relógio ou uma rodada só. A partida fica salva.
+- 📖 **Trilha, para aprender:** **Tutorial** em que você joga no tabuleiro desde o começo, **14 lições** com exercícios e as **Regras** (o que é da série e o que é adaptação do app).
+- 💡 **Trilha, para quem está começando:** a tela diz sempre o que fazer agora; a **Dica** mostra a jogada **e o motivo**; o ponto fica **vermelho** quando o rival está para fechar (o escudo no alto desliga); cadeado nas peças que não podem sair; toque errado explica por quê; e, ao ganhar, dá para subir de nível ali mesmo.
+- ⚪ **Pedras sempre do mesmo tamanho:** no Go, as do 9×9 e das lições agora são iguais às do **13×13**. O tabuleiro não mudou. No 19×19 elas seguem menores, porque não caberiam.
+- 🔘 **Go:** o cartão "Jogar livre" agora é **Jogar**, como nos outros jogos. Nas lições, os botões ficam numa linha só, no mesmo tamanho dos da partida.
+- 🎨 **Só três temas:** **Escuro Premium** (preto com amarelo), **Colheita** (creme com laranja, novo aqui) e **Noite** (escuro com botão laranja, novo aqui). Quem usava um dos que saíram passa para o mais parecido.
+
 ## v0.48.1 (2026-12-22)
 - 💬 **Equation HL, avisos mais claros na partida:** nas contas, o aviso do rival diz que é da **primeira aposta** e some na aposta final; quando alguém fica com 0 fichas, a tela explica por que não há mais apostas; quem desiste vê em que etapa a mão acabou, e não mais "Revelação".
 

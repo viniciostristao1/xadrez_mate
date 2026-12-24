@@ -26,7 +26,7 @@ void main() {
     await I18n.instance.load();
     await I18n.instance.setIdioma(Idioma.pt);
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark,
+      theme: AppTheme.atual,
       home: JogoScreen(
         pieceStyle: PieceStyle.leipzig,
         level: 2,
@@ -100,7 +100,7 @@ void main() {
     addTearDown(tester.view.reset);
     await I18n.instance.load();
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark,
+      theme: AppTheme.atual,
       home: Builder(
         builder: (ctx) => Scaffold(
           body: TextButton(

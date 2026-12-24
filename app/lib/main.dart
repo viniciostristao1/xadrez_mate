@@ -15,15 +15,16 @@ import 'screens/defesa_home_screen.dart';
 import 'screens/equacao_aprender_screen.dart';
 import 'screens/equacao_jogo_screen.dart';
 import 'screens/equacao_mao_screen.dart';
-import 'screens/equacao_regras_screen.dart';
 import 'screens/go_home_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/jogar_home_screen.dart';
 import 'screens/jogo_screen.dart';
 import 'screens/mates_home_screen.dart';
 import 'screens/puzzle_screen.dart';
+import 'screens/regras_screen.dart';
 import 'screens/tatica_home_screen.dart';
 import 'screens/tatica_screen.dart';
+import 'screens/trilha_home_screen.dart';
 import 'services/board_service.dart';
 import 'services/feedback_service.dart';
 import 'services/i18n.dart';
@@ -209,7 +210,7 @@ class _MateflowAppState extends State<MateflowApp> {
   }
 
   /// Atalhos do seletor Go da home: [aprender] pula para as lições ou para o
-  /// jogo livre.
+  /// jogo.
   void _abrirGo({required bool aprender}) {
     _navKey.currentState!.push(
       rotaSuave(builder: (_) => GoHomeScreen(aprender: aprender)),
@@ -402,7 +403,7 @@ class _MateflowAppState extends State<MateflowApp> {
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: I18n.instance.idioma == id
-                                      ? Colors.black
+                                      ? AppColors.onAccent
                                       : AppColors.text,
                                   fontWeight: FontWeight.w800,
                                   fontSize: 13,
@@ -549,7 +550,7 @@ class _MateflowAppState extends State<MateflowApp> {
           title: 'Mateflow',
           debugShowCheckedModeBanner: false,
           navigatorKey: _navKey,
-          theme: AppTheme.dark,
+          theme: AppTheme.atual,
           home: _ready
               ? HomeScreen(
                   onJogar: _abrirJogar,
@@ -566,7 +567,17 @@ class _MateflowAppState extends State<MateflowApp> {
                   onEqMao: () => _navKey.currentState!.push(rotaSuave(
                       builder: (_) => const EquacaoMaoScreen())),
                   onEqRegras: () => _navKey.currentState!.push(rotaSuave(
-                      builder: (_) => const EquacaoRegrasScreen())),
+                      builder: (_) => const RegrasScreen(
+                          arquivo: 'assets/equacao_regras.md'))),
+                  onTrJogar: () => _navKey.currentState!.push(rotaSuave(
+                      builder: (_) => const TrilhaJogarScreen())),
+                  onTrTutorial: () =>
+                      _navKey.currentState!.push(rotaTutorialTrilha()),
+                  onTrAprender: () => _navKey.currentState!.push(rotaSuave(
+                      builder: (_) => const TrilhaLicoesScreen())),
+                  onTrRegras: () => _navKey.currentState!.push(rotaSuave(
+                      builder: (_) => const RegrasScreen(
+                          arquivo: 'assets/trilha_regras.md'))),
                   onConfig: _abrirConfig,
                 )
               : const Scaffold(

@@ -142,7 +142,8 @@ class PerguntaAnimada extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: AppColors.text,
-              fontWeight: FontWeight.w900,
+              fontFamily: AppColors.fonteTitulo,
+              fontWeight: AppColors.pesoTitulo,
               fontSize: 22,
               height: 1.2,
             ),
@@ -273,7 +274,9 @@ class CartaoOpcao extends StatelessWidget {
                   color: cor.withValues(alpha: 0.45),
                   blurRadius: 22,
                   spreadRadius: 1,
-                ),
+                )
+              else
+                ...AppColors.sombraCartao,
             ],
           ),
           child: Material(

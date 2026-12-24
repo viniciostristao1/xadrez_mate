@@ -1,6 +1,6 @@
 # Equation HL — guia do jogo (para quem mexer nele)
 
-Terceiro logo da home (Xadrez · Go · **Equation HL**). Jogo de contas inspirado no *Equation Hi-Lo* de **O Jogo do Diabo** (*The Devil's Plan*, Netflix). O dono quer o app **o mais parecido possível com a série**. Este arquivo reúne o que antes estava espalhado em `APRENDIZADOS.md`, `AGENTS.md` §7 e nas conversas. Conferido com o código em 2026-12-22 (v0.48.1).
+Terceiro logo da home (Xadrez · Go · **Equation HL** · Trilha). Jogo de contas inspirado no *Equation Hi-Lo* de **O Jogo do Diabo** (*The Devil's Plan*, Netflix). O dono quer o app **o mais parecido possível com a série**. Este arquivo reúne o que antes estava espalhado em `APRENDIZADOS.md`, `AGENTS.md` §7 e nas conversas. Conferido com o código em 2026-12-22 (v0.48.1).
 
 ## 1. Regra de ouro: o regulamento é um só
 
@@ -25,7 +25,8 @@ Caminhos a partir de `app/lib/` (os de `test/`, a partir de `app/`).
 | `screens/equacao_jogo_screen.dart` | a partida (mesa, apostas, montador, veredito) |
 | `screens/equacao_mao_screen.dart` | **Tutorial** (23 passos, um `PassoMao` cada: `Cena`, `Foco` e cartas novas). O nome do arquivo é o antigo "mão completa"; o título na tela é "Tutorial" |
 | `screens/equacao_aprender_screen.dart` | 9 lições curtas ("Aprender o Equation HL") |
-| `screens/equacao_regras_screen.dart` | mostra o `.md` do regulamento |
+| `screens/regras_screen.dart` | mostra o `.md` do regulamento (a mesma tela da Trilha) |
+| `widgets/tutorial_holofote.dart` | barra das etapas e balão branco do Tutorial (comum à Trilha) |
 | `widgets/equacao_cartas.dart` | `CartaEq` (baralho clássico), `CartasNaMesa`, `ContaEmCartas`, `MontadorConta` (`naMesa` = versão compacta do Tutorial) |
 | `widgets/equacao_mesa.dart` | feltro, placas dos jogadores, fichas, pote, `Brilho`, `Selo` e `ReguaAlvo` |
 | `widgets/equacao_rascunho.dart` | a folha pautada do Rascunho (`abrirRascunho`) |
@@ -70,8 +71,7 @@ Entrada de 1 ficha → carta fechada → duas cartas abertas → 1ª rodada de a
 ## 6. Gotchas
 
 - **Prévia das telas em PNG:** `flutter test test/equacao_telas_test.dart --dart-define=PREVIA=<pasta> --dart-define=FONTES=/root/flutter/bin/cache/artifacts/material_fonts`. No PNG, a fonte monoespaçada do Rascunho sai em quadrados: é a fonte de teste, não o celular.
-- Em 360 px, três logos na home só cabem com espaço de 18.
-- Sem `const` com `AppColors.x`.
+- Sem `const` com `AppColors.x`. Fora do feltro, nada de branco fixo: no tema Colheita o fundo é claro (v0.49.0).
 - `MontadorConta` das duas abas usa `GlobalKey` renovadas por rodada (a `ValueKey` zerava o montador).
 - "1 fichas": usar `fichasTxt(n)`.
 

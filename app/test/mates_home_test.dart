@@ -27,7 +27,7 @@ void main() {
     await tester.runAsync(() => PuzzleDb.instance.load());
     mateIniciado = nivelIniciado = nivelSurpresa = null;
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark,
+      theme: AppTheme.atual,
       home: MatesHomeScreen(
         onDbLoaded: () async {},
         onStartPuzzle: (m, l) {

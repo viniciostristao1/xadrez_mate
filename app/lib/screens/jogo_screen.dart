@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../widgets/botao_redondo.dart';
 import '../widgets/celebracao.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -923,47 +924,43 @@ class JogoScreenState extends State<JogoScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    _RoundIconButton(
-                      icon: Icons.undo,
-                      tooltip: S.voltaLance,
-                      color:
-                          _snapshots.isEmpty ? AppColors.faint : AppColors.text,
-                      enabled: _snapshots.isNotEmpty,
-                      onTap: _voltarLance,
+                    BotaoRedondo(
+                      icone: Icons.undo,
+                      nome: S.voltaLance,
+                      tom: _snapshots.isEmpty
+                          ? TomBotao.apagado
+                          : TomBotao.normal,
+                      onTap: _snapshots.isEmpty ? null : _voltarLance,
                     ),
                     const SizedBox(width: 10),
-                    _RoundIconButton(
-                      icon: Icons.redo,
-                      tooltip: S.refazLance,
-                      color:
-                          _refazer.isEmpty ? AppColors.faint : AppColors.text,
-                      enabled: _refazer.isNotEmpty,
-                      onTap: _refazerLance,
+                    BotaoRedondo(
+                      icone: Icons.redo,
+                      nome: S.refazLance,
+                      tom: _refazer.isEmpty
+                          ? TomBotao.apagado
+                          : TomBotao.normal,
+                      onTap: _refazer.isEmpty ? null : _refazerLance,
                     ),
                     if (!_isDoisJogadores) ...[
                       const SizedBox(width: 10),
-                      _RoundIconButton(
-                        icon: Icons.lightbulb_outline,
-                        tooltip: S.dicaMelhorLance,
-                        color: _minhaVez && _fim == null
-                            ? AppColors.accent
-                            : AppColors.faint,
-                        enabled: _minhaVez && _fim == null,
-                        onTap: _dica,
+                      BotaoRedondo(
+                        icone: Icons.lightbulb_outline,
+                        nome: S.dicaMelhorLance,
+                        tom: _minhaVez ? TomBotao.destaque : TomBotao.apagado,
+                        onTap: _minhaVez ? _dica : null,
                       ),
                     ],
                     const SizedBox(width: 10),
-                    _RoundIconButton(
-                      icon: _paused ? Icons.play_arrow : Icons.pause,
-                      tooltip: _paused ? S.retomar : S.pausar,
-                      color: _paused ? AppColors.dim : AppColors.text,
+                    BotaoRedondo(
+                      icone: _paused ? Icons.play_arrow : Icons.pause,
+                      nome: _paused ? S.retomar : S.pausar,
+                      tom: _paused ? TomBotao.suave : TomBotao.normal,
                       onTap: _togglePause,
                     ),
                     const SizedBox(width: 10),
-                    _RoundIconButton(
-                      icon: Icons.refresh,
-                      tooltip: S.novaPartida,
-                      color: AppColors.text,
+                    BotaoRedondo(
+                      icone: Icons.refresh,
+                      nome: S.novaPartida,
                       onTap: _reset,
                     ),
                   ],
@@ -1568,40 +1565,4 @@ class _Refazer {
     required this.fimMotivo,
     required this.ultimaInfo,
   });
-}
-
-class _RoundIconButton extends StatelessWidget {
-  final IconData icon;
-  final String tooltip;
-  final Color color;
-  final bool enabled;
-  final VoidCallback onTap;
-
-  const _RoundIconButton({
-    required this.icon,
-    required this.tooltip,
-    required this.color,
-    required this.onTap,
-    this.enabled = true,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: AppColors.surface,
-        shape: CircleBorder(side: BorderSide(color: AppColors.border)),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: enabled ? onTap : null,
-          child: SizedBox(
-            width: 54,
-            height: 54,
-            child: Icon(icon, color: color, size: 26),
-          ),
-        ),
-      ),
-    );
-  }
 }

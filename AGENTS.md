@@ -9,7 +9,7 @@
 2. As ~5 entradas do topo do [`APRENDIZADOS.md`](APRENDIZADOS.md). Em área antiga (motor, temas, assinatura, Go, banco), procurar também em
    [`docs/aprendizados/v0.1_a_v0.38.md`](docs/aprendizados/v0.1_a_v0.38.md).
 3. [`PROTOCOLO_VPS.md`](PROTOCOLO_VPS.md) — como rodar `analyze`/testes sem derrubar a VPS.
-4. Vai mexer no Equation HL: [`docs/equation-hl.md`](docs/equation-hl.md).
+4. Vai mexer no Equation HL: [`docs/equation-hl.md`](docs/equation-hl.md). Na Trilha: [`docs/trilha.md`](docs/trilha.md).
 5. O código da área que vai tocar (`app/lib/<área>/` ou `tools/`).
 
 | Documento | Papel |
@@ -21,7 +21,7 @@
 | `ATUALIZACOES.md` | changelog em linguagem do usuário, uma entrada por versão. **É o histórico de versões**; o §7 só diz o estado de hoje |
 | `IDEIAS.md` | planos e futuro (só o que ainda não foi feito) |
 | `PROTOCOLO_VPS.md` | limites da VPS e ordem dos comandos |
-| `docs/equation-hl.md` | guia do Equation HL: arquivos, regras da série x adaptações, decisões de tela, pendências |
+| `docs/equation-hl.md`, `docs/trilha.md` | guia de cada jogo da série: arquivos, regras da série x adaptações, decisões de tela, pendências |
 | `docs/` | especificações, mockups, diário antigo e o `INICIO` arquivado |
 
 ### Skills do projeto (`.claude/skills/`, com link em `/root/.claude/skills/`)
@@ -53,22 +53,26 @@
 ## 2. Convenções e armadilhas que valem hoje
 
 **Convenções**
-- **Português (pt-BR)** em texto de UI e comentários. O xadrez tem pt/en/es via `lib/services/i18n.dart` (`I18n` + classe `S`); **Go, Equation HL e o
-  conteúdo de Aberturas são só pt-BR**.
+- **Português (pt-BR)** em texto de UI e comentários. O xadrez tem pt/en/es via `lib/services/i18n.dart` (`I18n` + classe `S`); **Go, Equation HL,
+  Trilha e o conteúdo de Aberturas são só pt-BR**.
 - **Cores só via `AppColors`** (`lib/theme/app_colors.dart`, getters sobre a paleta ativa); por isso **nenhum `const` pode embutir `AppColors.x`**.
-  Cores de tabuleiro: `BoardStyle` (`lib/theme/board_style.dart`).
+  Cores de tabuleiro: `BoardStyle` (`lib/theme/board_style.dart`). O **Colheita é claro**: nada de `Colors.white`/`black` fixo fora das mesas desenhadas
+  (feltro, madeira, Trilha); letra sobre o destaque é `AppColors.onAccent`. Tela nova se confere nos três temas.
 - **Regras de jogo só no motor**, nunca em widget: xadrez em `engine/chess.dart` (comparado com o python-chess em `test/engine_test.dart`), Go em
-  `engine/go.dart`, Equation HL em `engine/equacao*.dart`.
+  `engine/go.dart`, Equation HL em `engine/equacao*.dart`, Trilha em `engine/trilha*.dart` (comparada com `tools/gen_trilha_reference.py`).
 - **Estado** sem dependência externa: `StatefulWidget` + `setState`; serviços singleton com `ValueNotifier`; preferências em `shared_preferences`.
   Não renomear chave de preferência já publicada: o usuário perde o que estava salvo.
 - Lógica nova com **teste** (`app/test/`).
 
 **Tamanho de tela**
-- Home: em 360×640 o 5º cartão do xadrez (Aberturas) **rola**; o `home_test` confere que ele é alcançável.
+- Home: em 360×640 o 5º cartão do xadrez (Aberturas) **rola**; o `home_test` confere que ele é alcançável. Os quatro logos dividem a linha em partes
+  iguais (`Expanded`), com o nome em `FittedBox`.
 - Aberturas e Equation HL: tudo cabe **sem rolar em 360×680**, a altura mínima suportada (`aberturas_layout_test`, `equacao_telas_test`).
 - Em coluna sem rolagem, só o tabuleiro é `Expanded`: com dois filhos flexíveis a sobra se divide ao meio e se perde.
 - Tamanho de botão ou componente se mede com `tester.getSize` antes de dizer que mudou (a v0.29.2 anunciou uma redução que não existia).
-  `ButtonStyle.merge` não vence o `minimumSize` do tema; usar `styleFrom` (ver `widgets/go_botoes.dart`).
+  `ButtonStyle.merge` não vence o `minimumSize` do tema; usar `styleFrom`.
+- **Pedra e peça: um tamanho só**, o do Go 13×13 (`widgets/pedra.dart`), no 9×9, nas lições e na Trilha; no 19×19, o que couber. O tabuleiro continua na
+  largura toda. Quando o dono diz "botão" de um tabuleiro, é a **pedra**.
 
 **Animação e testes**
 - Sem animação infinita (`repeat()` sem `count`) e sem `Timer` para avançar tela: o `pumpAndSettle` dos testes trava ou volta cedo.
@@ -85,8 +89,9 @@
 
 **Decisões do dono, para não desfazer**
 - Sem brilho/shimmer nos cartões de opção (v0.35.1).
-- Entrada em perguntas animadas, uma por vez; Jogar livre acima de Aprender o Go.
-- Equation HL: lista própria em [`docs/equation-hl.md`](docs/equation-hl.md) §5.
+- Entrada em perguntas animadas, uma por vez; Jogar acima de Aprender, e sempre com o nome "Jogar" (o Go dizia "Jogar livre").
+- **Só três temas** (24/12/2026): Escuro Premium (o dele, padrão), Colheita e Noite. Quem usava outro cai no parecido (`AppPalette.byId`).
+- Equation HL: lista própria em [`docs/equation-hl.md`](docs/equation-hl.md) §5. Trilha: [`docs/trilha.md`](docs/trilha.md) §4.
 
 ## 3. Verificação local (comandos exatos)
 
@@ -127,7 +132,7 @@ Mudança **só de documentação/skills** (raiz, `docs/`, `.claude/`, `scripts/`
 - [ ] Nenhum segredo no diff; nada fora de `/root/xadrez_mate/`.
 - [ ] Release feita **e** link enviado (se houve versão); 1 linha em `ATUALIZACOES.md` + nota em `APRENDIZADOS.md`.
 - [ ] §7 **reescrito com o estado de hoje** (versão, testes, commits locais, pendências), sem acumular "publicado na vX"; lição que vale para a frente no §2.
-- [ ] Mudou regra ou tela do Equation HL: `docs/equation-hl.md` em dia.
+- [ ] Mudou regra ou tela do Equation HL ou da Trilha: `docs/equation-hl.md` ou `docs/trilha.md` em dia.
 - [ ] `git status` limpo, nada de `flutter`/`dart` rodando.
 
 ## 6. Canal externo
@@ -151,16 +156,18 @@ Não se aplica (sem backend, sem contrato com outra IA/serviço). O app é offli
 
 ## 8. O projeto (referência)
 
-App **Flutter** (Android, marca VinyApps) para treinar xadrez, com dois outros jogos: Go e Equation HL. Pacote `com.vinyapps.xadrez_mate`; nome de exibição
+App **Flutter** (Android, marca VinyApps) para treinar xadrez, com três outros jogos: Go, Equation HL e Trilha. Pacote `com.vinyapps.xadrez_mate`; nome de exibição
 "Mateflow"; Flutter 3.44.7 / Dart 3.12.2 em `/root/flutter` (a mesma versão do CI). Offline, sem backend.
 
-**Home:** três logos clicáveis trocam os cartões.
+**Home:** quatro logos clicáveis trocam os cartões.
 - **Xadrez:** **Jogar** (contra o rival em 5 níveis, do Monkey ao Mestre, ou Dois jogadores; uma partida salva para retomar, refazer lance e dica),
   **Mates** (1/2/3 lances e aleatório, Fácil/Médio/Difícil, rating e evolução), **Tática**, **Defesa** e **Aberturas** (12, de `aberturas.json`).
-- **Go:** jogar livre (9×9, 13×13, 19×19; rival em 3 níveis ou dois jogadores; partida salva) e 14 lições.
+- **Go:** jogar (9×9, 13×13, 19×19; rival em 3 níveis ou dois jogadores; partida salva) e 14 lições.
 - **Equation HL:** jogar, Tutorial, 9 lições e Regras. Guia em [`docs/equation-hl.md`](docs/equation-hl.md).
+- **Trilha:** jogar (rival em 3 níveis ou dois jogadores; melhor de três, 90 s por jogada, dica com o motivo, partida salva), Tutorial, 14 lições e
+  Regras. Guia em [`docs/trilha.md`](docs/trilha.md).
 
-Engrenagem: idioma, estilo de peças (`assets/pieces/`: merida, cburnett, leipzig), tema (6 paletas em `AppPalette.all`, padrão `azulRoyal`), tabuleiro
+Engrenagem: idioma, estilo de peças (`assets/pieces/`: merida, cburnett, leipzig), tema (3 paletas em `AppPalette.all`, padrão `escuroPremium`), tabuleiro
 (do tema / Lichess), vibração e sons (sons desligados por padrão).
 
 **Princípios:** lance exato (qualquer desvio é erro na hora e volta ao último lance certo) · regras puras no motor · nenhuma posição inventada ·
@@ -168,7 +175,8 @@ poucos toques e retorno imediato.
 
 **Onde as peças se juntam** (o resto o código mostra): `main.dart` faz a navegação com `navigatorKey`, porque o contexto dele fica acima do `Navigator`;
 `widgets/perguntas_animadas.dart` e `widgets/tema_nivel_screen.dart` são a base de todas as telas de entrada; `PartidaService` (xadrez) e
-`GoPartidaService` guardam uma partida cada.
+`GoPartidaService` e `TrilhaPartidaService` guardam uma partida cada; `widgets/tutorial_holofote.dart` e `screens/regras_screen.dart` servem ao Equation HL
+e à Trilha; `widgets/botao_redondo.dart` é o botão das telas de jogo.
 
 **Banco de problemas** (`tools/`, Python em `tools_venv/`, python-chess): `puzzle_gen.py` (gera por construção + busca exaustiva), `import_lichess.py`,
 `import_tatica.py`, `import_defesa.py` (Lichess CC0, re-verificados), `validate_db.py` (varre a árvore de cada problema), `validate_aberturas.py`,

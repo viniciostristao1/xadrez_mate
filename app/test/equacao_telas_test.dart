@@ -11,7 +11,7 @@ import 'package:xadrez_mate/engine/equacao_partida.dart';
 import 'package:xadrez_mate/screens/equacao_aprender_screen.dart';
 import 'package:xadrez_mate/screens/equacao_jogo_screen.dart';
 import 'package:xadrez_mate/screens/equacao_mao_screen.dart';
-import 'package:xadrez_mate/screens/equacao_regras_screen.dart';
+import 'package:xadrez_mate/screens/regras_screen.dart';
 import 'package:xadrez_mate/screens/home_screen.dart';
 import 'package:xadrez_mate/theme/app_theme.dart';
 import 'package:xadrez_mate/widgets/equacao_cartas.dart';
@@ -33,7 +33,7 @@ Future<void> foto(WidgetTester t, String nome) async {
 
 /// Na prévia, os botões precisam da fonte pelo nome (senão saem em blocos).
 ThemeData _tema(String fontes) {
-  final base = AppTheme.dark;
+  final base = AppTheme.atual;
   if (fontes.isEmpty) return base;
   const texto = WidgetStatePropertyAll(TextStyle(
       fontFamily: 'Roboto', fontSize: 16, fontWeight: FontWeight.w800));
@@ -168,7 +168,7 @@ void main() {
   });
 
   testWidgets('regras carregam do arquivo', (t) async {
-    await montar(t, const EquacaoRegrasScreen());
+    await montar(t, const RegrasScreen(arquivo: 'assets/equacao_regras.md'));
     await t.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 200)));
     await t.pumpAndSettle();

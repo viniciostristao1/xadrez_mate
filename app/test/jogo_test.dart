@@ -43,7 +43,7 @@ void main() {
     addTearDown(tester.view.reset);
     await I18n.instance.load();
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark,
+      theme: AppTheme.atual,
       home: JogoScreen(
         pieceStyle: PieceStyle.leipzig,
         level: nivel,
@@ -69,7 +69,7 @@ void main() {
     int? nivel;
     ChessColor? cor;
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark,
+      theme: AppTheme.atual,
       home: JogarHomeScreen(
         onStart: (n, c) {
           nivel = n;
@@ -115,7 +115,7 @@ void main() {
     // Nova tela (como ao reabrir o app) com a partida salva.
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark,
+      theme: AppTheme.atual,
       home: JogoScreen(
         pieceStyle: PieceStyle.leipzig,
         level: 5,
@@ -304,7 +304,7 @@ void main() {
     addTearDown(tester.view.reset);
     await I18n.instance.load();
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark,
+      theme: AppTheme.atual,
       home: JogoScreen(
         pieceStyle: PieceStyle.merida,
         level: 5,

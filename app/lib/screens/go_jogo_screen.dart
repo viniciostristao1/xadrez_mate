@@ -6,7 +6,6 @@ import '../engine/go.dart';
 import '../engine/go_ia.dart';
 import '../services/go_partida_service.dart';
 import '../theme/app_colors.dart';
-import '../widgets/go_botoes.dart';
 import '../widgets/go_tabuleiro.dart';
 
 /// Partida livre de Go: dois jogadores no mesmo aparelho, ou contra o rival.
@@ -263,8 +262,10 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
               const SizedBox(height: 12),
               if (_aviso != null) _avisoCard(),
               const SizedBox(height: 12),
-              BotoesGo(
-                altura: widget.tamanho == 9 ? 42 : null,
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   // só ícones (o nome aparece ao segurar e vale para leitor de tela)
                   Tooltip(

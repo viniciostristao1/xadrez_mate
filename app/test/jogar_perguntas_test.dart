@@ -46,7 +46,7 @@ void main() {
     iniciou = 0;
     retomada = null;
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark,
+      theme: AppTheme.atual,
       home: JogarHomeScreen(
         onStart: (n, c) {
           nivel = n;
@@ -169,7 +169,7 @@ void main() {
     await I18n.instance.setIdioma(Idioma.pt);
     OrientacaoPecas? recebida;
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark,
+      theme: AppTheme.atual,
       home: Builder(
         builder: (context) => Scaffold(
           body: Center(

@@ -20,7 +20,7 @@ void main() {
     await RatingService.instance.load();
     await I18n.instance.load();
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark,
+      theme: AppTheme.atual,
       home: HomeScreen(
         onJogar: () {},
         onMates: () {},
@@ -33,12 +33,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('Go: Jogar livre fica em cima de Aprender o Go',
+  testWidgets('Go: Jogar fica em cima de Aprender o Go',
       (tester) async {
     await pump(tester);
     await tester.tap(find.text('Go'));
     await tester.pumpAndSettle();
-    final jogar = tester.getTopLeft(find.text('Jogar livre')).dy;
+    final jogar = tester.getTopLeft(find.text('Jogar')).dy;
     final aprender = tester.getTopLeft(find.text('Aprender o Go')).dy;
     expect(jogar, lessThan(aprender));
   });
@@ -55,7 +55,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Mates'), findsNothing);
     expect(find.text('Aprender o Go'), findsOneWidget);
-    expect(find.text('Jogar livre'), findsOneWidget);
+    expect(find.text('Jogar'), findsOneWidget);
 
     await tester.tap(find.text('Aprender o Go'));
     await tester.pumpAndSettle();
@@ -96,7 +96,7 @@ void main() {
     await RatingService.instance.load();
     await I18n.instance.load();
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark,
+      theme: AppTheme.atual,
       home: HomeScreen(
         onJogar: () {},
         onMates: () {},
@@ -128,7 +128,7 @@ void main() {
     await RatingService.instance.load();
     await I18n.instance.load();
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark,
+      theme: AppTheme.atual,
       home: HomeScreen(
         onJogar: () => vezes++,
         onMates: () {},

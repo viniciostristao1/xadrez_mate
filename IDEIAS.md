@@ -1,6 +1,6 @@
 # IDEIAS — planos e futuro do Xeque-Mate
 
-Só o que ainda **não** foi feito (revisado em 2026-12-22). Ao entregar um item, apagar daqui; o que já saiu está no [`ATUALIZACOES.md`](ATUALIZACOES.md).
+Só o que ainda **não** foi feito (revisado em 2026-12-24). Ao entregar um item, apagar daqui; o que já saiu está no [`ATUALIZACOES.md`](ATUALIZACOES.md).
 
 ## Problemas (Mates, Tática, Defesa)
 
@@ -25,6 +25,15 @@ Só o que ainda **não** foi feito (revisado em 2026-12-22). Ao entregar um item
 
 1. **Marcar pedras mortas** na contagem final.
 2. **en/es** (hoje só pt-BR).
+
+## Trilha
+
+1. **en/es** (hoje só pt-BR).
+2. **Leitor de tela:** dizer o que há em cada ponto do tabuleiro (vale também para o Go).
+
+## Todas as telas de jogo
+
+1. **Nome embaixo dos botões redondos** do xadrez, como na Trilha (`BotaoRedondo(legenda:)`): perguntar ao dono se gostou lá.
 
 ## Loja
 

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../data/go_licoes.dart';
 import '../engine/go.dart';
 import '../theme/app_colors.dart';
-import '../widgets/go_botoes.dart';
 import '../widgets/go_tabuleiro.dart';
 import '../widgets/perguntas_animadas.dart';
 
@@ -236,51 +235,65 @@ class _GoTutorialScreenState extends State<GoTutorialScreen> {
                     : null,
               ),
               const SizedBox(height: 14),
-              BotoesGo(
-                altura: 36,
-                children: [
-                  // seta só (economiza espaço): o nome aparece ao segurar
-                  Tooltip(
-                    message: 'Passo anterior',
-                    child: OutlinedButton(
-                      onPressed: _passo > 0 ? _voltar : null,
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(44, 36),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        padding: EdgeInsets.zero,
-                      ),
-                      child: const Icon(Icons.arrow_back),
-                    ),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: _recomecar,
-                    icon: const Icon(Icons.replay),
-                    label: const Text('Refazer'),
-                  ),
-                  if (!_terminou && _atual.acao != AcaoGo.ver)
-                    OutlinedButton.icon(
-                      onPressed: _pedirDica,
-                      icon: const Icon(Icons.lightbulb_outline),
-                      label: const Text('Dica'),
-                    ),
-                  if (_terminou)
-                    FilledButton.icon(
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.menu_book_outlined),
-                      label: const Text('Voltar às lições'),
-                    )
-                  else
-                    FilledButton.icon(
-                      onPressed: _podeAvancar ? _proximo : null,
-                      icon: const Icon(Icons.arrow_forward),
-                      label: const Text('Próximo'),
-                    ),
-                ],
-              ),
+              _botoes(),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  /// Tudo numa linha, na altura padrão do app. A Dica fica no lugar mesmo quando
+  /// o passo é só de ler: apagada, e o toque explica.
+  Widget _botoes() {
+    final temDica = !_terminou && _atual.acao != AcaoGo.ver;
+    Widget soIcone(String nome, IconData icone, VoidCallback? onTap) => SizedBox(
+          width: 52,
+          child: Tooltip(
+            message: nome,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
+              onPressed: onTap,
+              child: Icon(icone),
+            ),
+          ),
+        );
+    return Row(
+      children: [
+        soIcone('Passo anterior', Icons.arrow_back,
+            _passo > 0 ? _voltar : null),
+        const SizedBox(width: 8),
+        soIcone('Refazer a lição', Icons.replay, _recomecar),
+        const SizedBox(width: 8),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              foregroundColor: temDica ? AppColors.text : AppColors.faint,
+              iconColor: temDica ? AppColors.accent : AppColors.faint),
+          onPressed: temDica
+              ? _pedirDica
+              : _terminou
+                  ? null
+                  : () => _avisar('Este passo é só de ler.', ok: true),
+          icon: const Icon(Icons.lightbulb_outline),
+          label: const Text('Dica'),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: FilledButton(
+            style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8)),
+            onPressed: _terminou
+                ? () => Navigator.of(context).pop()
+                : _podeAvancar
+                    ? _proximo
+                    : null,
+            child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(_terminou ? 'Voltar às lições' : 'Próximo')),
+          ),
+        ),
+      ],
     );
   }
 

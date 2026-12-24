@@ -1,5 +1,14 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-24 — v0.49.0 Trilha, pedras de um tamanho só e três temas
+
+- **"Botão" do tabuleiro é a pedra.** Em 07/12 o dono reclamou dos "botões" grandes do 9×9 e das lições; a v0.29.1 encolheu o tabuleiro e a v0.29.2/3 encolheram os botões de baixo. Hoje ele mandou fotos das três telas: era a **pedra**. Palavra que pode ser duas coisas se confere na foto ou pela conta: nas fotos, os botões de baixo do 9×9 eram *menores* que os do 13×13, o contrário da queixa.
+- **"Tema atual" era o do aparelho dele, não o padrão do código.** Supus Azul Royal e ia tirar o que ele usa (Escuro Premium); a cor de fundo do print (`#0A0A0A`) desfez o engano. Preferência que fica no aparelho não se deduz do código.
+- **Tema claro num app que nasceu escuro:** `AppTheme` usava `Brightness.dark` para todas as paletas e `Colors.black` fixo sobre o destaque; agora a paleta diz `brilho`, `onAccent` e a letra de título. Letra com um peso só (Fraunces 600) pedida em w900 é engrossada à força e deforma o "?": declarar o peso no `pubspec` e usar `pesoTitulo`.
+- **Regra em dois lugares só com prova:** a busca do rival refaz as regras da Trilha sobre bits. O motor é comparado com uma versão em Python escrita por outro caminho (453 posições, os três fins de rodada) e com a contagem de sequências (24, 552, 12.144, 255.024, 5.140.800); a busca é comparada com o motor.
+- Aviso de "terminou" de um comando com `setsid` é do lançador, não da suíte: conferir `EXIT=` e "All tests passed" no log.
+- Sombra e `Image.asset` no teste: `debugDisableShadows = false` só na hora da foto (e de volta a `true`, senão o teste falha); figura de `assets/` só carrega dentro de `tester.runAsync`.
+
 ## 2026-12-22 — v0.48.1 Ordem da partida conferida com o Tutorial
 
 - O dono perguntou se o modo Jogar segue o Tutorial. A mão do Tutorial refeita no motor deu os mesmos números, e 8.912 mãos simuladas (Fácil e Difícil) só passaram por aposta1 → contas → aposta2 → escolha → completar → fim, com os atalhos previstos: desistência e alguém com 0 fichas. Nenhuma regra mudou.

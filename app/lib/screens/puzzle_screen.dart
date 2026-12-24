@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../widgets/botao_redondo.dart';
 import '../widgets/cartao_turno.dart';
 
 import '../engine/chess.dart';
@@ -489,32 +490,31 @@ class PuzzleScreenState extends State<PuzzleScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  _RoundIconButton(
-                    icon: Icons.lightbulb_outline,
-                    tooltip: S.dicaTooltip,
-                    color: AppColors.accent,
-                    badge: _hintsUsed,
+                  BotaoRedondo(
+                    icone: Icons.lightbulb_outline,
+                    nome: S.dicaTooltip,
+                    tom: TomBotao.destaque,
+                    selo: _hintsUsed,
                     onTap: _onHint,
                   ),
                   const SizedBox(width: 12),
-                  _RoundIconButton(
-                    icon: _paused ? Icons.play_arrow : Icons.pause,
-                    tooltip: _paused ? S.retomar : S.pausar,
-                    color: _paused ? AppColors.dim : AppColors.text,
+                  BotaoRedondo(
+                    icone: _paused ? Icons.play_arrow : Icons.pause,
+                    nome: _paused ? S.retomar : S.pausar,
+                    tom: _paused ? TomBotao.suave : TomBotao.normal,
                     onTap: _togglePause,
                   ),
                   const SizedBox(width: 12),
-                  _RoundIconButton(
-                    icon: Icons.refresh,
-                    tooltip: S.refazer,
-                    color: AppColors.text,
+                  BotaoRedondo(
+                    icone: Icons.refresh,
+                    nome: S.refazer,
                     onTap: _reset,
                   ),
                   const SizedBox(width: 12),
-                  _RoundIconButton(
-                    icon: Icons.arrow_forward,
-                    tooltip: _solved ? S.proximo : S.pular,
-                    color: _solved ? AppColors.ok : AppColors.dim,
+                  BotaoRedondo(
+                    icone: Icons.arrow_forward,
+                    nome: _solved ? S.proximo : S.pular,
+                    tom: _solved ? TomBotao.certo : TomBotao.suave,
                     onTap: widget.onNext,
                   ),
                 ],
@@ -791,69 +791,6 @@ class _StatChip extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _RoundIconButton extends StatelessWidget {
-  final IconData icon;
-  final String tooltip;
-  final Color color;
-  final int badge;
-  final VoidCallback onTap;
-  const _RoundIconButton({
-    required this.icon,
-    required this.tooltip,
-    required this.color,
-    this.badge = 0,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: AppColors.surface,
-        shape: CircleBorder(
-          side: BorderSide(color: AppColors.border),
-        ),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: SizedBox(
-            width: 54,
-            height: 54,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Icon(icon, color: color, size: 26),
-                if (badge > 0)
-                  Positioned(
-                    right: 7,
-                    top: 7,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 5, vertical: 1),
-                      decoration: BoxDecoration(
-                        color: AppColors.accent,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text(
-                        '$badge',
-                        style: const TextStyle(
-                          color: Colors.black,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

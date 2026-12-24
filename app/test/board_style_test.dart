@@ -10,7 +10,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     await ThemeService.instance.load();
-    await ThemeService.instance.setPalette(AppPalette.azulRoyal);
+    await ThemeService.instance.setPalette(AppPalette.escuroPremium);
     await BoardService.instance.load();
     await BoardService.instance.setStyle(BoardStyle.doTema);
   });
@@ -18,8 +18,8 @@ void main() {
   test('padrão é "Do tema" (tabuleiro segue a paleta)', () async {
     await BoardService.instance.load();
     expect(BoardService.instance.style.id, 'doTema');
-    expect(AppColors.lightSquare, AppPalette.azulRoyal.lightSquare);
-    expect(AppColors.darkSquare, AppPalette.azulRoyal.darkSquare);
+    expect(AppColors.lightSquare, AppPalette.escuroPremium.lightSquare);
+    expect(AppColors.darkSquare, AppPalette.escuroPremium.darkSquare);
   });
 
   test('Lichess aplica casas marrons e persiste', () async {
@@ -39,7 +39,7 @@ void main() {
 
   test('trocar o tema do app NÃO muda o tabuleiro fixado', () async {
     await BoardService.instance.setStyle(BoardStyle.lichess);
-    await ThemeService.instance.setPalette(AppPalette.minimalOutline);
+    await ThemeService.instance.setPalette(AppPalette.colheita);
 
     expect(AppColors.lightSquare, const Color(0xFFF0D9B5));
     expect(AppColors.darkSquare, const Color(0xFFB58863));

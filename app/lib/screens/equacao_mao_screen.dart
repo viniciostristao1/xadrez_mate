@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../engine/equacao.dart';
-import '../theme/app_colors.dart';
 import '../widgets/equacao_cartas.dart';
 import '../widgets/equacao_mesa.dart';
+import '../widgets/tutorial_holofote.dart';
 
 // Tutorial: uma mão de exemplo, um passo por vez. A mesa fica em cima; o que
 // mudou brilha, o resto escurece, e um balão explica em uma frase.
@@ -256,7 +256,7 @@ class _EquacaoMaoScreenState extends State<EquacaoMaoScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            _BarraFases(passo: _i),
+            _barra(p),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -287,7 +287,7 @@ class _EquacaoMaoScreenState extends State<EquacaoMaoScreen> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
-              child: _Balao(titulo: p.titulo, texto: p.texto),
+              child: BalaoTutorial(titulo: p.titulo, texto: p.texto),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
@@ -327,6 +327,17 @@ class _EquacaoMaoScreenState extends State<EquacaoMaoScreen> {
         ),
       ),
     );
+  }
+
+  Widget _barra(PassoMao p) {
+    final daFase = [
+      for (var i = 0; i < passosMao.length; i++)
+        if (passosMao[i].fase == p.fase) i
+    ];
+    return BarraEtapas(
+        nomes: fasesMao,
+        etapa: p.fase,
+        parte: (daFase.indexOf(_i) + 1) / daFase.length);
   }
 
   Widget _cena(PassoMao p) => switch (p.cena) {
@@ -695,118 +706,4 @@ class _EquacaoMaoScreenState extends State<EquacaoMaoScreen> {
             ),
           ),
       ]);
-}
-
-/// As 6 etapas da mão: cheias as que passaram, parcial a de agora.
-class _BarraFases extends StatelessWidget {
-  final int passo;
-  const _BarraFases({required this.passo});
-
-  @override
-  Widget build(BuildContext context) {
-    final fase = passosMao[passo].fase;
-    final daFase = [
-      for (var i = 0; i < passosMao.length; i++)
-        if (passosMao[i].fase == fase) i
-    ];
-    final parte = (daFase.indexOf(passo) + 1) / daFase.length;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 6, 14, 8),
-      child: Row(
-        children: [
-          for (final (i, nome) in fasesMao.indexed)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 1.5),
-                child: Column(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                          minHeight: 6,
-                          value: i < fase
-                              ? 1
-                              : i == fase
-                                  ? parte
-                                  : 0,
-                          color: AppColors.accent,
-                          backgroundColor: AppColors.surfaceAlt),
-                    ),
-                    const SizedBox(height: 5),
-                    SizedBox(
-                      height: 17,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(nome,
-                            style: TextStyle(
-                                color: i == fase ? AppColors.text : AppColors.dim,
-                                fontSize: 13,
-                                fontWeight: i == fase
-                                    ? FontWeight.w900
-                                    : FontWeight.w500)),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// O balão branco com a frase do passo, apontando para a mesa.
-class _Balao extends StatelessWidget {
-  final String titulo, texto;
-  const _Balao({required this.titulo, required this.texto});
-
-  @override
-  Widget build(BuildContext context) => Column(
-        children: [
-          CustomPaint(size: const Size(30, 12), painter: _Ponta()),
-          Container(
-            width: double.infinity,
-            // altura mínima de 2 linhas: a mesa não muda de tamanho a cada passo
-            constraints: BoxConstraints(
-                minHeight: 106,
-                maxHeight: MediaQuery.sizeOf(context).height * .34),
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-            decoration: BoxDecoration(
-                color: Colors.white, borderRadius: BorderRadius.circular(18)),
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  Text(titulo,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                          color: Color.lerp(AppColors.accent, Colors.black, .55),
-                          fontSize: 22,
-                          height: 1.25,
-                          fontWeight: FontWeight.w900)),
-                  const SizedBox(height: 3),
-                  Text(texto,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          color: Color(0xFF1D1E1C), fontSize: 18, height: 1.3)),
-                ],
-              ),
-            ),
-          ),
-        ],
-      );
-}
-
-class _Ponta extends CustomPainter {
-  @override
-  void paint(Canvas c, Size s) => c.drawPath(
-      Path()
-        ..moveTo(s.width / 2, 0)
-        ..lineTo(s.width, s.height)
-        ..lineTo(0, s.height)
-        ..close(),
-      Paint()..color = Colors.white);
-
-  @override
-  bool shouldRepaint(_Ponta o) => false;
 }

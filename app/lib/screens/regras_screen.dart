@@ -3,17 +3,18 @@ import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
 
-/// Mostra o regulamento de `assets/equacao_regras.md` (fonte única).
-class EquacaoRegrasScreen extends StatefulWidget {
-  const EquacaoRegrasScreen({super.key});
+/// Mostra um regulamento em texto. O arquivo em `assets/` é a fonte única das
+/// regras de cada jogo: `equacao_regras.md` e `trilha_regras.md`.
+class RegrasScreen extends StatefulWidget {
+  final String arquivo;
+  const RegrasScreen({super.key, required this.arquivo});
 
   @override
-  State<EquacaoRegrasScreen> createState() => _EquacaoRegrasScreenState();
+  State<RegrasScreen> createState() => _RegrasScreenState();
 }
 
-class _EquacaoRegrasScreenState extends State<EquacaoRegrasScreen> {
-  late final Future<String> _texto =
-      rootBundle.loadString('assets/equacao_regras.md');
+class _RegrasScreenState extends State<RegrasScreen> {
+  late final Future<String> _texto = rootBundle.loadString(widget.arquivo);
 
   @override
   Widget build(BuildContext context) {

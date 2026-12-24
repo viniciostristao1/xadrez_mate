@@ -6,22 +6,36 @@ abstract final class AppTheme {
   /// ThemeData reconstruído a cada acesso a partir da paleta ativa em
   /// `AppColors`. Trocar de tema (`AppColors.apply`) + rebuild da raiz já
   /// aplica as cores novas — por isso os construtores abaixo NÃO são `const`.
-  static ThemeData get dark => ThemeData(
-        brightness: Brightness.dark,
+  static ThemeData get atual => ThemeData(
+        brightness: AppColors.brilho,
         scaffoldBackgroundColor: AppColors.background,
-        colorScheme: ColorScheme.dark(
+        colorScheme: (AppColors.brilho == Brightness.light
+                ? const ColorScheme.light()
+                : const ColorScheme.dark())
+            .copyWith(
           primary: AppColors.accent,
           secondary: AppColors.accent,
           surface: AppColors.surface,
           error: AppColors.danger,
           onSurface: AppColors.text,
-          onPrimary: Colors.black,
+          onPrimary: AppColors.onAccent,
+          onSecondary: AppColors.onAccent,
         ),
         appBarTheme: AppBarTheme(
           backgroundColor: AppColors.background,
           foregroundColor: AppColors.text,
           elevation: 0,
+          // sem o véu que o Material põe na barra quando a tela rola
+          scrolledUnderElevation: 0,
           centerTitle: true,
+          titleTextStyle: AppColors.fonteTitulo == null
+              ? null
+              : TextStyle(
+                  fontFamily: AppColors.fonteTitulo,
+                  color: AppColors.text,
+                  fontSize: 22,
+                  fontWeight: AppColors.pesoTitulo,
+                ),
         ),
         cardTheme: CardThemeData(
           color: AppColors.surface,
@@ -54,10 +68,18 @@ abstract final class AppTheme {
             letterSpacing: 0.4,
           ),
         ),
+        // chave desligada discreta: o contorno do Material é preto ou branco puro
+        switchTheme: SwitchThemeData(
+          trackOutlineColor: WidgetStatePropertyAll(AppColors.border),
+          trackColor: WidgetStateProperty.resolveWith((e) =>
+              e.contains(WidgetState.selected) ? null : AppColors.background),
+          thumbColor: WidgetStateProperty.resolveWith((e) =>
+              e.contains(WidgetState.selected) ? null : AppColors.dim),
+        ),
         filledButtonTheme: FilledButtonThemeData(
           style: FilledButton.styleFrom(
             backgroundColor: AppColors.accent,
-            foregroundColor: Colors.black,
+            foregroundColor: AppColors.onAccent,
             minimumSize: const Size(0, 48),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),

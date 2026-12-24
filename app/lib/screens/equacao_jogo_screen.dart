@@ -552,7 +552,7 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
               height: 44,
               child: Icon(icone,
                   size: 26,
-                  color: onTap == null ? AppColors.border : Colors.white),
+                  color: onTap == null ? AppColors.border : AppColors.text),
             ),
           ),
         ),
@@ -629,7 +629,7 @@ class _EquacaoJogoScreenState extends State<EquacaoJogoScreen> {
                 : OutlinedButton(
                     style: OutlinedButton.styleFrom(
                         minimumSize: const Size(0, 50),
-                        foregroundColor: Colors.white,
+                        foregroundColor: AppColors.text,
                         side: BorderSide(color: AppColors.dim, width: 2),
                         textStyle: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w800)),

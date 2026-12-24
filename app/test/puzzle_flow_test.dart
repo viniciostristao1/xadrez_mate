@@ -38,7 +38,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark,
+      theme: AppTheme.atual,
       home: PuzzleScreen(
         puzzle: p,
         pieceStyle: PieceStyle.leipzig,
@@ -230,7 +230,7 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(MaterialApp(
-        theme: AppTheme.dark,
+        theme: AppTheme.atual,
         home: PuzzleScreen(
           puzzle: p,
           pieceStyle: PieceStyle.leipzig,

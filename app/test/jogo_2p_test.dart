@@ -41,7 +41,7 @@ void main() {
     addTearDown(tester.view.reset);
     await I18n.instance.load();
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark,
+      theme: AppTheme.atual,
       home: JogoScreen(
         pieceStyle: PieceStyle.leipzig,
         level: 5,
@@ -265,7 +265,7 @@ void main() {
     addTearDown(tester.view.reset);
     await I18n.instance.load();
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark,
+      theme: AppTheme.atual,
       home: JogoScreen(
         pieceStyle: PieceStyle.leipzig,
         level: 1,
@@ -279,7 +279,7 @@ void main() {
     final normal = tester.getSize(find.byType(ChessBoard)).width;
 
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark,
+      theme: AppTheme.atual,
       home: JogoScreen(
         pieceStyle: PieceStyle.leipzig,
         level: 1,
@@ -306,7 +306,7 @@ void main() {
     OrientacaoPecas? recebida;
     var grandeRecebido = false;
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark,
+      theme: AppTheme.atual,
       home: JogarHomeScreen(
         onStart: (_, _) {},
         onStartDoisJogadores: (o, g) {
@@ -363,7 +363,7 @@ void main() {
     addTearDown(tester.view.reset);
     await I18n.instance.load();
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark,
+      theme: AppTheme.atual,
       home: JogoScreen(
         pieceStyle: PieceStyle.leipzig,
         level: 1,

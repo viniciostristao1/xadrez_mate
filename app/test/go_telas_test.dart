@@ -23,7 +23,7 @@ Future<void> pumpTela(WidgetTester tester, Widget tela) async {
   tester.view.physicalSize = const Size(400, 900);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(MaterialApp(theme: AppTheme.dark, home: tela));
+  await tester.pumpWidget(MaterialApp(theme: AppTheme.atual, home: tela));
   await tester.pumpAndSettle();
 }
 
@@ -166,11 +166,11 @@ void main() {
     expect(desfazer.onPressed, isNull);
   });
 
-  testWidgets('home: Jogar livre → 2 jogadores → 9×9 abre a partida',
+  testWidgets('home: Jogar → 2 jogadores → 9×9 abre a partida',
       (tester) async {
     await pumpTela(tester, const GoHomeScreen());
 
-    await tester.tap(find.text('Jogar livre'));
+    await tester.tap(find.text('Jogar'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Dois jogadores'));
     await tester.pumpAndSettle();
@@ -191,10 +191,10 @@ void main() {
     expect(find.text('Passar'), findsNothing);
   });
 
-  testWidgets('jogar livre: Nova partida começa na hora com nível, tabuleiro e cor',
+  testWidgets('jogar: Nova partida começa na hora com nível, tabuleiro e cor',
       (tester) async {
     await pumpTela(tester, const GoHomeScreen());
-    await tester.tap(find.text('Jogar livre'));
+    await tester.tap(find.text('Jogar'));
     await tester.pumpAndSettle();
     expect(find.text('Retomar partida'), findsNothing);
     expect(find.text('Nível'), findsOneWidget);
@@ -221,7 +221,7 @@ void main() {
   testWidgets('partida em andamento é salva e aparece como Retomar partida',
       (tester) async {
     await pumpTela(tester, const GoHomeScreen());
-    await tester.tap(find.text('Jogar livre'));
+    await tester.tap(find.text('Jogar'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Nova partida'));
     await tester.pumpAndSettle();
@@ -253,7 +253,7 @@ void main() {
           '{"v":1,"rival":true,"tamanho":9,"nivel":2,"cor":"preto","lances":[[4,4],[3,3]]}',
     });
     await pumpTela(tester, const GoHomeScreen());
-    await tester.tap(find.text('Jogar livre'));
+    await tester.tap(find.text('Jogar'));
     await tester.pumpAndSettle();
     expect(find.text('Retomar partida'), findsOneWidget);
     await tester.tap(find.text('Nova partida'));
@@ -287,7 +287,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark,
+      theme: AppTheme.atual,
       home: Builder(
         builder: (c) => Scaffold(
           body: TextButton(

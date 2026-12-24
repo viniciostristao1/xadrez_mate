@@ -33,6 +33,20 @@ class AppPalette {
   final Color lastMove;
   final Color check;
 
+  final Brightness brilho;
+
+  /// Letra e ícone em cima do [accent].
+  final Color onAccent;
+
+  /// Botão redondo só com ícone. Nulos = [surface], [text] e [accent].
+  final Color? botao, onBotao, botaoDestaque;
+
+  /// Sombra dos cartões (nula = sem sombra).
+  final Color? sombra;
+
+  /// Letra dos títulos (nula = a do aparelho).
+  final String? fonteTitulo;
+
   const AppPalette({
     required this.id,
     required this.nome,
@@ -52,113 +66,16 @@ class AppPalette {
     required this.hint,
     required this.lastMove,
     required this.check,
+    this.brilho = Brightness.dark,
+    this.onAccent = Colors.black,
+    this.botao,
+    this.onBotao,
+    this.botaoDestaque,
+    this.sombra,
+    this.fonteTitulo,
   });
 
-  static const azulRoyal = AppPalette(
-    id: 'azulRoyal',
-    nome: 'Azul Royal',
-    background: Color(0xFF0A0F1C),
-    surface: Color(0xFF121A2E),
-    surfaceAlt: Color(0xFF1B2540),
-    border: Color(0xFF24365E),
-    text: Color(0xFFEAF0FB),
-    dim: Color(0xFF8A95AB),
-    faint: Color(0xFF5A6480),
-    accent: Color(0xFF3B82F6),
-    ok: Color(0xFF4CAF7D),
-    danger: Color(0xFFE05A4E),
-    lightSquare: Color(0xFFDDE8F0),
-    darkSquare: Color(0xFF4A6FA5),
-    select: Color(0xFF3D8BFF),
-    hint: Color(0x99FFFFFF),
-    lastMove: Color(0x333B82F6),
-    check: Color(0xFFE05A4E),
-  );
-
-  static const minimalOutline = AppPalette(
-    id: 'minimalOutline',
-    nome: 'Minimal Outline',
-    background: Color(0xFF0C0C0D),
-    surface: Color(0xFF161617),
-    surfaceAlt: Color(0xFF1E1E20),
-    border: Color(0xFF3A3A3A),
-    text: Color(0xFFF0EEE9),
-    dim: Color(0xFF9A9A9A),
-    faint: Color(0xFF6B6B6B),
-    accent: Color(0xFFE8A33D),
-    ok: Color(0xFF4CAF7D),
-    danger: Color(0xFFE05A4E),
-    lightSquare: Color(0xFFEAE3C8),
-    darkSquare: Color(0xFF9C7A54),
-    select: Color(0xFF3D8BFF),
-    hint: Color(0x99FFFFFF),
-    lastMove: Color(0x33E8A33D),
-    check: Color(0xFFE05A4E),
-  );
-
-  static const terracota = AppPalette(
-    id: 'terracota',
-    nome: 'Terracota',
-    background: Color(0xFFF2E8D6),
-    surface: Color(0xFFE0D1B9),
-    surfaceAlt: Color(0xFFCBB897),
-    border: Color(0xFFB8A08A),
-    text: Color(0xFF382E20),
-    dim: Color(0xFF8A7355),
-    faint: Color(0xFF6B5A4A),
-    accent: Color(0xFFB5652E),
-    ok: Color(0xFF4CAF7D),
-    danger: Color(0xFFC0392B),
-    lightSquare: Color(0xFFEAE3C8),
-    darkSquare: Color(0xFF9C7A54),
-    select: Color(0xFF3D8BFF),
-    hint: Color(0x66000000),
-    lastMove: Color(0x33B5652E),
-    check: Color(0xFFC0392B),
-  );
-
-  static const terracotaBloco = AppPalette(
-    id: 'terracotaBloco',
-    nome: 'Terracota Bloco',
-    background: Color(0xFFFFF5E6),
-    surface: Color(0xFFF2E8D6),
-    surfaceAlt: Color(0xFFEADFC8),
-    border: Color(0xFFD2B89A),
-    text: Color(0xFF382E20),
-    dim: Color(0xFF8A7355),
-    faint: Color(0xFF6B5A4A),
-    accent: Color(0xFFB5652E),
-    ok: Color(0xFF4CAF7D),
-    danger: Color(0xFFC0392B),
-    lightSquare: Color(0xFFFFF5E6),
-    darkSquare: Color(0xFFB5652E),
-    select: Color(0xFF3D8BFF),
-    hint: Color(0x66000000),
-    lastMove: Color(0x33B5652E),
-    check: Color(0xFFC0392B),
-  );
-
-  static const noiteEstrelada = AppPalette(
-    id: 'noiteEstrelada',
-    nome: 'Noite Estrelada',
-    background: Color(0xFF0B1026),
-    surface: Color(0xFF121A33),
-    surfaceAlt: Color(0xFF1A2347),
-    border: Color(0xFF2A3A5E),
-    text: Color(0xFFE8EAF6),
-    dim: Color(0xFF8A95C2),
-    faint: Color(0xFF5A648A),
-    accent: Color(0xFFFFD54F),
-    ok: Color(0xFF4CAF7D),
-    danger: Color(0xFFE05A4E),
-    lightSquare: Color(0xFFE8EAF6),
-    darkSquare: Color(0xFF2A3A6B),
-    select: Color(0xFF3D8BFF),
-    hint: Color(0x99FFFFFF),
-    lastMove: Color(0x33FFD54F),
-    check: Color(0xFFE05A4E),
-  );
-
+  /// O padrão: preto com amarelo.
   static const escuroPremium = AppPalette(
     id: 'escuroPremium',
     nome: 'Escuro Premium',
@@ -180,25 +97,81 @@ class AppPalette {
     check: Color(0xFFE05A4E),
   );
 
-  /// Todos os temas disponíveis (a ordem é a ordem do seletor).
-  static const all = <AppPalette>[
-    azulRoyal,
-    minimalOutline,
-    terracota,
-    terracotaBloco,
-    noiteEstrelada,
-    escuroPremium,
-  ];
+  /// O mesmo Colheita dos outros apps do dono: creme, cartões brancos e um só
+  /// laranja, mais fechado que o da marca porque aqui ele também é letra.
+  static const colheita = AppPalette(
+    id: 'colheita',
+    nome: 'Colheita',
+    background: Color(0xFFFFF8F1),
+    surface: Color(0xFFFFFFFF),
+    surfaceAlt: Color(0xFFFFFFFF),
+    border: Color(0xFFE3D6C5),
+    text: Color(0xFF1D1E1C),
+    dim: Color(0xFF615F5C),
+    faint: Color(0xFFA39A8F),
+    accent: Color(0xFFCC4A00),
+    ok: Color(0xFF287042),
+    danger: Color(0xFFB3352B),
+    lightSquare: Color(0xFFF6E4CC),
+    darkSquare: Color(0xFFC08457),
+    select: Color(0xFF3D8BFF),
+    hint: Color(0x66000000),
+    lastMove: Color(0x40FA5D00),
+    check: Color(0xFFC0392B),
+    brilho: Brightness.light,
+    onAccent: Colors.white,
+    botao: Color(0xFF1D1E1C),
+    onBotao: Color(0xFFFFF8F1),
+    botaoDestaque: Color(0xFFFFA469),
+    sombra: Color(0x24C08A30),
+    fonteTitulo: 'Fraunces',
+  );
+
+  /// O Noite do Nestwallet, do Orçamentos e do Teclya: marrom quase preto com
+  /// botão laranja.
+  static const noite = AppPalette(
+    id: 'noite',
+    nome: 'Noite',
+    background: Color(0xFF171412),
+    surface: Color(0xFF211C18),
+    surfaceAlt: Color(0xFF2A241F),
+    border: Color(0xFF453C34),
+    text: Color(0xFFFFF3E6),
+    dim: Color(0xFFB9AB9C),
+    faint: Color(0xFF85786B),
+    accent: Color(0xFFFF7A2E),
+    ok: Color(0xFF7CC47F),
+    danger: Color(0xFFFF8A80),
+    lightSquare: Color(0xFFEBD9BF),
+    darkSquare: Color(0xFF9A6B47),
+    select: Color(0xFF3D8BFF),
+    hint: Color(0x99FFFFFF),
+    lastMove: Color(0x40FF7A2E),
+    check: Color(0xFFE05A4E),
+    onAccent: Color(0xFF1D1310),
+    fonteTitulo: 'Fraunces',
+  );
+
+  /// Só estes três, por escolha do dono (24/12/2026). A ordem é a do seletor.
+  static const all = <AppPalette>[escuroPremium, colheita, noite];
+
+  /// Quem usava um tema que saiu cai no mais parecido; sem parecido, no padrão.
+  static const _trocados = {
+    'terracota': 'colheita',
+    'terracotaBloco': 'colheita',
+    'minimalOutline': 'noite',
+  };
 
   static AppPalette byId(String? id) =>
-      all.firstWhere((p) => p.id == id, orElse: () => azulRoyal);
+      all.firstWhere((p) => p.id == (_trocados[id] ?? id),
+          orElse: () => escuroPremium);
 }
 
 /// Fachada de cores do app. Os widgets usam sempre `AppColors.x`; a paleta
 /// ativa é trocada em runtime por `AppColors.apply` (chamado pelo
 /// `ThemeService`) seguido de um rebuild da raiz.
 abstract final class AppColors {
-  static AppPalette _active = AppPalette.azulRoyal;
+  static AppPalette _active = AppPalette.escuroPremium;
   static BoardStyle _board = BoardStyle.doTema;
 
   static AppPalette get active => _active;
@@ -219,9 +192,31 @@ abstract final class AppColors {
   static Color get faint => _active.faint;
 
   // Destaque
-  static Color get accent => _active.accent; // âmbar (tabuleiro)
+  static Color get accent => _active.accent;
+  static Color get onAccent => _active.onAccent;
   static Color get ok => _active.ok;
   static Color get danger => _active.danger;
+
+  // Botão redondo só com ícone (`BotaoRedondo`)
+  static Color get botao => _active.botao ?? surface;
+  static Color get onBotao => _active.onBotao ?? text;
+  static Color get botaoDestaque => _active.botaoDestaque ?? accent;
+
+  static Brightness get brilho => _active.brilho;
+  static String? get fonteTitulo => _active.fonteTitulo;
+
+  /// A letra de título só existe em 600; pedir mais grosso a deforma.
+  static FontWeight get pesoTitulo =>
+      fonteTitulo == null ? FontWeight.w900 : FontWeight.w600;
+
+  /// Sombra dos cartões: vazia nos temas escuros.
+  static List<BoxShadow> get sombraCartao => [
+        if (_active.sombra != null)
+          BoxShadow(
+              color: _active.sombra!,
+              blurRadius: 14,
+              offset: const Offset(0, 4)),
+      ];
 
   // Tabuleiro (o estilo de tabuleiro pode sobrepor a paleta ativa)
   static Color get lightSquare => _board.lightSquare ?? _active.lightSquare;
@@ -235,4 +230,15 @@ abstract final class AppColors {
   static const Color goMadeira = Color(0xFFD8A866);
   static const Color goPedraPreta = Color(0xFF141414);
   static const Color goPedraBranca = Color(0xFFF4F1EA);
+  static const Color goPontinho = Color(0x99FFFFFF); // jogadas permitidas
+
+  // Trilha (fixas: as cores do tabuleiro da série)
+  static const Color trilhaClaro = Color(0xFF16ABA4);
+  static const Color trilhaEscuro = Color(0xFF0B7C82);
+  static const Color trilhaLinha = Color(0xFFBDEFE9);
+  static const Color trilhaMadeira = Color(0xFFBFA481);
+  static const Color trilhaPreta = Color(0xFF2B2B2E);
+  static const Color trilhaBranca = Color(0xFFFCF9F0);
+  static const Color trilhaOuro = Color(0xFFFFD54F);
+  static const Color trilhaPerigo = Color(0xFFE5383B);
 }

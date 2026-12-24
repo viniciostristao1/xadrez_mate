@@ -13,17 +13,17 @@ import 'go_jogo_screen.dart';
 import 'go_tutorial_screen.dart';
 
 /// Entrada do Go em formato de perguntas, uma por vez (como a tela Jogar).
-/// A tela inicial já pergunta o modo (aprender ou jogar livre) e abre esta tela
+/// A tela inicial já pergunta o modo (aprender ou jogar) e abre esta tela
 /// no passo 1; a pergunta 1 abaixo só aparece se a tela for aberta sem modo.
 ///
-///   1. O que quer fazer? → Aprender o Go | Jogar livre (sem atalho da home)
+///   1. O que quer fazer? → Aprender o Go | Jogar (sem atalho da home)
 ///   2a. (aprender) Qual lição? → 14 lições animadas; as concluídas ganham ✓
 ///   2b. (jogar) Início: Retomar partida (se houver) | Nova partida (com o
 ///       último nível, tabuleiro e cor, que os botões abaixo mostram e trocam)
 ///       | Dois jogadores → tabuleiro.
 class GoHomeScreen extends StatefulWidget {
   /// Atalho vindo da home: true = pula direto para as lições; false = pula
-  /// para o jogo livre; null = começa na 1ª pergunta.
+  /// para o jogo; null = começa na 1ª pergunta.
   final bool? aprender;
 
   const GoHomeScreen({super.key, this.aprender});
@@ -36,7 +36,7 @@ class _GoHomeScreenState extends State<GoHomeScreen>
     with SingleTickerProviderStateMixin, PerguntasComPulso<GoHomeScreen> {
   static const _kConcluidas = 'go_licoes_concluidas';
 
-  /// null = ainda na 1ª pergunta; true = aprender; false = jogar livre.
+  /// null = ainda na 1ª pergunta; true = aprender; false = jogar.
   bool? _aprender;
   bool _contraRival = true;
   int _nivel = 1;
@@ -376,7 +376,7 @@ class _GoHomeScreenState extends State<GoHomeScreen>
           ),
           OpcaoGrande(
             icone: Icons.sports_esports_outlined,
-            titulo: 'Jogar livre',
+            titulo: 'Jogar',
             subtitulo: 'Contra o rival ou com alguém do lado',
             cor: AppColors.accent,
             pulsando: escolhido == 1,

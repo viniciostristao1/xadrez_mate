@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Partida de Go em andamento (uma só) e últimas escolhas do jogo livre,
+/// Partida de Go em andamento (uma só) e últimas escolhas do Jogar,
 /// em `shared_preferences`. Toda falha é engolida: sem isso o jogo funciona
 /// igual, só não retoma.
 ///
@@ -40,7 +40,7 @@ class GoPartidaService {
     } catch (_) {}
   }
 
-  /// Último nível (1–3), tabuleiro (9/13/19) e cor usados no jogo livre.
+  /// Último nível (1–3), tabuleiro (9/13/19) e cor usados no Jogar.
   static Future<({int nivel, int tamanho, String cor})> escolhas() async {
     try {
       final prefs = await SharedPreferences.getInstance();

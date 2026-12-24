@@ -146,8 +146,8 @@ class _FolhaDeRascunhoState extends State<_FolhaDeRascunho> {
               radius: 10,
               backgroundColor: AppColors.accent,
               child: Text('${pos + 1}º',
-                  style: const TextStyle(
-                      color: Colors.black,
+                  style: TextStyle(
+                      color: AppColors.onAccent,
                       fontSize: 10,
                       fontWeight: FontWeight.w900)),
             ),

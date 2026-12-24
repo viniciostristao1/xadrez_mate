@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../engine/go.dart';
 import '../theme/app_colors.dart';
+import 'pedra.dart';
 
 /// Tabuleiro de Go, desenhado à mão (grade, estrelas, pedras com brilho).
 ///
@@ -147,12 +148,15 @@ class _Geo {
   final double margem;
   final double passo;
 
-  // A margem é meio espaçamento: a pedra da borda (raio 0,46 do passo) cabe
-  // inteira na madeira. Com margem pequena, as pedras das bordas saíam do
+  /// Medida das pedras e das marcas: a do 13×13, seja qual for o tabuleiro.
+  final double casa;
+
+  // A margem é meio espaçamento: a pedra da borda cabe inteira na madeira. Com margem pequena, as pedras das bordas saíam do
   // tabuleiro e eram cortadas.
   _Geo(this.lado, this.n)
       : margem = lado / n / 2,
-        passo = lado / n;
+        passo = lado / n,
+        casa = casaDaPedra(lado, n);
 
   Offset ponto(int x, int y) => Offset(margem + x * passo, margem + y * passo);
 
@@ -211,7 +215,7 @@ class _PintorGo extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final r = geo.passo * 0.46; // raio da pedra
+    final r = geo.casa * 0.46; // raio da pedra (ver `pedra.dart`)
     final lado = geo.lado;
 
     // madeira
@@ -234,7 +238,7 @@ class _PintorGo extends CustomPainter {
     }
     final estrela = Paint()..color = const Color(0xFF2A1A08);
     for (final e in _estrelas(n)) {
-      canvas.drawCircle(geo.ponto(e.x, e.y), geo.passo * 0.11, estrela);
+      canvas.drawCircle(geo.ponto(e.x, e.y), geo.casa * 0.11, estrela);
     }
 
     // território (quadradinhos coloridos nas casas controladas)
@@ -248,8 +252,8 @@ class _PintorGo extends CustomPainter {
         canvas.drawRect(
           Rect.fromCenter(
               center: c,
-              width: geo.passo * 0.36 * (0.4 + 0.6 * animTerr.value),
-              height: geo.passo * 0.36 * (0.4 + 0.6 * animTerr.value)),
+              width: geo.casa * 0.36 * (0.4 + 0.6 * animTerr.value),
+              height: geo.casa * 0.36 * (0.4 + 0.6 * animTerr.value)),
           Paint()..color = cor.withValues(alpha: 0.75 * animTerr.value),
         );
       }
@@ -263,7 +267,9 @@ class _PintorGo extends CustomPainter {
     for (final l in w.liberdades) {
       canvas.drawRect(
         Rect.fromCenter(
-            center: geo.ponto(l.x, l.y), width: geo.passo * 0.38, height: geo.passo * 0.38),
+            center: geo.ponto(l.x, l.y),
+            width: geo.casa * 0.5,
+            height: geo.casa * 0.5),
         contorno,
       );
     }
@@ -271,9 +277,9 @@ class _PintorGo extends CustomPainter {
     // jogadas permitidas (pontinhos)
     final ultimo = p.lances.isEmpty ? null : p.lances.last;
     if (w.mostrarPermitidos && !p.encerrada) {
-      final pontinho = Paint()..color = AppColors.hint;
+      final pontinho = Paint()..color = AppColors.goPontinho;
       for (final q in p.jogadasPermitidas()) {
-        canvas.drawCircle(geo.ponto(q.x, q.y), geo.passo * 0.12, pontinho);
+        canvas.drawCircle(geo.ponto(q.x, q.y), geo.casa * 0.12, pontinho);
       }
     }
 
@@ -296,7 +302,7 @@ class _PintorGo extends CustomPainter {
       for (final c in ultimo.capturadas) {
         _pedra(
             canvas,
-            geo.ponto(c.x, c.y) - Offset(0, geo.passo * 0.4 * entrada.value),
+            geo.ponto(c.x, c.y) - Offset(0, geo.casa * 0.4 * entrada.value),
             r * (0.6 + 0.4 * sumindo),
             ultimo.cor.oposta,
             sumindo);
@@ -334,7 +340,7 @@ class _PintorGo extends CustomPainter {
       final c = geo.ponto(d.x, d.y);
       canvas.drawCircle(
         c,
-        geo.passo * 0.5,
+        geo.casa * 0.5,
         Paint()
           ..color = AppColors.accent
           ..style = PaintingStyle.stroke
@@ -344,7 +350,7 @@ class _PintorGo extends CustomPainter {
         final t = pulso.value;
         canvas.drawCircle(
           c,
-          geo.passo * (0.5 + 0.45 * t),
+          geo.casa * (0.5 + 0.45 * t),
           Paint()
             ..color = AppColors.accent.withValues(alpha: (1 - t) * 0.9)
             ..style = PaintingStyle.stroke
@@ -358,7 +364,7 @@ class _PintorGo extends CustomPainter {
     if (pr != null && erro.value < 1) {
       final a = 1 - erro.value;
       final c = geo.ponto(pr.x, pr.y);
-      final h = geo.passo * 0.22;
+      final h = geo.casa * 0.22;
       final x = Paint()
         ..color = AppColors.danger.withValues(alpha: a)
         ..strokeWidth = math.max(3.0, lado / 130)

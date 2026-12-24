@@ -25,7 +25,7 @@ void main() {
   }
 
   Future<void> pump(WidgetTester tester, Widget home) async {
-    await tester.pumpWidget(MaterialApp(theme: AppTheme.dark, home: home));
+    await tester.pumpWidget(MaterialApp(theme: AppTheme.atual, home: home));
     await tester.pumpAndSettle();
   }
 

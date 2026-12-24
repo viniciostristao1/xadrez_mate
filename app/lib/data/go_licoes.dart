@@ -125,8 +125,8 @@ const licoesGo = <LicaoGo>[
     brancas: [(x: 2, y: 2)],
     passos: [
       PassoGo(
-        'Liberdade é uma casa vazia encostada numa pedra. A pedra branca do '
-        'centro tem 4 liberdades (quadradinhos).',
+        'Liberdade é uma casa vazia vizinha da pedra, seguindo a linha. A pedra '
+        'branca do centro tem 4 liberdades (quadradinhos).',
         AcaoGo.ver,
         liberdadesDe: (x: 2, y: 2),
       ),
@@ -146,19 +146,19 @@ const licoesGo = <LicaoGo>[
   LicaoGo(
     id: 'grupos',
     titulo: 'Grupos',
-    resumo: 'Pedras encostadas viram um só grupo',
+    resumo: 'Pedras vizinhas viram um só grupo',
     tamanho: 5,
     vez: CorGo.preto,
     pretas: [(x: 1, y: 2), (x: 2, y: 2)],
     passos: [
       PassoGo(
-        'Pedras da mesma cor, encostadas na horizontal ou na vertical, formam '
+        'Pedras da mesma cor, vizinhas na horizontal ou na vertical, formam '
         'um grupo. O grupo tem as liberdades de todas as suas pedras.',
         AcaoGo.ver,
         liberdadesDe: (x: 1, y: 2),
       ),
       PassoGo(
-        'Jogue uma pedra preta encostada no grupo, à direita. O grupo cresce.',
+        'Jogue uma pedra preta vizinha do grupo, à direita. O grupo cresce.',
         AcaoGo.jogar,
         alvo: (x: 3, y: 2),
       ),
