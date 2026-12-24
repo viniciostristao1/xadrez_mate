@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui' show PathMetric;
 
 import 'package:flutter/material.dart';
 
@@ -150,6 +151,9 @@ class _TrilhaTabuleiroState extends State<TrilhaTabuleiro>
           ? 460
           : 1050,
     );
+    if (voouTrilha(u) && widget.anima == AnimaTrilha.jogada) {
+      _jogada.duration = _jogada.duration! + const Duration(milliseconds: 300);
+    }
     _jogada.forward(from: 0);
   }
 
@@ -222,6 +226,25 @@ class _Pintor extends CustomPainter {
     risca(_traco(_ouro.withValues(alpha: opacidade), largura));
   }
 
+  /// Por onde a peça foi: pela linha ou, se voou, num arco por fora dela.
+  PathMetric _caminho(JogadaTrilha j) {
+    final a = geo.ponto(j.de!), b = geo.ponto(j.para);
+    final c = Path()..moveTo(a.dx, a.dy);
+    if (voouTrilha(j)) {
+      final meio = (a + b) / 2, centro = Offset(geo.lado, geo.lado) / 2;
+      final lado = Offset(a.dy - b.dy, b.dx - a.dx) * .5;
+      // arqueia para dentro do tabuleiro
+      final para =
+          (meio + lado - centro).distance < (meio - lado - centro).distance
+          ? meio + lado
+          : meio - lado;
+      c.quadraticBezierTo(para.dx, para.dy, b.dx, b.dy);
+    } else {
+      c.lineTo(b.dx, b.dy);
+    }
+    return c.computeMetrics().single;
+  }
+
   /// Quanto a peça que andou já andou, e quanto a que sai já saiu.
   (double, double) get _tempo {
     final v = jogada.value;
@@ -253,15 +276,18 @@ class _Pintor extends CustomPainter {
 
     // de onde saiu a última peça
     if (u?.de != null && w.pos.corEm(u!.para) != null) {
-      final sai = geo.ponto(u.de!), chega = geo.ponto(u.para);
-      final borda = Offset.fromDirection((chega - sai).direction, raio * .9);
-      canvas
-        ..drawLine(
-          sai + borda,
-          chega,
-          _traco(const Color(0xB3FFFFFF), s * .1)..strokeCap = StrokeCap.butt,
-        )
-        ..drawCircle(sai, raio * .9, _traco(const Color(0xCCFFFFFF), s * .05));
+      final c = _caminho(u), voou = voouTrilha(u);
+      final traco = voou ? s * .17 : c.length;
+      final t = _traco(Color(voou ? 0xE6FFFFFF : 0xB3FFFFFF), s * .1)
+        ..strokeCap = StrokeCap.butt;
+      for (var i = raio * .9; i < c.length; i += traco * 1.8) {
+        canvas.drawPath(c.extractPath(i, i + traco), t);
+      }
+      canvas.drawCircle(
+        geo.ponto(u.de!),
+        raio * .9,
+        _traco(const Color(0xCCFFFFFF), s * .05),
+      );
     }
 
     for (final p in pontosDe(w.destinos)) {
@@ -345,11 +371,12 @@ class _Pintor extends CustomPainter {
     final fim = geo.ponto(u!.para);
     final t = Curves.easeOutCubic.transform(andou);
     if (u.de != null) {
+      final c = _caminho(u);
       _peca(
         canvas,
-        Offset.lerp(geo.ponto(u.de!), fim, t)!,
+        c.getTangentForOffset(c.length * t)!.position,
         cor,
-        escala: 1 + .12 * sin(pi * t),
+        escala: 1 + (voouTrilha(u) ? .35 : .12) * sin(pi * t),
       );
     } else {
       _peca(

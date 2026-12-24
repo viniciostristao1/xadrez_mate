@@ -1,5 +1,12 @@
 # APRENDIZADOS — notas técnicas e gotchas do Mateflow
 
+## 2026-12-24 — v0.51.0 Trilha: voar se explica na hora
+
+- **Regra que muda no meio do jogo precisa ser dita no momento em que muda.** O dono viu o rival voar e escreveu: "Essas jogadas na diagonal não entendo quando ocorrem nem porquê". A regra estava no Tutorial, nas lições e nas Regras; na hora, o aviso dizia "O rival moveu uma peça" e a recusa, "Ela só anda para um ponto vizinho".
+- **Desenho errado ensina errado:** o rastro reto de quem voou parecia uma jogada na diagonal, que o jogo não tem. Virou um arco pontilhado (`_caminho`), e a peça anda por ele.
+- **Texto que nunca aparece:** a explicação da contagem do impasse estava em `_ajuda()`, que perde para "O rival moveu uma peça". Texto de ajuda se confere jogando, não só na lista de textos.
+- Teste com o rival Avançado: ele evita deixar o outro com três peças antes da hora. Para obrigar uma captura, usar o Iniciante com semente fixa.
+
 ## 2026-12-24 — v0.50.0 Trilha na madeira do Go, sem aviso de perigo
 
 - **Ajuda que aparece sozinha entrega a jogada.** O ponto vermelho (onde o rival fecharia) foi pensado para o leigo e vinha ligado; na primeira partida o dono mandou tirar. Ajuda no jogo, só quando pedida.

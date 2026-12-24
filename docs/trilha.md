@@ -75,6 +75,8 @@ tempo (o app joga por você). Também é nosso: limite de 50 jogadas de cada um 
   senão sobrava pouco tabuleiro em tela pequena. Os botões têm o nome embaixo, e o nome também é tocável.
 - **Ajuda só a pedido, pela Dica.** A v0.49.0 marcava sozinha, em vermelho, onde o rival fecharia uma trilha (um escudo no alto desligava). O dono não quis:
   "Não quero essa dica em vermelho de onde colocar a peça" (24/12/2026). Não trazer de volta.
+- **Voar se explica na hora** (`_oQueORivalFez`, com o avião): na primeira vez da rodada, por que o rival pode; na recusa, quantas peças você tem; e, quando
+  você cai para três, que agora voa. O rastro é um arco pontilhado: reto, parecia uma jogada na diagonal. O dono não entendia "quando ocorrem nem porquê".
 - **Quem venceu a rodada escolhe quem começa.** Quando é o rival, ele escolhe começar, como fizeram os dois na final.
 - Ganhou a partida, o cartão oferece o nível de cima; perdeu, o de baixo.
 - Tutorial: holofote, balão branco e uma frase por passo, como o do Equation HL. O alvo já vem aceso. Nas lições o aluno procura, e a Dica acende.

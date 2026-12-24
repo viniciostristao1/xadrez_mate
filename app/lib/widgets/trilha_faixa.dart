@@ -131,7 +131,7 @@ class FaixaTrilha extends StatelessWidget {
                     )
                   : Text(
                       '$pecas ${pecas == 1 ? 'peça' : 'peças'}'
-                      '${voa ? ' · voa' : ''}',
+                      '${voa ? ' · pode voar' : ''}',
                       style: TextStyle(
                         color: voa ? AppColors.accent : AppColors.dim,
                         fontSize: 14,
@@ -192,31 +192,39 @@ class CentroTrilha extends StatelessWidget {
   Widget build(BuildContext context) => MediaQuery.withNoTextScaling(
     child: FittedBox(
       fit: BoxFit.scaleDown,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          conteudo is IconData
-              ? Icon(conteudo as IconData, color: _cor, size: 40)
-              : Text(
-                  '$conteudo',
-                  style: const TextStyle(
-                    color: _cor,
-                    fontSize: 30,
-                    height: 1,
-                    fontWeight: FontWeight.w900,
+      // da cor do tabuleiro: o arco de quem voa passa por trás, não por cima
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+        decoration: BoxDecoration(
+          color: AppColors.goMadeira,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            conteudo is IconData
+                ? Icon(conteudo as IconData, color: _cor, size: 40)
+                : Text(
+                    '$conteudo',
+                    style: const TextStyle(
+                      color: _cor,
+                      fontSize: 30,
+                      height: 1,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
+            if (rotulo != null)
+              Text(
+                rotulo!,
+                style: const TextStyle(
+                  color: _cor,
+                  fontSize: 11,
+                  height: 1.3,
+                  fontWeight: FontWeight.w800,
                 ),
-          if (rotulo != null)
-            Text(
-              rotulo!,
-              style: const TextStyle(
-                color: _cor,
-                fontSize: 11,
-                height: 1.3,
-                fontWeight: FontWeight.w800,
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     ),
   );

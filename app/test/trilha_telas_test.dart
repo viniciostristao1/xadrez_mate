@@ -354,6 +354,48 @@ void main() {
       expect(pontosDe(tabuleiro(t).dica), [20]);
     });
 
+    testWidgets('o rival voa: o aviso diz por quê, e a recusa também', (
+      t,
+    ) async {
+      // as três brancas estão cercadas: a única saída é voar
+      await montar(t, jogo(inicial: andando([1, 9, 11, 14, 22], [0, 2, 21])));
+      await tocar(t, 11);
+      await jogar(t, 15);
+      expect(voouTrilha(partida(t).jogadas.last), isTrue);
+      expect(find.text('3 peças · pode voar'), findsOneWidget);
+      final voou = find.textContaining('O rival voou: quem tem só 3 peças');
+      expect(voou, findsOneWidget);
+      expect(find.byIcon(Icons.flight), findsOneWidget);
+      await foto(t, 'trilha_voo');
+
+      // com cinco peças, imitar o rival não vale
+      await tocar(t, 22);
+      final pos = partida(t).pos;
+      await tocar(t, pontosDe(pos.vazios & ~pos.destinos(22)).first);
+      expect(
+        find.textContaining('Só voa quem tem 3 peças. Você tem 5'),
+        findsOneWidget,
+      );
+
+      // explicado uma vez, na jogada seguinte o aviso fala de outra coisa
+      await jogar(t, pontosDe(pos.destinos(22)).first);
+      expect(voou, findsNothing);
+    });
+
+    testWidgets('ficou com três peças: o aviso diz que agora você voa', (
+      t,
+    ) async {
+      // 14→2 fecha para as brancas. O Avançado espera: três peças dão asas
+      await montar(t, jogo(inicial: andando([5, 15, 17, 18], [0, 1, 14, 22])));
+      await tocar(t, 15);
+      await jogar(t, 11);
+      expect(partida(t).jogadas.last.tira, isNotNull);
+      expect(find.textContaining('Com 3, agora você voa'), findsOneWidget);
+      expect(find.text('Toque na peça que vai voar'), findsOneWidget);
+      expect(find.text('3 peças · pode voar'), findsOneWidget);
+      await foto(t, 'trilha_voce_voa');
+    });
+
     testWidgets('fim da rodada: placar, motivo e quem venceu escolhe', (
       t,
     ) async {

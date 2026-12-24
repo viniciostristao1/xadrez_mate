@@ -39,6 +39,13 @@ int contar(PosicaoTrilha p, int n) {
 
 void main() {
   group('tabuleiro', () {
+    test('voar é ir a um ponto que não é vizinho; pôr não é voar', () {
+      expect(voouTrilha((de: 7, para: 13, tira: null)), isTrue);
+      expect(voouTrilha((de: 0, para: 2, tira: null)), isTrue); // na linha
+      expect(voouTrilha((de: 7, para: 4, tira: null)), isFalse);
+      expect(voouTrilha((de: null, para: 13, tira: null)), isFalse);
+    });
+
     test('24 pontos, 16 linhas, 32 ligações; cada ponto em duas linhas', () {
       expect(linhasTrilha.length, 16);
       expect(gradeTrilha.toSet().length, pontosTrilha);

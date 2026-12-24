@@ -20,7 +20,7 @@ const niveisTrilha = ['Iniciante', 'Intermediário', 'Avançado'];
 const segundosPorJogada = 90;
 
 /// O que a segunda linha do aviso está contando, do mais ao menos urgente.
-enum _Tipo { erro, dica, tempo, evento }
+enum _Tipo { erro, dica, tempo, regra, evento }
 
 /// Uma partida de Trilha: contra o rival ou com alguém do lado.
 ///
@@ -74,6 +74,9 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
   late JogadaTrilha? _ultima = _partida.jogadas.lastOrNull;
   AnimaTrilha? _anima;
   int _numero = 0;
+
+  /// O aviso já disse, nesta rodada, por que o rival pode voar.
+  bool _vooExplicado = false;
 
   PosicaoTrilha get _pos => _partida.pos;
   bool get _vezDoRival =>
@@ -223,16 +226,53 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
     setState(() {
       _partida.jogar(j);
       _mostrar(j, AnimaTrilha.jogada);
-      final fez = j.tira != null
-          ? 'O rival fechou uma trilha e tirou uma peça sua.'
-          : j.de == null
-          ? 'O rival pôs uma peça.'
-          : 'O rival moveu uma peça.';
       _aviso = tempo
           ? (tipo: _Tipo.tempo, texto: '${_aviso!.texto} E o rival respondeu.')
-          : (tipo: _Tipo.evento, texto: fez);
+          : _oQueORivalFez(j);
     });
     _depois();
+  }
+
+  /// Voar surpreende quem não decorou a regra: o aviso diz por que pode, na
+  /// primeira vez de cada rodada. Depois disso, importa mais a contagem.
+  ({_Tipo tipo, String texto}) _oQueORivalFez(JogadaTrilha j) {
+    final voou = voouTrilha(j);
+    if (j.tira != null) {
+      if (_pos.podeVoar(_a.cor)) {
+        return (
+          tipo: _Tipo.regra,
+          texto:
+              'O rival tirou uma peça sua. Com 3, agora você voa: vá a '
+              'qualquer ponto vazio.',
+        );
+      }
+      return voou
+          ? (
+              tipo: _Tipo.regra,
+              texto:
+                  'Com só 3 peças, o rival voou, fechou uma trilha e tirou uma '
+                  'sua.',
+            )
+          : (
+              tipo: _Tipo.evento,
+              texto: 'O rival fechou uma trilha e tirou uma peça sua.',
+            );
+    }
+    if (voou && !_vooExplicado) {
+      _vooExplicado = true;
+      return (
+        tipo: _Tipo.regra,
+        texto: 'O rival voou: quem tem só 3 peças vai a qualquer ponto vazio.',
+      );
+    }
+    return (
+      tipo: _Tipo.evento,
+      texto: _contagem != null
+          ? _regraDaContagem
+          : j.de == null
+          ? 'O rival pôs uma peça.'
+          : 'O rival moveu uma peça.',
+    );
   }
 
   void _explicar(String texto) =>
@@ -243,7 +283,14 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
     setState(() {
       _proibido = p;
       _tentativas++;
-      _aviso = (tipo: _Tipo.erro, texto: motivoTrilhaTexto(motivo));
+      _aviso = (
+        tipo: _Tipo.erro,
+        // viu o rival voar e tentou o mesmo
+        texto: motivo == MotivoTrilha.longe && _pos.podeVoar(_pos.vez.oposta)
+            ? 'Só voa quem tem 3 peças. Você tem ${_pos.noTabuleiro(_pos.vez)}: '
+                  'ande para um ponto vizinho.'
+            : motivoTrilhaTexto(motivo),
+      );
     });
   }
 
@@ -376,6 +423,7 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
       if (ok != true) return _agendarRival();
     }
     setState(() {
+      _vooExplicado = false;
       _partida = _nova();
       _pausado = false;
       _depoisDeVoltar();
@@ -399,6 +447,7 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
 
   void _proximaRodada(CorTrilha comeca) {
     setState(() {
+      _vooExplicado = false;
       _partida.proximaRodada(comeca);
       _depoisDeVoltar();
     });
@@ -480,9 +529,11 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
       diz(
         _pos.mao(_pos.vez) > 0
             ? 'Ponha uma peça'
-            : _escolhida == null
-            ? 'Toque na peça que vai andar'
-            : 'Agora toque no destino',
+            : _escolhida != null
+            ? 'Agora toque no destino'
+            : _pos.podeVoar(_pos.vez)
+            ? 'Toque na peça que vai voar'
+            : 'Toque na peça que vai andar',
       ),
     );
   }
@@ -497,27 +548,29 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
       return (Icons.info_outline, AppColors.dim, _porQueAcabou(f));
     }
     if (a != null && a.tipo != _Tipo.evento) {
-      return a.tipo == _Tipo.dica
-          ? (Icons.lightbulb, AppColors.accent, a.texto)
-          : (Icons.timer_off_outlined, AppColors.danger, a.texto);
+      return switch (a.tipo) {
+        _Tipo.dica => (Icons.lightbulb, AppColors.accent, a.texto),
+        _Tipo.regra => (Icons.flight, AppColors.accent, a.texto),
+        _ => (Icons.timer_off_outlined, AppColors.danger, a.texto),
+      };
     }
-    if (a != null) return (Icons.info_outline, AppColors.dim, a.texto);
-    return (Icons.info_outline, AppColors.dim, _ajuda());
+    return (Icons.info_outline, AppColors.dim, a?.texto ?? _ajuda());
   }
 
   String _ajuda() {
     if (_pausado) return 'Toque em ▶ para continuar.';
-    if (_vezDoRival) return 'Ele joga em um instante.';
+    if (_vezDoRival) {
+      return _pos.podeVoar(_pos.vez)
+          ? 'Com só 3 peças, ele pode voar.'
+          : 'Ele joga em um instante.';
+    }
     if (_fechou != null) {
       final dele = _pos.vez.oposta;
       return _pos.tiraveis(dele) == _pos.bits(dele)
           ? 'Toque numa com anel vermelho.'
           : 'Anel vermelho pode sair. Cadeado, não.';
     }
-    if (_contagem != null) {
-      return 'Se ninguém tirar peça em $_contagem '
-          '${_contagem == 1 ? 'jogada' : 'jogadas'}, perde quem tem menos.';
-    }
+    if (_contagem != null) return _regraDaContagem;
     final mao = _pos.mao(_pos.vez);
     if (mao > 0) {
       return 'Vale qualquer ponto vazio. '
@@ -537,6 +590,10 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
           _pos.faltamParaImpasse <= limiteImpasse
       ? _pos.faltamParaImpasse
       : null;
+
+  String get _regraDaContagem =>
+      'Se ninguém tirar peça em $_contagem '
+      '${_contagem == 1 ? 'jogada' : 'jogadas'}, perde quem tem menos.';
 
   // ---- tela ----
 

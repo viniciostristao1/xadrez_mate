@@ -91,6 +91,10 @@ enum CorTrilha {
 /// [para]; [tira] é a peça do outro que sai quando a jogada fecha uma trilha.
 typedef JogadaTrilha = ({int? de, int para, int? tira});
 
+/// A peça saiu das linhas: foi a um ponto que não é vizinho (só com três peças).
+bool voouTrilha(JogadaTrilha j) =>
+    j.de != null && vizinhosTrilha[j.de!] & 1 << j.para == 0;
+
 /// Por que um toque não vale.
 enum MotivoTrilha { ocupado, vazio, doRival, presa, longe, protegida, propria }
 

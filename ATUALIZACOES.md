@@ -1,5 +1,9 @@
 # ATUALIZAÇÕES — changelog do usuário (topo = mais recente)
 
+## v0.51.0 (2026-12-24)
+- ✈️ **Trilha, voar explicado na hora:** quem fica com só 3 peças pode ir a qualquer ponto vazio. Quando o rival faz isso, o jogo agora diz por quê, e o caminho aparece como um **salto em arco pontilhado**, e não mais como uma linha na diagonal. Se você tentar voar antes da hora, ele responde quantas peças você tem; e, quando chegar a sua vez de voar, avisa.
+- ⏳ **Trilha, a contagem no meio do tabuleiro:** quando ela aparece, o aviso do alto explica o que está contando.
+
 ## v0.50.0 (2026-12-24)
 - 🪵 **Trilha na madeira do Go:** o tabuleiro passou do azul-esverdeado para o mesmo amarelo do Go, com as linhas escuras. Os anéis dourados ganharam contorno, para aparecer bem em peça preta e em peça branca. O logo da Trilha na tela inicial acompanhou.
 - 🔕 **Trilha sem o aviso em vermelho:** o jogo não mostra mais sozinho onde o rival está para fechar, e o escudo do alto saiu. Quer ajuda? O botão **Dica** continua mostrando a jogada e o motivo.
