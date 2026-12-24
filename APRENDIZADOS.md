@@ -4,6 +4,7 @@
 
 - **Botão que passa a partida apagado está no lugar errado.** O Pausar só servia com relógio, e o dono joga sem. O Relógio (liga e desliga) faz o que ele fazia e o que faltava. Tom novo do botão redondo: `TomBotao.ligado`, para opção que está valendo.
 - O dono pediu "me diga primeiro antes de fazer": maquete por cima da foto da tela de verdade, mais os desenhos prontos, e um "Sim" bastou para tudo.
+- **CI vermelho com "429 Too Many Requests"** (Maven Central) não é nosso: esperar um minuto e `gh run rerun <id> --failed`. O `ci-latest` fica com o APK anterior até lá; não rodar o `release.sh` antes do verde.
 - Brilho borrado com Pillow: camada transparente **preta** suja de cinza o que é claro. Em peça branca, escurecer a borda em vez de clarear o meio.
 
 ## 2026-12-24 — v0.51.0 Trilha: voar se explica na hora
