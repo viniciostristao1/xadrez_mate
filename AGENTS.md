@@ -141,9 +141,9 @@ Não se aplica (sem backend, sem contrato com outra IA/serviço). O app é offli
 
 ## 7. Estado atual (conferido em 2026-12-24)
 
-- **Versão:** `0.49.0+72` no `pubspec.yaml` = release *Latest* `v0.49.0` (2026-12-24), feita do último commit de `app/` (`a830879`, CI verde).
+- **Versão:** `0.51.0+74` no `pubspec.yaml` = release *Latest* `v0.51.0` (2026-12-24), feita do último commit de `app/` (`aecf3b7`, CI verde).
   Histórico de versões: [`ATUALIZACOES.md`](ATUALIZACOES.md).
-- **Verificação:** `flutter analyze lib/` limpo e **1709 testes** verdes em 2026-12-24.
+- **Verificação:** `flutter analyze lib/` limpo e **1712 testes** verdes em 2026-12-24.
 - **Commits locais pendentes:** nenhum.
 - **Banco** (contado nos JSON em 2026-12-22): `puzzles.json` 750 mates (630 do Lichess + 120 gerados; `puzzles_lichess.json` é o intermediário que o
   `puzzle_gen.py` mescla, o app só lê o `puzzles.json`), `tatica.json` 252, `defesa.json` 417, `aberturas.json` 12. Referência do motor: 1367 posições.
@@ -151,7 +151,8 @@ Não se aplica (sem backend, sem contrato com outra IA/serviço). O app é offli
 - **Pendências conhecidas**
   - Equation HL: √√ no Rascunho (pedido do dono, mas o jogo só aceita uma √ por número: decidir antes), partida salva, dois jogadores, en/es. Lista em [`docs/equation-hl.md`](docs/equation-hl.md) §7.
   - Go: não há marcação de pedras mortas na contagem (a lição "Quando acaba" avisa); en/es.
-  - Trilha: só pt-BR; ninguém jogou ainda num aparelho de verdade. Lista em [`docs/trilha.md`](docs/trilha.md) §7.
+  - Trilha: só pt-BR. O dono jogou no aparelho dele em 24/12/2026 e pediu três mudanças, já feitas; falta ele dizer se o voo ficou claro. Lista em
+    [`docs/trilha.md`](docs/trilha.md) §7.
   - Xadrez: empate por repetição tripla não é detectado no modo Jogar.
   - Sons do tabuleiro (v0.34.0): nenhuma sessão registrou tê-los ouvido num aparelho.
 
