@@ -131,7 +131,7 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
       } else {
         final lance = _partida.jogar(ponto.x, ponto.y);
         final n = lance.capturadas.length;
-        _aviso = n == 0 ? 'O rival jogou.' : 'O rival capturou $n pedra(s).';
+        _aviso = n == 0 ? 'O rival jogou.' : 'O rival capturou ${_pedras(n)}.';
       }
       _avisoErro = false;
       _proibido = null;
@@ -330,6 +330,8 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
               color: _partida.vez == CorGo.preto
                   ? AppColors.goPedraPreta
                   : AppColors.goPedraBranca,
+              // sem o contorno, a preta some nos temas escuros
+              border: Border.all(color: AppColors.dim),
             ),
           ),
           const SizedBox(width: 10),
@@ -432,8 +434,8 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
                 child: _colunaPlacar(
                   cor: CorGo.preto,
                   pontos: '${placar.pretas}',
-                  detalhe:
-                      '${placar.pedrasPretas} pedras + ${placar.territorioPretas} território',
+                  detalhe: '${_pedras(placar.pedrasPretas)} + '
+                      '${placar.territorioPretas} território',
                 ),
               ),
               const SizedBox(width: 12),
@@ -441,9 +443,9 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
                 child: _colunaPlacar(
                   cor: CorGo.branco,
                   pontos: _fmt(placar.brancas),
-                  detalhe:
-                      '${placar.pedrasBrancas} pedras + ${placar.territorioBrancas} '
-                      'território + ${_fmt(placar.komi)} de compensação',
+                  detalhe: '${_pedras(placar.pedrasBrancas)} + '
+                      '${placar.territorioBrancas} território + '
+                      '${_fmt(placar.komi)} de compensação',
                 ),
               ),
             ],
@@ -504,7 +506,7 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
         ),
         const SizedBox(height: 2),
         Text(
-          '$pontos pontos',
+          '$pontos ${pontos == '1' ? 'ponto' : 'pontos'}',
           style: TextStyle(
             color: AppColors.text,
             fontSize: 20,
@@ -519,6 +521,8 @@ class _GoJogoScreenState extends State<GoJogoScreen> {
       ],
     );
   }
+
+  String _pedras(int n) => '$n ${n == 1 ? 'pedra' : 'pedras'}';
 
   /// Número em pt-BR: 16,5 em vez de 16.5; inteiros sem casa decimal.
   String _fmt(double v) {

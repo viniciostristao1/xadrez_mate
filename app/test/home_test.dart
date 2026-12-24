@@ -66,6 +66,30 @@ void main() {
     expect(find.text('Mates'), findsOneWidget);
   });
 
+  testWidgets('abre no último jogo usado e avisa quando ele muda',
+      (tester) async {
+    await RatingService.instance.load();
+    await I18n.instance.load();
+    int? trocou;
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.atual,
+      home: HomeScreen(
+        jogoInicial: 3,
+        onTrocarJogo: (i) => trocou = i,
+        onJogar: () {},
+        onMates: () {},
+        onTatica: () {},
+        onDefesa: () {},
+        onConfig: () {},
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Aprender a Trilha'), findsOneWidget);
+    await tester.tap(find.text('Go'));
+    await tester.pumpAndSettle();
+    expect(trocou, 1);
+  });
+
   testWidgets('página principal tem Jogar acima de Mates', (tester) async {
     await pump(tester);
     expect(find.text('Mateflow'), findsOneWidget);

@@ -159,7 +159,7 @@ Não se aplica (sem backend, sem contrato com outra IA/serviço). O app é offli
 App **Flutter** (Android, marca VinyApps) para treinar xadrez, com três outros jogos: Go, Equation HL e Trilha. Pacote `com.vinyapps.xadrez_mate`; nome de exibição
 "Mateflow"; Flutter 3.44.7 / Dart 3.12.2 em `/root/flutter` (a mesma versão do CI). Offline, sem backend.
 
-**Home:** quatro logos clicáveis trocam os cartões.
+**Home:** quatro logos clicáveis trocam os cartões; o app abre no último usado (`home_jogo`).
 - **Xadrez:** **Jogar** (contra o rival em 5 níveis, do Monkey ao Mestre, ou Dois jogadores; uma partida salva para retomar, refazer lance e dica),
   **Mates** (1/2/3 lances e aleatório, Fácil/Médio/Difícil, rating e evolução), **Tática**, **Defesa** e **Aberturas** (12, de `aberturas.json`).
 - **Go:** jogar (9×9, 13×13, 19×19; rival em 3 níveis ou dois jogadores; partida salva) e 14 lições.

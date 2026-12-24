@@ -817,7 +817,9 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
                           ? '${_nome(eu)} ${_partida.vitorias(eu)} × '
                                 '${_partida.vitorias(eu.oposta)} '
                                 '${_nome(eu.oposta)}'
-                          : 'Fim da partida',
+                          : acabou
+                          ? 'Fim da partida'
+                          : 'Empate',
                       style: TextStyle(
                         color: AppColors.text,
                         fontSize: 20,
@@ -844,7 +846,7 @@ class TrilhaJogoScreenState extends State<TrilhaJogoScreen>
                           ? 'Agora você começa.'
                           : _a.contraRival
                           ? 'Agora o rival começa.'
-                          : 'Agora ${_nome(proxima).toLowerCase()} começam.'}'
+                          : 'Agora as ${_nome(proxima).toLowerCase()} começam.'}'
                     : 'O rival venceu e escolheu começar.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.dim, fontSize: 14),

@@ -5,7 +5,8 @@
 - 📖 **Trilha, para aprender:** **Tutorial** em que você joga no tabuleiro desde o começo, **14 lições** com exercícios e as **Regras** (o que é da série e o que é adaptação do app).
 - 💡 **Trilha, para quem está começando:** a tela diz sempre o que fazer agora; a **Dica** mostra a jogada **e o motivo**; o ponto fica **vermelho** quando o rival está para fechar (o escudo no alto desliga); cadeado nas peças que não podem sair; toque errado explica por quê; e, ao ganhar, dá para subir de nível ali mesmo.
 - ⚪ **Pedras sempre do mesmo tamanho:** no Go, as do 9×9 e das lições agora são iguais às do **13×13**. O tabuleiro não mudou. No 19×19 elas seguem menores, porque não caberiam.
-- 🔘 **Go:** o cartão "Jogar livre" agora é **Jogar**, como nos outros jogos. Nas lições, os botões ficam numa linha só, no mesmo tamanho dos da partida.
+- 🔘 **Go:** o cartão "Jogar livre" agora é **Jogar**, como nos outros jogos. Nas lições, os botões ficam numa linha só, no mesmo tamanho dos da partida. O placar diz "1 ponto" e "1 pedra", e a bolinha preta de "Sua vez" não some mais no fundo escuro.
+- 🏠 **O app abre no último jogo que você usou:** se foi a Trilha, ela já vem escolhida.
 - 🎨 **Só três temas:** **Escuro Premium** (preto com amarelo), **Colheita** (creme com laranja, novo aqui) e **Noite** (escuro com botão laranja, novo aqui). Quem usava um dos que saíram passa para o mais parecido.
 
 ## v0.48.1 (2026-12-22)

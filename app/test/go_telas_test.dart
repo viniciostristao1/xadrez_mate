@@ -97,6 +97,7 @@ void main() {
 
     expect(find.text('Na frente: as pretas'), findsOneWidget);
     expect(find.text('Vantagem de 74,5 pontos.'), findsOneWidget);
+    expect(find.text('1 pedra + 80 território'), findsOneWidget);
     expect(find.textContaining('Território é a casa vazia'), findsOneWidget);
     expect(find.text('Partida encerrada'), findsNothing);
     // não há mais botão de contagem: o painel já está na tela

@@ -52,6 +52,9 @@ class _MateflowAppState extends State<MateflowApp> {
   // por isso a navegação usa o navigatorKey, nunca Navigator.of(context).
   final GlobalKey<NavigatorState> _navKey = GlobalKey<NavigatorState>();
   PieceStyle _pieceStyle = PieceStyle.merida;
+
+  /// Logo escolhido na home: o app abre no último jogo usado.
+  int _jogo = 0;
   bool _ready = false;
 
   @override
@@ -76,6 +79,7 @@ class _MateflowAppState extends State<MateflowApp> {
           orElse: () => PieceStyle.merida,
         );
       }
+      _jogo = prefs.getInt('home_jogo') ?? 0;
       // Cada load é independente: se um falhar, o app abre mesmo assim
       // (bancos vazios) em vez de ficar preso na tela de carregamento.
       final loads = [
@@ -107,6 +111,12 @@ class _MateflowAppState extends State<MateflowApp> {
     setState(() => _pieceStyle = style);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('piece_style', style.name);
+  }
+
+  Future<void> _trocarJogo(int jogo) async {
+    _jogo = jogo;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('home_jogo', jogo);
   }
 
   // ------------------------------------------------------------------
@@ -553,6 +563,8 @@ class _MateflowAppState extends State<MateflowApp> {
           theme: AppTheme.atual,
           home: _ready
               ? HomeScreen(
+                  jogoInicial: _jogo,
+                  onTrocarJogo: _trocarJogo,
                   onJogar: _abrirJogar,
                   onMates: _abrirMates,
                   onTatica: _abrirTatica,

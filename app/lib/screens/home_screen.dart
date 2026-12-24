@@ -28,8 +28,14 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback onTrRegras;
   final VoidCallback onConfig;
 
+  /// Logo que já vem escolhido (o último jogo usado) e o aviso de troca.
+  final int jogoInicial;
+  final ValueChanged<int>? onTrocarJogo;
+
   const HomeScreen({
     super.key,
+    this.jogoInicial = 0,
+    this.onTrocarJogo,
     required this.onJogar,
     required this.onMates,
     required this.onTatica,
@@ -67,7 +73,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen>
     with SingleTickerProviderStateMixin, PerguntasComPulso<HomeScreen> {
   /// Qual logo está escolhido, na ordem de [_logos].
-  int _modo = 0;
+  late int _modo = widget.jogoInicial.clamp(0, _logos.length - 1);
 
   static const _logos = [
     ('Xadrez', 'assets/icon/app_icon.png'),
@@ -115,7 +121,10 @@ class _HomeScreenState extends State<HomeScreen>
                             asset: asset,
                             legenda: legenda,
                             selecionado: _modo == i,
-                            onTap: () => setState(() => _modo = i),
+                            onTap: () {
+                              setState(() => _modo = i);
+                              widget.onTrocarJogo?.call(i);
+                            },
                           ),
                         ),
                     ],

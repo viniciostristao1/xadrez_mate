@@ -422,6 +422,26 @@ void main() {
       expect((await TrilhaPartidaService.ajustes()).nivel, 2);
     });
 
+    testWidgets('empate: não conta, e começa quem não tinha começado', (
+      t,
+    ) async {
+      await montar(
+        t,
+        jogo(
+          inicial: andando([0, 8, 13], [5, 16, 21], parado: 19),
+          ajustes: const AjustesTrilha(meta: 1, contraRival: false),
+        ),
+      );
+      await tocar(t, 0);
+      await tocar(t, 1);
+      expect(find.text('Rodada 1 empatada'), findsOneWidget);
+      expect(find.text('Empate'), findsOneWidget);
+      expect(find.textContaining('Agora as brancas começam.'), findsOneWidget);
+      await t.tap(find.text('Próxima rodada'));
+      await t.pumpAndSettle();
+      expect(find.text('Brancas: ponha uma peça'), findsOneWidget);
+    });
+
     testWidgets('impasse: conta no meio do tabuleiro e avisa', (t) async {
       await montar(
         t,
